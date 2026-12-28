@@ -6,12 +6,13 @@
 
 - **依赖版本真源**：严禁在此硬编码依赖版本号，请查阅 [pubspec.yaml](./pubspec.yaml)。
 - **生态隔离与平台边界**：依据根仓 `ADR-0014`，本仓豁免 `ateng-ui` PC 底座门禁，严禁引入 `@atengk/*`、代码生成工具链与第三方离线推送 SDK；仅面向 Android 与 iOS 双原生端。
-- **当前交付水位**：已完成 `Spec 12B + Spec 12C` 全量工程交付与 1:1 文档收口（25 条标准路由：纯会员 12 + `EXT:MALL` 13；46 项 `/app/**` 契约：会员 18 + 商城 28；双端最小权限与隐私清单原生壳、4 级全局覆层 + 可选更新弱提示、`fluwx`/`tobias`/双门控 Mock 三通道 `APP` 场景动态收银与 `6 × 1.5s` 轮询、纯 Dart 三级行政区划、6×5MB 零宽泛权限 `evidenceKeys` 整单售后、全屏双指画廊、iPad 锚点原生分享、门店隔离搜索历史、共享扫码/深链统一协调器、自治双语 `mall_l10n.dart`、`dart_test.yaml` `live-backend` 标签隔离与升级后 `scripts/check-mall-prune.sh` `pubspec.yaml` 围栏双态校验）；各切片离线测试、跨切片整合测试与真连冒烟测试均已落盘（按 `/implement-fast` 开发策略未执行全量 `flutter test` 与本地真连冒烟，推送前或 CI 中通过 `flutter test --exclude-tags live-backend` 与 `flutter test -P live` 验证）。
+- **当前交付水位**：已完成 `Spec 12B + Spec 12C + Spec 12D` 全量工程交付与 1:1 文档收口（25 条标准路由：纯会员 12 + `EXT:MALL` 13；46 项 `/app/**` 契约：会员 18 + 商城 28；`BrandConfig` 全量收口 `urlScheme`/`defaultPackageName` 与 `SolidTheme` 动态主色派生、双端最小权限与隐私清单原生壳、4 级全局覆层 + 可选更新弱提示、`fluwx`/`tobias`/双门控 Mock 三通道 `APP` 场景动态收银与 `6 × 1.5s` 轮询、纯 Dart 三级行政区划、6×5MB 零宽泛权限 `evidenceKeys` 整单售后、全屏双指画廊、iPad 锚点原生分享、门店隔离搜索历史、共享扫码/深链统一协调器、自治双语 `mall_l10n.dart`、`dart_test.yaml` `live-backend` 标签隔离、动态解析包名的 `scripts/check-mall-prune.sh` 双态校验、单仓白标脱壳入口 `scripts/customize.sh`（Schema `1.4`）与 `docs/deployment.md` 双端上架部署/真机签收手册）；各切片离线测试、跨切片整合测试与真连冒烟测试均已落盘（真机签名与双应用商店上架见人工签收清单；按 `/implement-fast` 开发策略暂未执行全量 `flutter test` 与本地真连冒烟，推送前或 CI 中通过 `flutter test --exclude-tags live-backend` 与 `flutter test -P live` 验证）。
 - **1:1 文档保真**：完成业务功能并通过离线门禁后，按 [文档规范](./docs/agents/documentation-specification.md) 逆向沉淀。
 
 ## 核心入口文档
 
 - [工程门面 README](./README.md): 工程定位、双端原生合规基线、目录结构、本地启动与离线门禁命令
+- [双端构建、上架部署与真机签收手册](./docs/deployment.md): Android/iOS 构建前置、本地忽略配置、签名与 `Runner.entitlements` 挂接、备案回填、原生图标/闪屏刷新指引与非阻塞真机人工签收清单
 - [工程规范 AGENTS](./AGENTS.md): 依赖边界、零代码生成纪律、合规红线与 Git 纪律
 - [领域词汇表 CONTEXT](./CONTEXT.md): 消费端核心业务与合规术语及禁用反模式词
 - [ADR-0001 隐私门禁运行时编排与静态路由壳架构](./docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md): 两阶段隐私启动、四级覆层优先栈、静态分支钩子与单飞错码/安全存储自愈决策

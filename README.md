@@ -131,11 +131,18 @@ flutter analyze --fatal-infos
 flutter test --exclude-tags live-backend --coverage
 bash scripts/check-mall-prune.sh
 
-# 5. 按需本地真连后端幂等冒烟（默认由 dart_test.yaml 跳过）
+# 5. 聚合工作区快捷入口（从根仓执行，可选 --apk 构建 Debug APK）
+bash scripts/solid.sh check app
+bash scripts/solid.sh build app --apk
+
+# 6. 独立单仓白标脱壳入口（Schema v1.4，支持 --extensions member 单裁商城）
+bash scripts/customize.sh --help
+
+# 7. 按需本地真连后端幂等冒烟（默认由 dart_test.yaml 跳过）
 SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test -P live
 ```
 
-> **iOS 正式签名说明**：`ios/Runner/Runner.entitlements` 为预置的 Sign in with Apple 与 Associated Domains 模板文件。正式上架前请在 Xcode Signing & Capabilities 中关联并将占位域名 `applinks:example.com` 替换为真实 HTTPS 域名。
+> **双端签名、上架与真机签收指南**：`config/dart_defines.local.json`、`android/key.properties`、`ios/Runner/Runner.entitlements`（Associated Domains 与 Sign in with Apple）、备案回填、原生多分辨率图标/闪屏刷新与真机人工签收清单，详见 [`docs/deployment.md`](./docs/deployment.md)。
 
 ---
 
@@ -159,10 +166,10 @@ flowchart TD
 
 ## 3. 核心业务域（配置 + 契约 + 边界防御三要素闭环）
 
-### 3.1 隐私冷启动门禁与离线合规文档
-- **配置项**：品牌配置单源 `lib/core/config/brand_config.dart`（`shortName`、`legalEntityName`、`supportEmail`、`icpRecordNo`、`appFilingNo`、`filingQueryUrl`）。
+### 3.1 隐私冷启动门禁、品牌单源与离线合规文档
+- **配置项**：品牌配置单源 `lib/core/config/brand_config.dart`（`shortName`、`appTitle`、`storagePrefix`、`urlScheme`、`defaultPackageName`、`primaryColorLight`/`primaryColorDark`、`legalEntityName`、`supportEmail`、`icpRecordNo`、`appFilingNo`、`filingQueryUrl`）；`SolidTheme` 基于当前品牌主色动态派生 `primaryHover`/`primarySoft`，`app.dart` 直接消费 `BrandConfig.current.appTitle`。
 - **核心调用**：`privacyProvider.loadInitial()` 仅读取 `AppPreferences.isPrivacyAccepted()`；同意后按序触发安全存储初始化、微信按需懒注册、偏好加载、引导配置拉取、会话恢复与异步版本检查；`/legal/:docType` 由 `buildLegalDocument` 纯 Dart 模板离线渲染。
-- **边界防御**：拒签态绝不闪退（Android 调用 `SystemNavigator.pop`，iOS 隐藏退出按钮）；`/legal/sdk-list` 内置 `EXT:MALL` 围栏，避免单裁商城后残留过期 SDK 披露。
+- **边界防御**：拒签态绝不闪退（Android 调用 `SystemNavigator.pop`，iOS 隐藏退出按钮）；`/legal/sdk-list` 内置 `EXT:MALL` 围栏，避免单裁商城后残留过期 SDK 披露；`scripts/check-mall-prune.sh` 动态解析 `pubspec.yaml` 包名并配合单测动态断言，确保白标改包名后无假阳性。
 
 ### 3.2 启动引导、单活切店与 4/2 Tab 动态映射
 - **配置项**：`API_BASE_URL`（Release 构建留空直接展示 `configMissing` 兜底页）、`CLIENT_APP_ID`、`CLIENT_CHANNEL`。
@@ -275,5 +282,6 @@ flowchart TD
 ## 6. 协作与文档导航
 
 - [`AGENTS.md`](./AGENTS.md) · [`CONTEXT.md`](./CONTEXT.md) · [`llms.txt`](./llms.txt)
+- [`docs/deployment.md`](./docs/deployment.md)（Android/iOS 构建、签名、备案回填、原生图标/闪屏刷新与真机上架签收清单）
 - [`docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md`](./docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md)
 - [`docs/agents/contracts.md`](./docs/agents/contracts.md) · [`docs/agents/issue-tracker.md`](./docs/agents/issue-tracker.md)

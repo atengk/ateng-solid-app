@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Git 推送前生态隔离、凭据零入库与主干依赖洁净守门钩子 (Pre-push Hook)
+#
+# 1. 全分支拦截禁用依赖与代码生成工具（排除 scripts/customize/**）；
+# 2. 全分支拦截本地环境配置与原生签名私钥文件；
+# 3. main / release/* / v* 标签禁止残留本地相对路径依赖 (path: ../)。
+#
+# @author Ateng
+# @since 2026-12-28
+# ==============================================================================
+
+set -eo pipefail
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+BANNED_DEP_REGEX='@atengk/|(^|[^a-zA-Z0-9_])(build_runner|freezed|json_serializable|riverpod_generator|alipay_kit|getuiflut|http_mock_adapter|golden_toolkit|flutter_image_compress)([^a-zA-Z0-9_]|$)'
+SENSITIVE_FILE_REGEX='(^|/)config/dart_defines\.local\.json$|(^|/)android/key\.properties$|(^|/)android/local\.properties$|\.jks$|\.keystore$|\.p8$'
+
+check_commit() {
+  local commit_sha="$1"
+  local target_ref="$2"
+  local check_local_paths="$3"
+
+  local sensitive_hits
+  sensitive_hits=$(git ls-tree -r --name-only "$commit_sha" | grep -E "$SENSITIVE_FILE_REGEX" || true)
+  if [ -n "$sensitive_hits" ]; then
+    printf "\n[ERROR] 禁止向 %s 推送本地私有配置或签名凭据文件 (%s):\n%s\n\n" "$target_ref" "$commit_sha" "$sensitive_hits" >&2
+    exit 1
+  fi
+
+  for manifest in pubspec.yaml pubspec.lock; do
+    if git cat-file -e "$commit_sha:$manifest" 2>/dev/null; then
+      if git show "$commit_sha:$manifest" | grep -Ev '^[[:space:]]*#' | grep -Eq "$BANNED_DEP_REGEX"; then
+        printf "\n[ERROR] 禁止向 %s 推送命中禁用依赖黑名单的 %s (%s)！\n\n" "$target_ref" "$manifest" "$commit_sha" >&2
+        exit 1
+      fi
+      if [ "$check_local_paths" = "true" ]; then
+        if git show "$commit_sha:$manifest" | grep -Eq 'path:[[:space:]]*\.\./'; then
+          printf "\n[ERROR] 禁止向 %s 推送包含本地路径依赖 (path: ../) 的 %s (%s)！\n\n" "$target_ref" "$manifest" "$commit_sha" >&2
+          exit 1
+        fi
+      fi
+    fi
+  done
+
+  local dart_files
+  dart_files=$(git ls-tree -r --name-only "$commit_sha" -- lib test 2>/dev/null | grep '\.dart$' || true)
+  if [ -n "$dart_files" ]; then
+    while IFS= read -r dfile; do
+      [ -n "$dfile" ] || continue
+      if git show "$commit_sha:$dfile" | grep -Eq '@atengk/|package:(build_runner|freezed|json_serializable|riverpod_generator|alipay_kit|getuiflut|http_mock_adapter|golden_toolkit|flutter_image_compress)/'; then
+        printf "\n[ERROR] 禁止向 %s 推送引用禁用包的源码 %s (%s)！\n\n" "$target_ref" "$dfile" "$commit_sha" >&2
+        exit 1
+      fi
+    done <<< "$dart_files"
+  fi
+}
+
+while IFS=' ' read -r _local_ref local_sha remote_ref _remote_sha; do
+  [ -n "${local_sha:-}" ] || continue
+  [ "$local_sha" = "$ZERO_SHA" ] && continue
+
+  case "${remote_ref:-}" in
+    refs/heads/main|refs/heads/release/*|refs/tags/*)
+      check_commit "$local_sha" "$remote_ref" "true"
+      ;;
+    *)
+      check_commit "$local_sha" "$remote_ref" "false"
+      ;;
+  esac
+done
+
+exit 0

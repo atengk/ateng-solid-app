@@ -1,0 +1,11 @@
+{
+  "@@locale": "zh",
+  "appTitle": "Ateng Solid",
+  "brandSubtitle": "跨平台原生 C 端会员骨架",
+  "shellReadyHint": "工程基线已就绪，支持深浅色与双语切换",
+  "themeLightLabel": "浅色",
+  "themeDarkLabel": "深色",
+  "themeSystemLabel": "跟随系统",
+  "languageZhLabel": "简体中文",
+  "languageEnLabel": "English"
+}

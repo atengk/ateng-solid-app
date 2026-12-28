@@ -1,0 +1,21 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - scripts/customize/**
+    - build/**
+    - .dart_tool/**
+    - lib/l10n/app_localizations*.dart
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    unawaited_futures: true
+    prefer_const_constructors: true
+    cancel_subscriptions: true
+    prefer_single_quotes: true

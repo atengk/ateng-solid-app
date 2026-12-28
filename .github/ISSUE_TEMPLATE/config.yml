@@ -1,0 +1,13 @@
+# ==============================================================================
+# GitHub Issues 治理配置 (ateng-solid-app)
+# ==============================================================================
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: 📋 统一工单规划入口 (ateng-solid Issues)
+    url: https://github.com/atengk/ateng-solid/issues
+    about: 全端架构规划与研发实现工单统一追踪于根仓库 atengk/ateng-solid（标题前缀 [app]）。
+  - name: 📖 原生 App 工程文档 (Documentation)
+    url: https://github.com/atengk/ateng-solid-app#readme
+    about: 查阅技术栈基线、双端合规要求与离线门禁命令。

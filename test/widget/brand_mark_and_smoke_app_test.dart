@@ -1,0 +1,76 @@
+/// 三态品牌主标组件与双语双态冒烟应用 Widget 测试。
+///
+/// 作者：Ateng
+/// 日期：2026-12-28
+library;
+
+import 'package:ateng_solid_app/app/app.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
+import 'package:ateng_solid_app/core/theme/solid_theme.dart';
+import 'package:ateng_solid_app/core/widgets/solid_brand_mark.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('SolidBrandMark 默认态渲染 CustomPaint，custom 缺图降级为首字母徽标', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SolidTheme.light(),
+        home: const Scaffold(body: SolidBrandMark()),
+      ),
+    );
+    expect(find.byType(CustomPaint), findsWidgets);
+
+    const customWithoutAsset = BrandConfig(
+      shortName: 'Cobalt',
+      appTitle: 'Cobalt App',
+      storagePrefix: 'cobalt_app',
+      markMode: BrandMarkMode.custom,
+      customLogoAsset: '',
+      primaryColorLight: Color(0xFF1D4ED8),
+      primaryColorDark: Color(0xFF3B82F6),
+      legalEntityName: 'Demo',
+      supportEmail: 'demo@example.com',
+      icpRecordNo: '',
+      appFilingNo: '',
+      filingQueryUrl: 'https://beian.miit.gov.cn',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: SolidTheme.dark(),
+        home: const Scaffold(body: SolidBrandMark(brand: customWithoutAsset)),
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('solid_brand_mark_monogram')),
+      findsOneWidget,
+    );
+    expect(find.text('C'), findsOneWidget);
+  });
+
+  testWidgets('SolidApp 在中英文与深浅色模式下均正常渲染', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (count, error) => null,
+        child: const SolidApp(themeMode: ThemeMode.light, locale: Locale('zh')),
+      ),
+    );
+    expect(find.text('Ateng Solid'), findsOneWidget);
+    expect(find.text('跨平台原生 C 端会员骨架'), findsOneWidget);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (count, error) => null,
+        child: const SolidApp(themeMode: ThemeMode.dark, locale: Locale('en')),
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.text('Cross-platform native C-end member skeleton'),
+      findsOneWidget,
+    );
+  });
+}

@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ateng Solid",
+  "brandSubtitle": "Cross-platform native C-end member skeleton",
+  "shellReadyHint": "Foundation baseline is ready with Light/Dark theme and bilingual support",
+  "themeLightLabel": "Light",
+  "themeDarkLabel": "Dark",
+  "themeSystemLabel": "System",
+  "languageZhLabel": "简体中文",
+  "languageEnLabel": "English"
+}

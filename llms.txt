@@ -1,0 +1,22 @@
+# ateng-solid-app
+
+> `ateng-solid` 官方 C 端跨平台原生 App 消费端（Flutter，Android + iOS 双原生一等公民），零代码生成、纯手写不可变模型与双商店合规骨架。
+
+## AI 编程助手必读约定
+
+- **依赖版本真源**：严禁在此硬编码依赖版本号，请查阅 [pubspec.yaml](./pubspec.yaml)。
+- **生态隔离与平台边界**：依据根仓 `ADR-0014`，本仓豁免 `ateng-ui` PC 底座门禁，严禁引入 `@atengk/*`、代码生成工具链与第三方离线推送 SDK；仅面向 Android 与 iOS 双原生端。
+- **当前交付水位**：已完成独立建仓、三域无冲突标识、双端最小权限与隐私清单原生壳、双速 CI、本地 Hooks、根仓规约同步，以及 Cobalt 双态主题 / 新版双语 / 三态品牌主标冒烟壳；纯会员 12 页业务与商城 13 页将按后续工单依次交付。
+- **1:1 文档保真**：完成业务功能并通过离线门禁后，按 [文档规范](./docs/agents/documentation-specification.md) 逆向沉淀。
+
+## 核心入口文档
+
+- [工程门面 README](./README.md): 工程定位、双端原生合规基线、目录结构、本地启动与离线门禁命令
+- [工程规范 AGENTS](./AGENTS.md): 依赖边界、零代码生成纪律、合规红线与 Git 纪律
+- [领域词汇表 CONTEXT](./CONTEXT.md): 消费端核心业务与合规术语及禁用反模式词
+- [ADR-0001 隐私门禁运行时编排与静态路由壳架构](./docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md): 两阶段隐私启动、四级覆层优先栈、静态分支钩子与单飞错码/安全存储自愈决策
+- [跨端通信契约](./docs/agents/contracts.md): 响应信封、错误码、多租户与 `/app/**` 契约真源
+- [编码与注释规范](./docs/agents/coding-standards.md): 模块拆分、注释规范与防 N+1 准则
+- [工单协作规范](./docs/agents/issue-tracker.md): 统一收口 `-R atengk/ateng-solid` `[app]` 前缀工单约定
+- [子仓 ADR 索引](./docs/adr/README.md): 子仓级架构决策记录看板
+- [子仓规格索引](./docs/specs/README.md): 子仓内部技术规格与真源文档索引

@@ -1,0 +1,47 @@
+name: ateng_solid_app
+description: ateng-solid 官方 C 端跨平台原生 App 消费端（Flutter Android + iOS 双原生合规骨架）
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+
+  # 核心架构栈（纯手写 Riverpod / Dart 3 不可变模型，零代码生成）
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  dio: ^5.11.1
+  crypto: ^3.0.8
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
+  cached_network_image: ^4.1.2
+  flutter_cache_manager: ^3.6.0
+  path_provider: ^2.1.7
+
+  # 会员合规骨架原生门面依赖（全量通过 SwiftPM 与 Android AGP 9 生态核验）
+  image_picker: ^1.2.4
+  permission_handler: ^13.1.1
+  package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
+  mobile_scanner: ^7.5.1
+  local_auth: ^3.0.4
+  sign_in_with_apple: ^8.2.0
+  fluwx: ^6.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/

@@ -776,4 +776,234 @@ final class MallL10n {
   /// 返回订单列表按钮。
   String orderCountSuffix(int count) =>
       isEnglish ? '$count item(s)' : '共 $count 件';
+
+  // --- 整单售后 3 页 ---
+
+  /// 售后列表页标题。
+  String get afterSaleListTitle => isEnglish ? 'After-Sales' : '售后记录';
+
+  /// 售后申请页标题。
+  String get afterSaleApplyTitle => isEnglish ? 'Apply After-Sales' : '申请整单售后';
+
+  /// 售后详情页标题。
+  String get afterSaleDetailTitle => isEnglish ? 'After-Sales Details' : '售后详情';
+
+  /// 售后类型：仅退款。
+  String get afterSaleTypeRefundOnly => isEnglish ? 'Refund Only' : '仅退款';
+
+  /// 售后类型：退货退款。
+  String get afterSaleTypeReturnRefund =>
+      isEnglish ? 'Return & Refund' : '退货退款';
+
+  /// 售后状态：待审核。
+  String get afterSaleStatusApplied => isEnglish ? 'Pending' : '待审核';
+
+  /// 售后状态：待退货（已通过）。
+  String get afterSaleStatusApproved => isEnglish ? 'To Return' : '待退货';
+
+  /// 售后状态：退款中。
+  String get afterSaleStatusRefunding => isEnglish ? 'Refunding' : '退款中';
+
+  /// 售后状态：已退款。
+  String get afterSaleStatusRefunded => isEnglish ? 'Refunded' : '已退款';
+
+  /// 售后状态：已驳回。
+  String get afterSaleStatusRejected => isEnglish ? 'Rejected' : '已驳回';
+
+  /// 售后状态：已撤销。
+  String get afterSaleStatusCanceled => isEnglish ? 'Canceled' : '已撤销';
+
+  /// 售后列表为空提示。
+  String get afterSaleListEmpty =>
+      isEnglish ? 'No after-sales records yet.' : '暂无售后记录';
+
+  /// 售后列表加载失败提示。
+  String get afterSaleListLoadFailed =>
+      isEnglish ? 'Failed to load after-sales list.' : '售后列表加载失败，请重试';
+
+  /// 售后详情加载失败提示。
+  String get afterSaleDetailLoadFailed =>
+      isEnglish ? 'Failed to load after-sales details.' : '售后详情加载失败，请重试';
+
+  /// 售后类型锁定说明。
+  String get afterSaleTypeLockedHint => isEnglish
+      ? 'Automatically locked based on order status (whole-order after-sales).'
+      : '系统已按当前订单主状态自动锁定整单售后类型';
+
+  /// 当前订单不支持发起售后提示。
+  String get afterSaleOrderNotEligible => isEnglish
+      ? 'This order status does not support after-sales requests.'
+      : '当前订单状态暂不支持发起整单售后';
+
+  /// 退款金额标签。
+  String get afterSaleRefundAmountLabel =>
+      isEnglish ? 'Refund Amount' : '申请退款金额';
+
+  /// 申请原因标签。
+  String get afterSaleReasonLabel => isEnglish ? 'Reason' : '申请原因';
+
+  /// 申请原因占位。
+  String get afterSaleReasonHint =>
+      isEnglish ? 'Select or enter a reason' : '请选择快捷原因或填写具体原因';
+
+  /// 申请原因必填提示。
+  String get afterSaleReasonRequired =>
+      isEnglish ? 'Please enter or select a reason.' : '请填写或选择申请原因';
+
+  /// 补充说明标签。
+  String get afterSaleDescLabel => isEnglish ? 'Description' : '补充说明（选填）';
+
+  /// 补充说明占位。
+  String get afterSaleDescHint => isEnglish
+      ? 'Add details to help review (up to 500 chars)'
+      : '请补充问题描述，最多 500 字';
+
+  /// 仅退款快捷原因选项。
+  List<String> get refundOnlyQuickReasons => isEnglish
+      ? const <String>[
+          'Ordered by mistake',
+          'Long wait before dispatch',
+          'Changed my mind',
+        ]
+      : const <String>['拍错/多拍', '未按约定时间发货', '不想要了'];
+
+  /// 退货退款快捷原因选项。
+  List<String> get returnRefundQuickReasons => isEnglish
+      ? const <String>[
+          'Product damaged or defective',
+          'Wrong item received',
+          'Does not match description',
+        ]
+      : const <String>['商品破损/质量问题', '发错货/漏发配件', '与商品描述不符'];
+
+  /// 凭证上传区块标题。
+  String get afterSaleEvidenceTitle =>
+      isEnglish ? 'Evidence Photos (up to 6)' : '上传凭证（最多 6 张，单张 ≤ 5MB）';
+
+  /// 从相册选择按钮。
+  String get afterSalePickGallery => isEnglish ? 'Album' : '从相册选择';
+
+  /// 拍照上传按钮。
+  String get afterSalePickCamera => isEnglish ? 'Camera' : '拍照上传';
+
+  /// 拍照前相机用途说明弹窗标题。
+  String get afterSaleCameraRationaleTitle =>
+      isEnglish ? 'Camera Access' : '相机权限用途说明';
+
+  /// 拍照前相机用途说明弹窗正文。
+  String get afterSaleCameraRationaleBody => isEnglish
+      ? 'Camera access is used only to capture after-sales evidence photos.'
+      : '拍摄售后凭证仅用于提交问题照片核验，不会用于其他用途。';
+
+  /// 前往系统设置按钮。
+  String get afterSaleOpenSettings => isEnglish ? 'Open Settings' : '去设置';
+
+  /// 凭证上传成功提示。
+  String get afterSaleEvidenceUploaded =>
+      isEnglish ? 'Photo uploaded' : '凭证上传成功';
+
+  /// 凭证上传失败提示。
+  String get afterSaleEvidenceUploadFailed =>
+      isEnglish ? 'Failed to upload photo.' : '凭证上传失败，请重试';
+
+  /// 已达 6 张上限提示。
+  String get afterSaleEvidenceLimitReached =>
+      isEnglish ? 'Up to 6 photos can be uploaded.' : '最多上传 6 张凭证图片';
+
+  /// 提交售后申请按钮。
+  String get afterSaleSubmitAction => isEnglish ? 'Submit Request' : '提交售后申请';
+
+  /// 审核备注标签。
+  String get afterSaleAuditRemarkLabel => isEnglish ? 'Review Note' : '审核备注';
+
+  /// 退款失败原因标签。
+  String get afterSaleRefundFailLabel =>
+      isEnglish ? 'Refund Failed Reason' : '退款失败原因';
+
+  /// 退货指引标题。
+  String get afterSaleReturnInstructionsLabel =>
+      isEnglish ? 'Return Instructions' : '退货须知';
+
+  /// 凭证预览标题。
+  String get afterSaleEvidencePreviewTitle =>
+      isEnglish ? 'Evidence Photos' : '凭证图片（点击放大查看）';
+
+  /// 退货物流表单标题。
+  String get afterSaleReturnLogisticsTitle =>
+      isEnglish ? 'Return Logistics' : '退货物流';
+
+  /// 退货物流公司标签。
+  String get afterSaleReturnCompanyLabel =>
+      isEnglish ? 'Courier Company' : '快递公司';
+
+  /// 退货物流单号标签。
+  String get afterSaleReturnNoLabel => isEnglish ? 'Tracking No.' : '物流单号';
+
+  /// 物流信息必填提示。
+  String get afterSaleLogisticsRequired => isEnglish
+      ? 'Please enter both courier and tracking number.'
+      : '请填写完整的快递公司与运单号';
+
+  /// 提交/更新退货物流按钮。
+  String get afterSaleSubmitLogisticsAction =>
+      isEnglish ? 'Save Tracking Info' : '提交退货物流';
+
+  /// 物流提交成功提示。
+  String get afterSaleLogisticsSaved =>
+      isEnglish ? 'Return tracking updated.' : '退货物流已更新';
+
+  /// 售后单号标签。
+  String get afterSaleNoLabel => isEnglish ? 'After-Sales No.' : '售后单号';
+
+  /// 支付退款单号标签。
+  String get afterSalePayRefundNoLabel => isEnglish ? 'Refund Ref.' : '支付退款单号';
+
+  /// 申请时间标签。
+  String get afterSaleCreateTimeLabel => isEnglish ? 'Applied At' : '申请时间';
+
+  /// 审核时间标签。
+  String get afterSaleAuditTimeLabel => isEnglish ? 'Reviewed At' : '审核时间';
+
+  /// 退款时间标签。
+  String get afterSaleRefundTimeLabel => isEnglish ? 'Refunded At' : '退款时间';
+
+  /// 撤销申请按钮。
+  String get afterSaleCancelAction => isEnglish ? 'Cancel Request' : '撤销申请';
+
+  /// 撤销确认标题。
+  String get afterSaleCancelConfirmTitle =>
+      isEnglish ? 'Cancel After-Sales' : '确认撤销申请';
+
+  /// 撤销确认正文。
+  String get afterSaleCancelConfirmBody => isEnglish
+      ? 'Cancel this after-sales request and restore the order status?'
+      : '撤销后将恢复原订单状态，是否继续？';
+
+  /// 撤销成功提示。
+  String get afterSaleCancelSuccess =>
+      isEnglish ? 'After-sales request canceled.' : '已撤销售后申请';
+
+  /// 在途售后冲突错码（`128026`）。
+  String get errOrderHasActiveAfterSale => isEnglish
+      ? 'This order already has an active after-sales request.'
+      : '当前订单存在处理中的售后申请';
+
+  /// 重复售后错码（`128031`）。
+  String get errAfterSaleDuplicate =>
+      isEnglish ? 'Duplicate after-sales request.' : '请勿重复提交售后申请';
+
+  /// 超售后窗口错码（`128032`）。
+  String get errAfterSaleWindowExpired => isEnglish
+      ? 'This order has passed the after-sales window.'
+      : '当前订单已超过售后申请有效期';
+
+  /// 售后状态不允许错码（`128033`）。
+  String get errAfterSaleStateNotAllowed => isEnglish
+      ? 'This action is not allowed in the current state.'
+      : '当前售后状态不允许此操作';
+
+  /// 售后凭证不合法错码（`128034`）。
+  String get errAfterSaleEvidenceInvalid => isEnglish
+      ? 'Invalid evidence photo or count exceeds 6.'
+      : '售后凭证不合法或超过张数上限（6 张）';
 }

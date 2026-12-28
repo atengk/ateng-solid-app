@@ -1,0 +1,349 @@
+/// 离线测试手写原生门面与本地存储 Fake 集合。
+///
+/// 仅桩化最外层存储、微信、退出、版本与跨特征钩子边界，
+/// 驱动真实的 Riverpod 状态机、`ApiClient`、`GoRouter` 与页面组件。
+///
+/// 作者：Ateng
+/// 日期：2026-12-28
+library;
+
+import 'package:ateng_solid_app/app/router/app_router.dart';
+import 'package:ateng_solid_app/core/config/app_env.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
+import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
+import 'package:ateng_solid_app/core/platform/app_exit_facade.dart';
+import 'package:ateng_solid_app/core/platform/package_info_facade.dart';
+import 'package:ateng_solid_app/core/platform/platform_exceptions.dart';
+import 'package:ateng_solid_app/core/platform/platform_providers.dart';
+import 'package:ateng_solid_app/core/platform/wechat_auth_facade.dart';
+import 'package:ateng_solid_app/core/storage/app_preferences.dart';
+import 'package:ateng_solid_app/core/storage/secure_token_storage.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'stub_http_client_adapter.dart';
+
+/// 内存普通偏好存储 Fake。
+final class FakeKeyValueStore implements KeyValueStore {
+  /// 存储内容字典。
+  final Map<String, Object?> data = <String, Object?>{};
+
+  @override
+  Future<bool?> getBool(String key) async => data[key] as bool?;
+
+  @override
+  Future<void> setBool(String key, bool value) async {
+    data[key] = value;
+  }
+
+  @override
+  Future<String?> getString(String key) async => data[key] as String?;
+
+  @override
+  Future<void> setString(String key, String value) async {
+    data[key] = value;
+  }
+
+  @override
+  Future<void> remove(String key) async {
+    data.remove(key);
+  }
+}
+
+/// 内存加密安全存储 Fake（支持计数与模拟 Android KeyStore 解密异常）。
+final class FakeSecureKeyValuePort implements SecureKeyValuePort {
+  /// 存储内容字典。
+  final Map<String, String> data = <String, String>{};
+
+  /// 读取调用次数。
+  int readCount = 0;
+
+  /// 写入调用次数。
+  int writeCount = 0;
+
+  /// 删除调用次数。
+  int deleteCount = 0;
+
+  /// 设为 `true` 时读取将抛出异常（模拟 Android 解密失败）。
+  bool throwOnRead = false;
+
+  @override
+  Future<String?> read(String key) async {
+    readCount++;
+    if (throwOnRead) {
+      throw StateError('Simulated Android KeyStore decryption failure');
+    }
+    return data[key];
+  }
+
+  @override
+  Future<void> write(String key, String value) async {
+    writeCount++;
+    data[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    deleteCount++;
+    data.remove(key);
+  }
+}
+
+/// 微信原生门面 Fake。
+final class FakeWechatAuthFacade implements WechatAuthFacade {
+  /// 构造微信门面 Fake。
+  FakeWechatAuthFacade({this.throwMissing = false});
+
+  /// 注册调用次数。
+  int registerCallCount = 0;
+
+  /// 是否强制模拟缺配置异常。
+  bool throwMissing;
+
+  bool _registered = false;
+
+  @override
+  bool get isRegistered => _registered;
+
+  @override
+  Future<bool> registerIfConfigured({required AppEnv env}) async {
+    registerCallCount++;
+    if (throwMissing || !env.hasWechatConfig) {
+      throw const PlatformUnavailableException(
+        feature: 'wechat_sdk',
+        reason: PlatformUnavailableReason.missingConfig,
+      );
+    }
+    _registered = true;
+    return true;
+  }
+}
+
+/// 版本读取门面 Fake。
+final class FakePackageInfoFacade implements PackageInfoFacade {
+  /// 构造版本门面 Fake。
+  const FakePackageInfoFacade({
+    this.info = const AppPackageInfo(
+      appName: 'Ateng Solid',
+      packageName: 'io.github.atengk.solid.app',
+      version: '1.2.3',
+      buildNumber: '45',
+    ),
+  });
+
+  /// 固定返回的版本信息。
+  final AppPackageInfo info;
+
+  @override
+  Future<AppPackageInfo> load() async => info;
+}
+
+/// 应用退出门面 Fake。
+final class FakeAppExitFacade implements AppExitFacade {
+  /// 温和退出调用次数。
+  int exitCallCount = 0;
+
+  @override
+  bool canExit(TargetPlatform platform) => platform == TargetPlatform.android;
+
+  @override
+  Future<void> exitGracefully(TargetPlatform platform) async {
+    if (canExit(platform)) {
+      exitCallCount++;
+    }
+  }
+}
+
+/// 可观测购物车钩子 Fake。
+final class FakeCartLifecycleHooks implements CartLifecycleHooks {
+  /// 构造购物车钩子 Fake。
+  FakeCartLifecycleHooks({int initialCount = 0})
+    : badgeNotifier = ValueNotifier<int>(initialCount);
+
+  /// 角标响应源。
+  final ValueNotifier<int> badgeNotifier;
+
+  /// 清理调用次数。
+  int clearCallCount = 0;
+
+  @override
+  ValueListenable<int> get badgeCount => badgeNotifier;
+
+  @override
+  Future<void> clearLocalCart() async {
+    clearCallCount++;
+    badgeNotifier.value = 0;
+  }
+}
+
+/// 可观测认证桥接 Fake。
+final class FakeAuthSessionBridge implements AuthSessionBridge {
+  /// 构造认证桥接 Fake。
+  FakeAuthSessionBridge({this.loggedIn = false});
+
+  /// 当前模拟登录状态。
+  bool loggedIn;
+
+  /// 主动注销调用次数。
+  int logoutCallCount = 0;
+
+  /// 失效处理调用次数。
+  int unauthorizedCallCount = 0;
+
+  @override
+  bool get isLoggedIn => loggedIn;
+
+  @override
+  Future<void> logoutAndClearLocal() async {
+    logoutCallCount++;
+    loggedIn = false;
+  }
+
+  @override
+  Future<void> handleUnauthorizedOrDisabled({int? code}) async {
+    unauthorizedCallCount++;
+    loggedIn = false;
+  }
+}
+
+/// 可观测应用锁桥接 Fake。
+final class FakeAppLockBridge implements AppLockBridge {
+  /// 重置调用次数。
+  int resetCallCount = 0;
+
+  @override
+  Future<void> resetOnLogoutOrStoreSwitch() async {
+    resetCallCount++;
+  }
+}
+
+/// 默认测试环境配置。
+const AppEnv defaultTestEnv = AppEnv(
+  apiBaseUrl: 'https://api.example.com',
+  clientAppId: 'app_solid_test',
+  clientChannel: 'MOBILE_APP',
+  wechatAppId: '',
+  wechatUniversalLink: '',
+  deepLinkHost: 'example.com',
+);
+
+/// 离线测试脚手架聚合句柄。
+final class TestAppHarness {
+  /// 构造测试脚手架。
+  TestAppHarness({
+    AppEnv? env,
+    BrandConfig? brand,
+    TargetPlatform? platform,
+    this.isReleaseMode = false,
+    FakeKeyValueStore? keyValueStore,
+    FakeSecureKeyValuePort? secureStore,
+    FakeWechatAuthFacade? wechat,
+    FakePackageInfoFacade? packageInfo,
+    FakeAppExitFacade? exitFacade,
+    FakeCartLifecycleHooks? cartHooks,
+    FakeAuthSessionBridge? authBridge,
+    FakeAppLockBridge? appLockBridge,
+    StubHttpClientAdapter? httpAdapter,
+    MallShellExtension? mallExtension,
+  }) : env = env ?? defaultTestEnv,
+       brand = brand ?? BrandConfig.current,
+       platform = platform ?? TargetPlatform.android,
+       keyValueStore = keyValueStore ?? FakeKeyValueStore(),
+       secureStore = secureStore ?? FakeSecureKeyValuePort(),
+       wechat = wechat ?? FakeWechatAuthFacade(),
+       packageInfo = packageInfo ?? const FakePackageInfoFacade(),
+       exitFacade = exitFacade ?? FakeAppExitFacade(),
+       cartHooks = cartHooks ?? FakeCartLifecycleHooks(),
+       authBridge = authBridge ?? FakeAuthSessionBridge(),
+       appLockBridge = appLockBridge ?? FakeAppLockBridge(),
+       httpAdapter =
+           httpAdapter ??
+           StubHttpClientAdapter(
+             (request) => StubHttpResponse.jsonEnvelope(
+               data: const <String, Object?>{
+                 'tenantEnabled': true,
+                 'effectiveTenantId': '10001',
+                 'tenantName': '测试旗舰店',
+                 'clientMode': 'AGGREGATED',
+                 'wechatMpEnabled': false,
+                 'wechatAppEnabled': false,
+                 'appleLoginEnabled': false,
+                 'smsLoginEnabled': true,
+                 'mallEnabled': false,
+                 'mockLoginEnabled': false,
+                 'publicTenantListEnabled': true,
+               },
+             ),
+           ),
+       mallExtension = mallExtension ?? MallShellExtension.empty;
+
+  /// 编译期环境。
+  final AppEnv env;
+
+  /// 品牌配置。
+  final BrandConfig brand;
+
+  /// 运行平台。
+  final TargetPlatform platform;
+
+  /// 是否模拟正式 Release 构建。
+  final bool isReleaseMode;
+
+  /// 普通偏好 Fake。
+  final FakeKeyValueStore keyValueStore;
+
+  /// 安全存储 Fake。
+  final FakeSecureKeyValuePort secureStore;
+
+  /// 微信门面 Fake。
+  final FakeWechatAuthFacade wechat;
+
+  /// 版本门面 Fake。
+  final FakePackageInfoFacade packageInfo;
+
+  /// 退出门面 Fake。
+  final FakeAppExitFacade exitFacade;
+
+  /// 购物车钩子 Fake。
+  final FakeCartLifecycleHooks cartHooks;
+
+  /// 认证桥接 Fake。
+  final FakeAuthSessionBridge authBridge;
+
+  /// 应用锁桥接 Fake。
+  final FakeAppLockBridge appLockBridge;
+
+  /// 网络离线桩。
+  final StubHttpClientAdapter httpAdapter;
+
+  /// 可选商城路由分支扩展。
+  final MallShellExtension mallExtension;
+
+  /// 用完整 Fake 覆写包裹根 [ProviderScope]。
+  Widget wrap(Widget child) {
+    final hooks = SessionHooksRegistry(
+      cartHooks: cartHooks,
+      authBridge: authBridge,
+      appLockBridge: appLockBridge,
+    );
+    return ProviderScope(
+      retry: (count, error) => null,
+      overrides: [
+        appEnvProvider.overrideWithValue(env),
+        brandConfigProvider.overrideWithValue(brand),
+        targetPlatformProvider.overrideWithValue(platform),
+        isReleaseModeProvider.overrideWithValue(isReleaseMode),
+        keyValueStoreProvider.overrideWithValue(keyValueStore),
+        secureKeyValuePortProvider.overrideWithValue(secureStore),
+        wechatAuthFacadeProvider.overrideWithValue(wechat),
+        packageInfoFacadeProvider.overrideWithValue(packageInfo),
+        appExitFacadeProvider.overrideWithValue(exitFacade),
+        sessionHooksProvider.overrideWithValue(hooks),
+        dioHttpClientAdapterProvider.overrideWithValue(httpAdapter),
+        mallShellExtensionProvider.overrideWithValue(mallExtension),
+      ],
+      child: child,
+    );
+  }
+}

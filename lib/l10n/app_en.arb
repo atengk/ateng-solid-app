@@ -7,5 +7,155 @@
   "themeDarkLabel": "Dark",
   "themeSystemLabel": "System",
   "languageZhLabel": "简体中文",
-  "languageEnLabel": "English"
+  "languageEnLabel": "English",
+
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonBack": "Back",
+  "commonLoading": "Loading…",
+  "commonNotConfigured": "Pending",
+
+  "navHome": "Home",
+  "navCategory": "Categories",
+  "navCart": "Cart",
+  "navMine": "Account",
+
+  "privacyGateTitle": "Privacy & Terms Notice",
+  "privacyGateWelcome": "Thank you for using {brandName}. Before continuing, please review the following agreements and privacy statement:",
+  "@privacyGateWelcome": {
+    "placeholders": {
+      "brandName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyGateSummary": "Before you tap \"Agree & Continue\", we do not read secure storage, do not register third-party SDKs, and do not send any network requests. After consent, information is processed only as minimally required for authentication, store services, and security.",
+  "privacyGateReadPrompt": "Please review:",
+  "privacyGateAgreeButton": "Agree & Continue",
+  "privacyGateDisagreeButton": "Not Now",
+  "privacyGateRefusedTitle": "Privacy Policy Not Accepted",
+  "privacyGateRefusedBody": "Because you have not accepted the privacy policy, the app remains on this offline notice screen. No secure storage was read, no third-party SDK was initialized, and no network request was made. You can still review the legal documents or accept later to continue.",
+  "privacyGateReagreeButton": "Review & Agree",
+  "privacyGateExitButton": "Exit App",
+
+  "legalTermsTitle": "Terms of Service",
+  "legalPrivacyTitle": "Privacy Policy",
+  "legalSdkListTitle": "Third-Party SDKs",
+  "legalOfflineBadge": "Built-in · Readable Offline",
+  "legalUpdatedAt": "Last updated: 2026-12-28",
+  "legalEntityLabel": "Operator",
+  "legalContactLabel": "Support Email",
+  "legalIcpLabel": "ICP Filing",
+  "legalAppFilingLabel": "App Filing",
+  "legalSectionPrefix": "Section {index}",
+  "@legalSectionPrefix": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+
+  "bootLoadingText": "Loading store configuration…",
+  "bootTenantUnavailableTitle": "Store Unavailable",
+  "bootTenantUnavailableBody": "The selected store may be disabled, expired, or not yet open. Please retry or switch to another available store when multi-store mode is enabled.",
+  "bootServiceUnavailableTitle": "Service Temporarily Unavailable",
+  "bootServiceUnavailableBody": "Unable to complete store and client bootstrap. Please check your network connection or try again later.",
+  "bootConfigMissingTitle": "Service Endpoint Missing",
+  "bootConfigMissingBody": "This release build has no API_BASE_URL configured. Please contact the administrator to configure the endpoint and retry.",
+  "bootReloadButton": "Reload",
+  "bootSwitchStoreButton": "Switch Store",
+  "bootTraceIdLabel": "Trace ID: {traceId}",
+  "@bootTraceIdLabel": {
+    "placeholders": {
+      "traceId": {
+        "type": "String"
+      }
+    }
+  },
+
+  "storesTitle": "Select Store",
+  "storesSearchHint": "Search by store name or code",
+  "storesEmpty": "No matching stores found",
+  "storesCurrentTag": "Current",
+  "storesLoadFailed": "Failed to load stores. Please try again later.",
+  "storesStandaloneBlocked": "Store switching is disabled in standalone app mode.",
+  "storesSwitchConfirmTitle": "Switch Store & Sign Out",
+  "storesSwitchConfirmBody": "You are currently signed in. Switching to \"{storeName}\" will end your current session, clear local auth state and cart cache, and reset app lock. Continue?",
+  "@storesSwitchConfirmBody": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "storesSwitchSuccess": "Switched to {storeName}",
+  "@storesSwitchSuccess": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "storesSwitchFailed": "Failed to switch store. Please try again later.",
+
+  "homeGuestTitle": "Welcome to {brandName}",
+  "@homeGuestTitle": {
+    "placeholders": {
+      "brandName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGuestSubtitle": "You are browsing in guest mode. Store bootstrap, offline legal docs, and navigation shell are ready.",
+  "homeCurrentStoreLabel": "Current Store",
+  "homeModeLabel": "Mode",
+  "homeModePureMember": "Pure Member",
+  "homeModeStandalone": "Standalone App",
+  "homeModeAggregated": "Multi-Store Platform",
+  "homeSwitchStoreAction": "Switch Store",
+  "homeViewPrivacyAction": "Privacy Policy",
+  "homeViewTermsAction": "Terms of Service",
+  "homeViewSdkListAction": "Third-Party SDKs",
+  "homeLoginEntryAction": "Sign In / Sign Up (Coming Soon)",
+  "homeQuickLinksTitle": "Legal & Services",
+  "homeCapabilitiesTitle": "Ready Capabilities",
+  "homeCapPrivacy": "Zero-preemptive privacy cold-start gate & offline legal docs",
+  "homeCapStorage": "Self-healing secure storage (Android decryption fallback / iOS keychain cleanup)",
+  "homeCapRouter": "Singleton router host & 4/2 Tab static navigation engine",
+
+  "mineTitle": "Account",
+  "mineGuestName": "Guest",
+  "mineGuestHint": "Sign in to manage profile, security settings, and linked identities",
+  "mineLoginLaterBadge": "Auth Pending",
+  "mineSectionServices": "Services",
+  "mineSectionCompliance": "Compliance & Privacy",
+  "mineSectionPreferences": "Appearance & Language",
+  "mineItemStoreSwitch": "Switch Store",
+  "mineItemStoreSwitchDesc": "Browse and switch to another available store",
+  "mineItemTerms": "Terms of Service",
+  "mineItemPrivacy": "Privacy Policy",
+  "mineItemSdkList": "Third-Party SDKs",
+  "mineItemTheme": "Theme",
+  "mineItemLanguage": "Language",
+  "mineCurrentStorePrefix": "Store: {storeName}",
+  "@mineCurrentStorePrefix": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "mineEntityFooter": "{entity} · Support {email}",
+  "@mineEntityFooter": {
+    "placeholders": {
+      "entity": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

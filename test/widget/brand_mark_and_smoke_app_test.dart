@@ -9,8 +9,9 @@ import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/theme/solid_theme.dart';
 import 'package:ateng_solid_app/core/widgets/solid_brand_mark.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_platform_facades.dart';
 
 void main() {
   testWidgets('SolidBrandMark 默认态渲染 CustomPaint，custom 缺图降级为首字母徽标', (
@@ -51,26 +52,25 @@ void main() {
     expect(find.text('C'), findsOneWidget);
   });
 
-  testWidgets('SolidApp 在中英文与深浅色模式下均正常渲染', (tester) async {
+  testWidgets('SolidApp 在中英文与深浅色模式下均正常渲染隐私冷启动门禁', (tester) async {
+    final zhHarness = TestAppHarness();
     await tester.pumpWidget(
-      ProviderScope(
-        retry: (count, error) => null,
-        child: const SolidApp(themeMode: ThemeMode.light, locale: Locale('zh')),
+      zhHarness.wrap(
+        const SolidApp(themeMode: ThemeMode.light, locale: Locale('zh')),
       ),
     );
-    expect(find.text('Ateng Solid'), findsOneWidget);
-    expect(find.text('跨平台原生 C 端会员骨架'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('隐私保护与服务协议提示'), findsOneWidget);
+    expect(find.text('同意并继续'), findsOneWidget);
 
+    final enHarness = TestAppHarness();
     await tester.pumpWidget(
-      ProviderScope(
-        retry: (count, error) => null,
-        child: const SolidApp(themeMode: ThemeMode.dark, locale: Locale('en')),
+      enHarness.wrap(
+        const SolidApp(themeMode: ThemeMode.dark, locale: Locale('en')),
       ),
     );
-    await tester.pump();
-    expect(
-      find.text('Cross-platform native C-end member skeleton'),
-      findsOneWidget,
-    );
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy & Terms Notice'), findsOneWidget);
+    expect(find.text('Agree & Continue'), findsOneWidget);
   });
 }

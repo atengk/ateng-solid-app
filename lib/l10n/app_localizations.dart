@@ -145,6 +145,504 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'English'**
   String get languageEnLabel;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get commonRetry;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get commonCancel;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定'**
+  String get commonConfirm;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回'**
+  String get commonBack;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载…'**
+  String get commonLoading;
+
+  /// No description provided for @commonNotConfigured.
+  ///
+  /// In zh, this message translates to:
+  /// **'待配置'**
+  String get commonNotConfigured;
+
+  /// No description provided for @navHome.
+  ///
+  /// In zh, this message translates to:
+  /// **'首页'**
+  String get navHome;
+
+  /// No description provided for @navCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'分类'**
+  String get navCategory;
+
+  /// No description provided for @navCart.
+  ///
+  /// In zh, this message translates to:
+  /// **'购物车'**
+  String get navCart;
+
+  /// No description provided for @navMine.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get navMine;
+
+  /// No description provided for @privacyGateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私保护与服务协议提示'**
+  String get privacyGateTitle;
+
+  /// No description provided for @privacyGateWelcome.
+  ///
+  /// In zh, this message translates to:
+  /// **'感谢使用 {brandName}。在您浏览与使用前，请先阅读并了解以下协议与权限说明：'**
+  String privacyGateWelcome(String brandName);
+
+  /// No description provided for @privacyGateSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'在您点击“同意并继续”之前，我们不会读取任何安全存储、不会注册第三方 SDK，也不会发起任何网络请求。同意后，我们仅在提供会员认证、门店服务与安全风控所必需的最小范围内处理相关信息。'**
+  String get privacyGateSummary;
+
+  /// No description provided for @privacyGateReadPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'请仔细阅读：'**
+  String get privacyGateReadPrompt;
+
+  /// No description provided for @privacyGateAgreeButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'同意并继续'**
+  String get privacyGateAgreeButton;
+
+  /// No description provided for @privacyGateDisagreeButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂不同意'**
+  String get privacyGateDisagreeButton;
+
+  /// No description provided for @privacyGateRefusedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未同意隐私保护协议'**
+  String get privacyGateRefusedTitle;
+
+  /// No description provided for @privacyGateRefusedBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'由于您尚未同意隐私保护协议，当前仅停留在离线合规说明界面。应用未读取本地安全存储、未初始化任何第三方 SDK，也未发起任何网络请求。您仍可随时阅读相关协议文档，或在准备就绪后重新同意继续使用。'**
+  String get privacyGateRefusedBody;
+
+  /// No description provided for @privacyGateReagreeButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新阅读并同意'**
+  String get privacyGateReagreeButton;
+
+  /// No description provided for @privacyGateExitButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出应用'**
+  String get privacyGateExitButton;
+
+  /// No description provided for @legalTermsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户服务协议'**
+  String get legalTermsTitle;
+
+  /// No description provided for @legalPrivacyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私保护政策'**
+  String get legalPrivacyTitle;
+
+  /// No description provided for @legalSdkListTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方 SDK 清单'**
+  String get legalSdkListTitle;
+
+  /// No description provided for @legalOfflineBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线内置 · 断网可读'**
+  String get legalOfflineBadge;
+
+  /// No description provided for @legalUpdatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近更新：2026-12-28'**
+  String get legalUpdatedAt;
+
+  /// No description provided for @legalEntityLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'运营主体'**
+  String get legalEntityLabel;
+
+  /// No description provided for @legalContactLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'客服邮箱'**
+  String get legalContactLabel;
+
+  /// No description provided for @legalIcpLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'ICP 备案号'**
+  String get legalIcpLabel;
+
+  /// No description provided for @legalAppFilingLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'APP 备案号'**
+  String get legalAppFilingLabel;
+
+  /// No description provided for @legalSectionPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {index} 条'**
+  String legalSectionPrefix(String index);
+
+  /// No description provided for @bootLoadingText.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在获取门店配置…'**
+  String get bootLoadingText;
+
+  /// No description provided for @bootTenantUnavailableTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店暂不可用'**
+  String get bootTenantUnavailableTitle;
+
+  /// No description provided for @bootTenantUnavailableBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选门店可能已停用、过期或暂未开放服务。请尝试重新加载，或在支持聚合切换时更换其他可用门店。'**
+  String get bootTenantUnavailableBody;
+
+  /// No description provided for @bootServiceUnavailableTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务暂时不可用'**
+  String get bootServiceUnavailableTitle;
+
+  /// No description provided for @bootServiceUnavailableBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法完成门店与客户端配置引导，请检查网络连接或稍后再试。'**
+  String get bootServiceUnavailableBody;
+
+  /// No description provided for @bootConfigMissingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用服务地址未配置'**
+  String get bootConfigMissingTitle;
+
+  /// No description provided for @bootConfigMissingBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前正式构建未注入后端服务地址（API_BASE_URL），请联系管理员完成发布配置后重试。'**
+  String get bootConfigMissingBody;
+
+  /// No description provided for @bootReloadButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新加载'**
+  String get bootReloadButton;
+
+  /// No description provided for @bootSwitchStoreButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换门店'**
+  String get bootSwitchStoreButton;
+
+  /// No description provided for @bootTraceIdLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'追踪编号：{traceId}'**
+  String bootTraceIdLabel(String traceId);
+
+  /// No description provided for @storesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择门店'**
+  String get storesTitle;
+
+  /// No description provided for @storesSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入门店名称或编码搜索'**
+  String get storesSearchHint;
+
+  /// No description provided for @storesEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到匹配的可用门店'**
+  String get storesEmpty;
+
+  /// No description provided for @storesCurrentTag.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店'**
+  String get storesCurrentTag;
+
+  /// No description provided for @storesLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'门店列表加载失败，请稍后重试'**
+  String get storesLoadFailed;
+
+  /// No description provided for @storesStandaloneBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前为独立品牌应用，不支持切换门店'**
+  String get storesStandaloneBlocked;
+
+  /// No description provided for @storesSwitchConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换门店将退出登录'**
+  String get storesSwitchConfirmTitle;
+
+  /// No description provided for @storesSwitchConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'您当前已登录。切换到“{storeName}”前将注销旧会话、清空本地登录态与购物车缓存，并重置应用锁。是否继续？'**
+  String storesSwitchConfirmBody(String storeName);
+
+  /// No description provided for @storesSwitchSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已切换至 {storeName}'**
+  String storesSwitchSuccess(String storeName);
+
+  /// No description provided for @storesSwitchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'门店切换失败，请稍后重试'**
+  String get storesSwitchFailed;
+
+  /// No description provided for @homeGuestTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'欢迎来到 {brandName}'**
+  String homeGuestTitle(String brandName);
+
+  /// No description provided for @homeGuestSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'您当前处于游客体验模式，核心浏览、门店引导与合规文档已就绪。'**
+  String get homeGuestSubtitle;
+
+  /// No description provided for @homeCurrentStoreLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店'**
+  String get homeCurrentStoreLabel;
+
+  /// No description provided for @homeModeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'运行模式'**
+  String get homeModeLabel;
+
+  /// No description provided for @homeModePureMember.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯会员模式'**
+  String get homeModePureMember;
+
+  /// No description provided for @homeModeStandalone.
+  ///
+  /// In zh, this message translates to:
+  /// **'独立品牌应用'**
+  String get homeModeStandalone;
+
+  /// No description provided for @homeModeAggregated.
+  ///
+  /// In zh, this message translates to:
+  /// **'平台聚合多门店'**
+  String get homeModeAggregated;
+
+  /// No description provided for @homeSwitchStoreAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换门店'**
+  String get homeSwitchStoreAction;
+
+  /// No description provided for @homeViewPrivacyAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看隐私政策'**
+  String get homeViewPrivacyAction;
+
+  /// No description provided for @homeViewTermsAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看用户协议'**
+  String get homeViewTermsAction;
+
+  /// No description provided for @homeViewSdkListAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方 SDK 清单'**
+  String get homeViewSdkListAction;
+
+  /// No description provided for @homeLoginEntryAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 / 注册（即将上线）'**
+  String get homeLoginEntryAction;
+
+  /// No description provided for @homeQuickLinksTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规与服务入口'**
+  String get homeQuickLinksTitle;
+
+  /// No description provided for @homeCapabilitiesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已就绪基础能力'**
+  String get homeCapabilitiesTitle;
+
+  /// No description provided for @homeCapPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'零抢跑隐私冷启动门禁与断网可读合规文档'**
+  String get homeCapPrivacy;
+
+  /// No description provided for @homeCapStorage.
+  ///
+  /// In zh, this message translates to:
+  /// **'双端自愈安全存储（Android 解密异常降级 / iOS 残留清理）'**
+  String get homeCapStorage;
+
+  /// No description provided for @homeCapRouter.
+  ///
+  /// In zh, this message translates to:
+  /// **'单例路由宿主与 4/2 Tab 静态导航映射引擎'**
+  String get homeCapRouter;
+
+  /// No description provided for @mineTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的'**
+  String get mineTitle;
+
+  /// No description provided for @mineGuestName.
+  ///
+  /// In zh, this message translates to:
+  /// **'游客用户'**
+  String get mineGuestName;
+
+  /// No description provided for @mineGuestHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录后可管理个人资料、安全设置与第三方账号绑定'**
+  String get mineGuestHint;
+
+  /// No description provided for @mineLoginLaterBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'认证模块接入中'**
+  String get mineLoginLaterBadge;
+
+  /// No description provided for @mineSectionServices.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用服务'**
+  String get mineSectionServices;
+
+  /// No description provided for @mineSectionCompliance.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规与隐私'**
+  String get mineSectionCompliance;
+
+  /// No description provided for @mineSectionPreferences.
+  ///
+  /// In zh, this message translates to:
+  /// **'外观与语言'**
+  String get mineSectionPreferences;
+
+  /// No description provided for @mineItemStoreSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换门店'**
+  String get mineItemStoreSwitch;
+
+  /// No description provided for @mineItemStoreSwitchDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览并切换至其他可用门店'**
+  String get mineItemStoreSwitchDesc;
+
+  /// No description provided for @mineItemTerms.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户服务协议'**
+  String get mineItemTerms;
+
+  /// No description provided for @mineItemPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐私保护政策'**
+  String get mineItemPrivacy;
+
+  /// No description provided for @mineItemSdkList.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方 SDK 清单'**
+  String get mineItemSdkList;
+
+  /// No description provided for @mineItemTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'外观主题'**
+  String get mineItemTheme;
+
+  /// No description provided for @mineItemLanguage.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示语言'**
+  String get mineItemLanguage;
+
+  /// No description provided for @mineCurrentStorePrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'门店：{storeName}'**
+  String mineCurrentStorePrefix(String storeName);
+
+  /// No description provided for @mineEntityFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'{entity} · 客服 {email}'**
+  String mineEntityFooter(String entity, String email);
 }
 
 class _AppLocalizationsDelegate

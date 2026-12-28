@@ -7,5 +7,155 @@
   "themeDarkLabel": "深色",
   "themeSystemLabel": "跟随系统",
   "languageZhLabel": "简体中文",
-  "languageEnLabel": "English"
+  "languageEnLabel": "English",
+
+  "commonRetry": "重试",
+  "commonCancel": "取消",
+  "commonConfirm": "确定",
+  "commonBack": "返回",
+  "commonLoading": "正在加载…",
+  "commonNotConfigured": "待配置",
+
+  "navHome": "首页",
+  "navCategory": "分类",
+  "navCart": "购物车",
+  "navMine": "我的",
+
+  "privacyGateTitle": "隐私保护与服务协议提示",
+  "privacyGateWelcome": "感谢使用 {brandName}。在您浏览与使用前，请先阅读并了解以下协议与权限说明：",
+  "@privacyGateWelcome": {
+    "placeholders": {
+      "brandName": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyGateSummary": "在您点击“同意并继续”之前，我们不会读取任何安全存储、不会注册第三方 SDK，也不会发起任何网络请求。同意后，我们仅在提供会员认证、门店服务与安全风控所必需的最小范围内处理相关信息。",
+  "privacyGateReadPrompt": "请仔细阅读：",
+  "privacyGateAgreeButton": "同意并继续",
+  "privacyGateDisagreeButton": "暂不同意",
+  "privacyGateRefusedTitle": "未同意隐私保护协议",
+  "privacyGateRefusedBody": "由于您尚未同意隐私保护协议，当前仅停留在离线合规说明界面。应用未读取本地安全存储、未初始化任何第三方 SDK，也未发起任何网络请求。您仍可随时阅读相关协议文档，或在准备就绪后重新同意继续使用。",
+  "privacyGateReagreeButton": "重新阅读并同意",
+  "privacyGateExitButton": "退出应用",
+
+  "legalTermsTitle": "用户服务协议",
+  "legalPrivacyTitle": "隐私保护政策",
+  "legalSdkListTitle": "第三方 SDK 清单",
+  "legalOfflineBadge": "离线内置 · 断网可读",
+  "legalUpdatedAt": "最近更新：2026-12-28",
+  "legalEntityLabel": "运营主体",
+  "legalContactLabel": "客服邮箱",
+  "legalIcpLabel": "ICP 备案号",
+  "legalAppFilingLabel": "APP 备案号",
+  "legalSectionPrefix": "第 {index} 条",
+  "@legalSectionPrefix": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+
+  "bootLoadingText": "正在获取门店配置…",
+  "bootTenantUnavailableTitle": "当前门店暂不可用",
+  "bootTenantUnavailableBody": "所选门店可能已停用、过期或暂未开放服务。请尝试重新加载，或在支持聚合切换时更换其他可用门店。",
+  "bootServiceUnavailableTitle": "服务暂时不可用",
+  "bootServiceUnavailableBody": "无法完成门店与客户端配置引导，请检查网络连接或稍后再试。",
+  "bootConfigMissingTitle": "应用服务地址未配置",
+  "bootConfigMissingBody": "当前正式构建未注入后端服务地址（API_BASE_URL），请联系管理员完成发布配置后重试。",
+  "bootReloadButton": "重新加载",
+  "bootSwitchStoreButton": "切换门店",
+  "bootTraceIdLabel": "追踪编号：{traceId}",
+  "@bootTraceIdLabel": {
+    "placeholders": {
+      "traceId": {
+        "type": "String"
+      }
+    }
+  },
+
+  "storesTitle": "选择门店",
+  "storesSearchHint": "输入门店名称或编码搜索",
+  "storesEmpty": "未找到匹配的可用门店",
+  "storesCurrentTag": "当前门店",
+  "storesLoadFailed": "门店列表加载失败，请稍后重试",
+  "storesStandaloneBlocked": "当前为独立品牌应用，不支持切换门店",
+  "storesSwitchConfirmTitle": "切换门店将退出登录",
+  "storesSwitchConfirmBody": "您当前已登录。切换到“{storeName}”前将注销旧会话、清空本地登录态与购物车缓存，并重置应用锁。是否继续？",
+  "@storesSwitchConfirmBody": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "storesSwitchSuccess": "已切换至 {storeName}",
+  "@storesSwitchSuccess": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "storesSwitchFailed": "门店切换失败，请稍后重试",
+
+  "homeGuestTitle": "欢迎来到 {brandName}",
+  "@homeGuestTitle": {
+    "placeholders": {
+      "brandName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGuestSubtitle": "您当前处于游客体验模式，核心浏览、门店引导与合规文档已就绪。",
+  "homeCurrentStoreLabel": "当前门店",
+  "homeModeLabel": "运行模式",
+  "homeModePureMember": "纯会员模式",
+  "homeModeStandalone": "独立品牌应用",
+  "homeModeAggregated": "平台聚合多门店",
+  "homeSwitchStoreAction": "切换门店",
+  "homeViewPrivacyAction": "查看隐私政策",
+  "homeViewTermsAction": "查看用户协议",
+  "homeViewSdkListAction": "第三方 SDK 清单",
+  "homeLoginEntryAction": "登录 / 注册（即将上线）",
+  "homeQuickLinksTitle": "合规与服务入口",
+  "homeCapabilitiesTitle": "已就绪基础能力",
+  "homeCapPrivacy": "零抢跑隐私冷启动门禁与断网可读合规文档",
+  "homeCapStorage": "双端自愈安全存储（Android 解密异常降级 / iOS 残留清理）",
+  "homeCapRouter": "单例路由宿主与 4/2 Tab 静态导航映射引擎",
+
+  "mineTitle": "我的",
+  "mineGuestName": "游客用户",
+  "mineGuestHint": "登录后可管理个人资料、安全设置与第三方账号绑定",
+  "mineLoginLaterBadge": "认证模块接入中",
+  "mineSectionServices": "常用服务",
+  "mineSectionCompliance": "合规与隐私",
+  "mineSectionPreferences": "外观与语言",
+  "mineItemStoreSwitch": "切换门店",
+  "mineItemStoreSwitchDesc": "浏览并切换至其他可用门店",
+  "mineItemTerms": "用户服务协议",
+  "mineItemPrivacy": "隐私保护政策",
+  "mineItemSdkList": "第三方 SDK 清单",
+  "mineItemTheme": "外观主题",
+  "mineItemLanguage": "显示语言",
+  "mineCurrentStorePrefix": "门店：{storeName}",
+  "@mineCurrentStorePrefix": {
+    "placeholders": {
+      "storeName": {
+        "type": "String"
+      }
+    }
+  },
+  "mineEntityFooter": "{entity} · 客服 {email}",
+  "@mineEntityFooter": {
+    "placeholders": {
+      "entity": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -56,7 +56,7 @@ jobs:
       ios_changed: ${{ steps.filter.outputs.ios }}
     steps:
       - name: 检出源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 分析改动文件类型
         uses: dorny/paths-filter@v3
@@ -81,7 +81,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: 检出源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 拦截敏感配置与私钥入库
         run: |
@@ -125,7 +125,7 @@ jobs:
       TZ: Asia/Shanghai
     steps:
       - name: 检出源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 校验脚本与 Hooks 语法
         run: |
@@ -171,7 +171,7 @@ jobs:
       TZ: Asia/Shanghai
     steps:
       - name: 检出源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 设置 Flutter 3.47.5 (stable)
         uses: subosito/flutter-action@v2

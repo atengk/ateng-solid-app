@@ -87,4 +87,158 @@ final class MallL10n {
   /// 凭证图片为空提示。
   String get evidenceEmptyFile =>
       isEnglish ? 'Selected image is empty.' : '所选图片内容为空';
+
+  // --- 首页橱窗 ---
+
+  /// 首页胶囊搜索栏占位提示。
+  String get homeSearchHint => isEnglish ? 'Search products' : '搜索商品';
+
+  /// 首页精选分类区块标题。
+  String get homeCategoriesTitle => isEnglish ? 'Categories' : '精选分类';
+
+  /// 首页查看全部分类入口文案。
+  String get homeAllCategories => isEnglish ? 'All Categories' : '全部分类';
+
+  /// 首页推荐商品区块标题。
+  String get homeRecommendedTitle => isEnglish ? 'Recommended' : '好物推荐';
+
+  /// 首页空状态提示。
+  String get homeEmpty =>
+      isEnglish ? 'No products available in this store yet.' : '当前门店暂无上架商品';
+
+  /// 首页加载失败提示。
+  String get homeLoadFailed =>
+      isEnglish ? 'Failed to load store showcase.' : '商城首页加载失败，请稍后重试';
+
+  // --- 分类页 ---
+
+  /// 分类页标题。
+  String get categoryTitle => isEnglish ? 'Categories' : '商品分类';
+
+  /// 分类为空提示。
+  String get categoryEmpty =>
+      isEnglish ? 'No categories configured yet.' : '当前门店暂无可用分类';
+
+  /// 分类加载失败提示。
+  String get categoryLoadFailed =>
+      isEnglish ? 'Failed to load categories.' : '分类数据加载失败，请重试';
+
+  /// 一级分类下查看全部商品入口。
+  String get categoryViewAll =>
+      isEnglish ? 'View all in this category' : '查看全部商品';
+
+  /// 一级分类无子分类提示。
+  String get categoryNoChildren =>
+      isEnglish ? 'Browse all items under this category' : '点击上方按钮浏览该分类全部商品';
+
+  // --- 商品搜索与列表页 ---
+
+  /// 商品列表默认标题。
+  String get productListTitle => isEnglish ? 'Products' : '商品列表';
+
+  /// 搜索输入框提示。
+  String get searchInputHint =>
+      isEnglish ? 'Enter keyword to search' : '输入商品名称或关键词搜索';
+
+  /// 搜索按钮文案。
+  String get searchAction => isEnglish ? 'Search' : '搜索';
+
+  /// 搜索历史标题。
+  String get searchHistoryTitle => isEnglish ? 'Recent Searches' : '最近搜索';
+
+  /// 清空搜索历史按钮文案。
+  String get searchHistoryClear => isEnglish ? 'Clear' : '清空';
+
+  /// 综合排序标签。
+  String get sortDefault => isEnglish ? 'Default' : '综合';
+
+  /// 销量排序标签。
+  String get sortSalesDesc => isEnglish ? 'Sales' : '销量';
+
+  /// 价格升序标签。
+  String get sortPriceAsc => isEnglish ? 'Price ↑' : '价格低到高';
+
+  /// 价格降序标签。
+  String get sortPriceDesc => isEnglish ? 'Price ↓' : '价格高到低';
+
+  /// 列表为空提示。
+  String get productListEmpty =>
+      isEnglish ? 'No matching products found.' : '未找到匹配的商品';
+
+  /// 列表加载失败提示。
+  String get productListLoadFailed =>
+      isEnglish ? 'Failed to load products.' : '商品列表加载失败，请重试';
+
+  /// 上拉加载更多文案。
+  String get loadingMore => isEnglish ? 'Loading more…' : '正在加载更多…';
+
+  /// 没有更多数据文案。
+  String get noMoreData => isEnglish ? 'No more products' : '已加载全部商品';
+
+  /// 商品销量前缀文案。
+  String salesText(int count) => isEnglish ? '$count sold' : '已售 $count';
+
+  // --- 商品详情与规格弹层 ---
+
+  /// 商品详情页标题。
+  String get productDetailTitle => isEnglish ? 'Product Details' : '商品详情';
+
+  /// 商品详情加载失败提示。
+  String get productDetailLoadFailed =>
+      isEnglish ? 'Failed to load product details.' : '商品详情加载失败，请重试';
+
+  /// 规格选择入口标签。
+  String get specSelectLabel => isEnglish ? 'Specification' : '已选规格';
+
+  /// 未选规格占位提示。
+  String get specChoosePlaceholder => isEnglish ? 'Select options' : '请选择规格';
+
+  /// 详情图文区块标题。
+  String get detailSectionTitle => isEnglish ? 'Details' : '商品详情';
+
+  /// 暂无详情内容提示。
+  String get detailEmpty => isEnglish ? 'No extra detail blocks.' : '暂无更多图文详情';
+
+  /// 底部栏加入购物车按钮。
+  String get addToCartAction => isEnglish ? 'Add to Cart' : '加入购物车';
+
+  /// 底部栏立即购买按钮。
+  String get buyNowAction => isEnglish ? 'Buy Now' : '立即购买';
+
+  /// 规格弹层确认加购文案。
+  String get specConfirmAddToCart => isEnglish ? 'Add to Cart' : '确认加入购物车';
+
+  /// 规格弹层确认直购文案。
+  String get specConfirmBuyNow => isEnglish ? 'Buy Now' : '确认立即购买';
+
+  /// 数量标签。
+  String get quantityLabel => isEnglish ? 'Quantity' : '购买数量';
+
+  /// 售罄状态文案。
+  String get soldOutLabel => isEnglish ? 'Sold out' : '暂时缺货';
+
+  /// 库存展示文案。
+  String stockText(int stock) => isEnglish ? 'Stock: $stock' : '库存 $stock 件';
+
+  /// 缺项规格提示。
+  String specMissingPrompt(List<String> names) => isEnglish
+      ? 'Please select: ${names.join(', ')}'
+      : '请选择：${names.join('、')}';
+
+  /// 单笔限购上限提示。
+  String get maxQtyLimitHint =>
+      isEnglish ? 'Up to 99 items per order.' : '单次最多选择 99 件';
+
+  /// 刷新实时 SKU 失败提示。
+  String get skuRefreshFailed => isEnglish
+      ? 'Failed to refresh latest stock. Please try again.'
+      : '刷新最新价格与库存失败，请稍后重试';
+
+  /// 当前切片尚未接入交易动作提示。
+  String get actionNotReadyHint => isEnglish
+      ? 'Cart and checkout will be available after the trade module is enabled.'
+      : '当前版本暂未接入加购与结算动作';
+
+  /// 分享完成提示。
+  String get shareSuccess => isEnglish ? 'Share sheet opened' : '已调起系统分享';
 }

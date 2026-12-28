@@ -11,19 +11,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_router.dart';
-import '../../../app/router/app_routes.dart';
 import '../../../core/platform/permission_service.dart';
 import '../../../core/platform/platform_providers.dart';
-import '../../../core/routing/entry_link_parser.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/member_models.dart';
 import '../providers/app_lock_provider.dart';
-import '../providers/auth_session_provider.dart';
-import '../providers/tenant_boot_provider.dart';
+import '../providers/entry_link_coordinator.dart';
 
 /// 扫一扫二维码解析页面。
 class ScannerPage extends ConsumerStatefulWidget {
@@ -90,103 +85,19 @@ class _ScannerPageState extends ConsumerState<ScannerPage> {
         );
   }
 
-  void _showMessage(String message) {
-    if (!mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   Future<void> _handleCodeDetected(String rawValue) async {
     if (_handlingScan || !mounted) {
       return;
     }
     _handlingScan = true;
-    final l10n = AppLocalizations.of(context);
     try {
-      final env = ref.read(appEnvProvider);
-      final parsed = EntryLinkParser.parse(
-        rawValue,
-        allowedDeepLinkHost: env.deepLinkHost,
-      );
-      if (!parsed.recognized || parsed.target == null) {
-        _showMessage(l10n.scannerUnrecognizedCode);
-        return;
-      }
-
-      final target = parsed.target!;
-      final bootState = ref.read(tenantBootProvider);
-      final bootConfig = bootState.config;
-      final currentTenantId = bootConfig?.effectiveTenantId ?? '';
-      final targetTenantId = target.tenantId?.trim() ?? '';
-
-      // 1. 跨门店跳转裁决：独立品牌态拒绝，聚合态走单活切店（已登录二次确认清态）。
-      if (targetTenantId.isNotEmpty && targetTenantId != currentTenantId) {
-        if (bootConfig != null && bootConfig.isStandalone) {
-          _showMessage(l10n.scannerStandaloneRejected);
-          return;
-        }
-        final isLoggedIn = ref.read(authSessionProvider).isLoggedIn;
-        if (isLoggedIn) {
-          final confirmed = await showDialog<bool>(
+      await ref
+          .read(entryLinkCoordinatorProvider.notifier)
+          .handleRawInput(
+            rawValue,
             context: context,
-            builder: (dialogContext) => AlertDialog(
-              key: const ValueKey<String>('scanner_switch_store_dialog'),
-              title: Text(l10n.scannerSwitchConfirmTitle),
-              content: Text(l10n.scannerSwitchConfirmBody(targetTenantId)),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  key: const ValueKey<String>('scanner_switch_store_confirm'),
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: Text(l10n.commonConfirm),
-                ),
-              ],
-            ),
+            router: ref.read(appRouterProvider),
           );
-          if (confirmed != true || !mounted) {
-            return;
-          }
-        }
-        final switched = await ref
-            .read(tenantBootProvider.notifier)
-            .switchStore(
-              TenantSummary(
-                tenantId: targetTenantId,
-                tenantCode: '',
-                tenantName: '',
-              ),
-            );
-        if (!mounted) {
-          return;
-        }
-        if (switched) {
-          _showMessage(l10n.scannerSwitchSuccess);
-        }
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      // 2. 商品或分类目标：未安装或未开通商城时友好提示并返回首页。
-      if (target.hasMallTarget) {
-        final mallExtension = ref.read(mallShellExtensionProvider);
-        final latestMallEnabled =
-            ref.read(tenantBootProvider).config?.mallEnabled ?? false;
-        if (!mallExtension.hasMallTabs || !latestMallEnabled) {
-          _showMessage(l10n.scannerMallUnavailable);
-          context.go(AppRoutes.home);
-          return;
-        }
-      }
-
-      context.go(AppRoutes.home);
     } finally {
       _handlingScan = false;
     }

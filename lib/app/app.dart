@@ -14,8 +14,10 @@ import '../core/network/api_client_provider.dart';
 import '../core/platform/platform_providers.dart';
 import '../core/theme/solid_theme.dart';
 import '../features/member/providers/app_lock_provider.dart';
+import '../features/member/providers/entry_link_coordinator.dart';
 import '../features/member/providers/preferences_provider.dart';
 import '../features/member/providers/privacy_provider.dart';
+import '../features/member/providers/tenant_boot_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'overlays/global_overlay_host.dart';
 import 'router/app_router.dart';
@@ -74,9 +76,61 @@ class _SolidAppState extends ConsumerState<SolidApp>
     }
   }
 
+  bool _pendingEntryConsumeScheduled = false;
+
+  void _schedulePendingEntryConsumeIfReady() {
+    if (_pendingEntryConsumeScheduled || !mounted) {
+      return;
+    }
+    final privacy = ref.read(privacyProvider);
+    final boot = ref.read(tenantBootProvider);
+    final coord = ref.read(entryLinkCoordinatorProvider);
+    if (privacy != PrivacyStatus.accepted ||
+        boot.status != BootStatus.ready ||
+        coord.pendingTarget == null ||
+        coord.isHandling) {
+      return;
+    }
+    _pendingEntryConsumeScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingEntryConsumeScheduled = false;
+      if (!mounted) {
+        return;
+      }
+      if (ref.read(privacyProvider) != PrivacyStatus.accepted ||
+          ref.read(tenantBootProvider).status != BootStatus.ready) {
+        return;
+      }
+      final router = ref.read(appRouterProvider);
+      final navContext = router.routerDelegate.navigatorKey.currentContext;
+      if (navContext == null || !navContext.mounted) {
+        return;
+      }
+      unawaited(
+        ref
+            .read(entryLinkCoordinatorProvider.notifier)
+            .consumePendingIfReady(context: navContext, router: router),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    // 隐私同意、门店引导就绪或深链入队任意状态变化时，检查并安全重放待处理外部入口。
+    ref.listen<PrivacyStatus>(
+      privacyProvider,
+      (previous, next) => _schedulePendingEntryConsumeIfReady(),
+    );
+    ref.listen<TenantBootState>(
+      tenantBootProvider,
+      (previous, next) => _schedulePendingEntryConsumeIfReady(),
+    );
+    ref.listen<EntryLinkCoordinatorState>(
+      entryLinkCoordinatorProvider,
+      (previous, next) => _schedulePendingEntryConsumeIfReady(),
+    );
+
     final preferences = ref.watch(preferencesProvider);
     final watchedBrand = ref.watch(brandConfigProvider);
     final brand = widget.brand ?? watchedBrand;

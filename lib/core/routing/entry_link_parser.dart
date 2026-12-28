@@ -75,6 +75,125 @@ final class EntryLinkParser {
     'categoryid',
   };
 
+  static const Set<String> _pathAliasPrefixes = <String>{
+    'store',
+    'tenant',
+    'product',
+    'spu',
+    'category',
+    'cat',
+  };
+
+  /// 判断原始字符串是否为第三方支付 SDK 回跳地址（须由路由层避让，严禁吞并或误报）。
+  static bool isPaymentCallbackRaw(
+    String raw, {
+    String customScheme = 'atengsolid',
+  }) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasScheme) {
+      return false;
+    }
+    return isPaymentCallbackUri(uri, customScheme: customScheme);
+  }
+
+  /// 判断 [Uri] 是否为微信或支付宝原生支付回调。
+  ///
+  /// 识别规则：
+  /// - `alipay://`、`alipays://`；
+  /// - 自定义 Scheme 下的 `safepay` 主机或 `/safepay` 路径（如 `atengsolid://safepay`）；
+  /// - 微信移动应用回调 `wx<appId>://pay` 或 `/pay/...`。
+  static bool isPaymentCallbackUri(
+    Uri uri, {
+    String customScheme = 'atengsolid',
+  }) {
+    final scheme = uri.scheme.toLowerCase();
+    final host = uri.host.toLowerCase();
+    final path = uri.path.toLowerCase();
+    final normalizedCustom = customScheme.trim().toLowerCase();
+
+    if (scheme == 'alipay' || scheme == 'alipays') {
+      return true;
+    }
+    if (scheme == normalizedCustom &&
+        (host == 'safepay' ||
+            path == '/safepay' ||
+            path.startsWith('/safepay/'))) {
+      return true;
+    }
+    if (scheme.startsWith('wx') &&
+        scheme.length > 2 &&
+        (host == 'pay' ||
+            host == 'safepay' ||
+            path == '/pay' ||
+            path.startsWith('/pay/'))) {
+      return true;
+    }
+    return false;
+  }
+
+  /// 判断路由层收到的 [Uri] 是否属于外部深链入口（用于统一交由深链协调器托管）。
+  ///
+  /// 严格避让支付回调；注意单段 `/category` 是站内分类列表路由而非深链别名，
+  /// 仅 2 段及以上的 `/store/:t`、`/product/:p`、`/category/:c` 等别名或带参数 `/open` 视为深链。
+  static bool isExternalEntryUri(
+    Uri uri, {
+    String customScheme = 'atengsolid',
+  }) {
+    if (isPaymentCallbackUri(uri, customScheme: customScheme)) {
+      return false;
+    }
+    final scheme = uri.scheme.toLowerCase();
+    final normalizedCustom = customScheme.trim().toLowerCase();
+    if (uri.hasScheme && scheme == normalizedCustom) {
+      return true;
+    }
+    final segments = uri.pathSegments
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList(growable: false);
+    if (segments.length == 1 &&
+        segments.first.toLowerCase() == 'open' &&
+        uri.queryParameters.isNotEmpty) {
+      return true;
+    }
+    if (segments.length >= 2 &&
+        _pathAliasPrefixes.contains(segments.first.toLowerCase())) {
+      return true;
+    }
+    return false;
+  }
+
+  /// 解析路由层接收的 [Uri]（兼容带 Scheme 的系统深链与剥离 Scheme 后的相对深链别名）。
+  static EntryLinkParseResult parseUri(
+    Uri uri, {
+    required String allowedDeepLinkHost,
+    String customScheme = 'atengsolid',
+  }) {
+    if (isPaymentCallbackUri(uri, customScheme: customScheme)) {
+      return EntryLinkParseResult.unrecognized(uri.toString());
+    }
+    if (uri.hasScheme) {
+      return parse(
+        uri.toString(),
+        allowedDeepLinkHost: allowedDeepLinkHost,
+        customScheme: customScheme,
+      );
+    }
+    final target = _extractFromUri(uri, isCustomScheme: false);
+    if (target == null || target.isEmpty) {
+      return EntryLinkParseResult.unrecognized(uri.toString());
+    }
+    return EntryLinkParseResult(
+      recognized: true,
+      rawInput: uri.toString(),
+      target: target,
+    );
+  }
+
   /// 解析二维码文本或系统深链字符串。
   static EntryLinkParseResult parse(
     String raw, {
@@ -88,6 +207,9 @@ final class EntryLinkParser {
 
     final uri = Uri.tryParse(trimmed);
     if (uri != null && uri.hasScheme) {
+      if (isPaymentCallbackUri(uri, customScheme: customScheme)) {
+        return EntryLinkParseResult.unrecognized(raw);
+      }
       final scheme = uri.scheme.toLowerCase();
       final normalizedCustomScheme = customScheme.trim().toLowerCase();
 

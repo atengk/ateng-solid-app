@@ -10,7 +10,14 @@ library;
 import 'package:flutter_riverpod/misc.dart';
 
 // === EXT:MALL:START ===
+import 'package:go_router/go_router.dart';
+
 import '../core/hooks/mall_slots.dart';
+import '../features/mall/pages/mall_category_page.dart';
+import '../features/mall/pages/mall_product_detail_page.dart';
+import '../features/mall/pages/mall_product_list_page.dart';
+import '../features/mall/widgets/mall_home_section.dart';
+import 'router/app_router.dart';
 import 'router/app_routes.dart';
 
 /// 默认商城路由解析委托实现（映射至商品详情与分类筛选列表）。
@@ -39,17 +46,44 @@ final class DefaultMallNavigationDelegate implements MallNavigationDelegate {
     ).toString();
   }
 }
+
+/// 构建当前切片的商城顶层公开浏览路由列表（暂不建假占位购物车 Tab）。
+List<RouteBase> _buildMallPublicRoutes() => <RouteBase>[
+  GoRoute(
+    path: AppRoutes.category,
+    builder: (context, state) => const MallCategoryPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.mallProducts,
+    builder: (context, state) => MallProductListPage(
+      initialKeyword: state.uri.queryParameters['keyword'],
+      categoryId: state.uri.queryParameters['categoryId'],
+      title: state.uri.queryParameters['title'],
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallProductDetail,
+    builder: (context, state) =>
+        MallProductDetailPage(productId: state.pathParameters['id'] ?? ''),
+  ),
+];
 // === EXT:MALL:END ===
 
 /// 构建应用启动期商城扩展 Provider 覆写清单。
 ///
-/// 当前阶段仅装配路由解析委托，不在运行态注册假占位商城页面；
-/// 后续商城浏览与交易切片将在此围栏内挂载真实分支与 UI 槽位。
+/// 当前阶段挂载首页橱窗、公开浏览 3 页与深链委托，
+/// 保持 `hasMallTabs == false` 以避免注册假占位购物车 Tab。
 List<Override> buildMallProviderOverrides() {
   return <Override>[
     // === EXT:MALL:START ===
     mallNavigationDelegateProvider.overrideWithValue(
       const DefaultMallNavigationDelegate(),
+    ),
+    mallUiSlotsProvider.overrideWithValue(
+      MallUiSlots(homeSectionBuilder: (context) => const MallHomeSection()),
+    ),
+    mallShellExtensionProvider.overrideWithValue(
+      MallShellExtension(extraTopRoutes: _buildMallPublicRoutes()),
     ),
     // === EXT:MALL:END ===
   ];

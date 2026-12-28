@@ -14,6 +14,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/platform/platform_providers.dart';
+import '../../core/routing/entry_link_parser.dart';
 import '../../features/member/pages/about_page.dart';
 import '../../features/member/pages/account_delete_page.dart';
 import '../../features/member/pages/home_page.dart';
@@ -28,6 +30,7 @@ import '../../features/member/pages/settings_page.dart';
 import '../../features/member/pages/stores_page.dart';
 import '../../features/member/providers/app_lock_provider.dart';
 import '../../features/member/providers/auth_session_provider.dart';
+import '../../features/member/providers/entry_link_coordinator.dart';
 import '../../features/member/providers/legal_docs_provider.dart';
 import '../../features/member/providers/privacy_provider.dart';
 import '../../features/member/providers/tenant_boot_provider.dart';
@@ -54,6 +57,9 @@ final class MallShellExtension {
 
   /// 是否完整安装了分类与购物车双商城分支。
   bool get hasMallTabs => categoryBranch != null && cartBranch != null;
+
+  /// 是否具备任一商城页面能力（双 Tab 或已注册的商城顶层路由）。
+  bool get hasMallCapability => hasMallTabs || extraTopRoutes.isNotEmpty;
 
   /// 默认空扩展实现（纯会员骨架运行态）。
   static const MallShellExtension empty = MallShellExtension();
@@ -117,6 +123,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
   ];
 
+  // 记录最近一次合法站内路径，用于在避让支付 SDK 回调时防 LateInitializationError。
+  var lastValidLocation = AppRoutes.privacyGate;
+
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.privacyGate,
@@ -124,28 +133,64 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final path = state.uri.path;
 
+      // 0. 显式避让微信/支付宝原生支付回调（如 atengsolid://safepay），保持原站内页不变。
+      if (EntryLinkParser.isPaymentCallbackUri(state.uri)) {
+        return lastValidLocation;
+      }
+
+      // 0.5. 识别外部 Deep Link / Universal Link 入口，暂存至协调器等待引导就绪后重放。
+      if (EntryLinkParser.isExternalEntryUri(state.uri)) {
+        final env = ref.read(appEnvProvider);
+        final parsed = EntryLinkParser.parseUri(
+          state.uri,
+          allowedDeepLinkHost: env.deepLinkHost,
+        );
+        final target = parsed.target;
+        if (parsed.recognized && target != null) {
+          // 帧后入队，避免 redirect 在 widget build 阶段同步修改 Provider 状态。
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ref
+                .read(entryLinkCoordinatorProvider.notifier)
+                .enqueuePendingTarget(target);
+          });
+        }
+        final privacyStatus = ref.read(privacyProvider);
+        final fallback = privacyStatus == PrivacyStatus.accepted
+            ? AppRoutes.home
+            : AppRoutes.privacyGate;
+        lastValidLocation = fallback;
+        return fallback;
+      }
+
       // 1. 合规文档路由显式豁免隐私门禁，确保未同意与拒绝态均可断网阅读。
       if (AppRoutes.isLegalRoute(path)) {
+        lastValidLocation = state.uri.toString();
         return null;
       }
 
       // 2. 隐私门禁未同意前拦截所有业务路由至 /privacy-gate。
       final privacyStatus = ref.read(privacyProvider);
       if (privacyStatus != PrivacyStatus.accepted) {
+        lastValidLocation = AppRoutes.privacyGate;
         return path == AppRoutes.privacyGate ? null : AppRoutes.privacyGate;
       }
 
       // 3. 同意隐私后离开门禁页进入首页。
       if (path == AppRoutes.privacyGate) {
+        lastValidLocation = AppRoutes.home;
         return AppRoutes.home;
       }
 
       final bootState = ref.read(tenantBootProvider);
 
-      // 4. 商城分支未挂载或门店未开通 mall 套餐时，阻断所有商城路由并回到首页。
+      // 4. 商城能力门控：/cart 需完整双 Tab；其余 /category 与 /mall/** 需具备商城能力且门店开通套餐。
       if (AppRoutes.isMallRoute(path)) {
         final mallEnabled = bootState.config?.mallEnabled ?? false;
-        if (!mallExtension.hasMallTabs || !mallEnabled) {
+        final routeAllowed = path == AppRoutes.cart
+            ? mallExtension.hasMallTabs
+            : mallExtension.hasMallCapability;
+        if (!routeAllowed || !mallEnabled) {
+          lastValidLocation = AppRoutes.home;
           return AppRoutes.home;
         }
       }
@@ -154,6 +199,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (path == AppRoutes.stores &&
           bootState.config != null &&
           !bootState.allowStoresRoute) {
+        lastValidLocation = AppRoutes.home;
         return AppRoutes.home;
       }
 
@@ -161,18 +207,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // 6. 受保护会员路由未登录时统一重定向登录页并携带回跳地址。
       if (AppRoutes.requiresAuth(path) && !authState.isLoggedIn) {
-        return AppRoutes.buildLoginLocation(redirect: state.uri.toString());
+        final loginLocation = AppRoutes.buildLoginLocation(
+          redirect: state.uri.toString(),
+        );
+        lastValidLocation = loginLocation;
+        return loginLocation;
       }
 
       // 7. 已登录且非近期身份复验（reauth=1）时离开登录页直返目标地址。
       if (path == AppRoutes.login &&
           authState.isLoggedIn &&
           state.uri.queryParameters['reauth'] != '1') {
-        return AppRoutes.sanitizeRedirectTarget(
+        final targetLocation = AppRoutes.sanitizeRedirectTarget(
           state.uri.queryParameters['redirect'],
         );
+        lastValidLocation = targetLocation;
+        return targetLocation;
       }
 
+      lastValidLocation = state.uri.toString();
       return null;
     },
     routes: <RouteBase>[

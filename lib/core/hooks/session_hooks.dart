@@ -18,6 +18,9 @@ abstract interface class CartLifecycleHooks {
 
   /// 清空本地购物车缓存并归零角标（登出、切店、收到 `128001` 时触发）。
   Future<void> clearLocalCart();
+
+  /// 若当前处于已登录且门店开通商城态，则从服务端真源静默刷新购物车。
+  Future<void> refreshIfAuthenticated();
 }
 
 /// 认证会话跨模块协作桥接契约。
@@ -52,6 +55,9 @@ final class NoopCartLifecycleHooks implements CartLifecycleHooks {
   Future<void> clearLocalCart() async {
     _badgeCount.value = 0;
   }
+
+  @override
+  Future<void> refreshIfAuthenticated() async {}
 }
 
 /// 默认空认证桥接（在认证模块挂载前维持游客态）。

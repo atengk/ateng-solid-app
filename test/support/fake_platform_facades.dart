@@ -324,6 +324,9 @@ final class FakeCartLifecycleHooks implements CartLifecycleHooks {
   /// 清理调用次数。
   int clearCallCount = 0;
 
+  /// 刷新调用次数。
+  int refreshCallCount = 0;
+
   @override
   ValueListenable<int> get badgeCount => badgeNotifier;
 
@@ -331,6 +334,11 @@ final class FakeCartLifecycleHooks implements CartLifecycleHooks {
   Future<void> clearLocalCart() async {
     clearCallCount++;
     badgeNotifier.value = 0;
+  }
+
+  @override
+  Future<void> refreshIfAuthenticated() async {
+    refreshCallCount++;
   }
 }
 
@@ -545,6 +553,7 @@ final class TestAppHarness {
     FakeCartLifecycleHooks? cartHooks,
     FakeAuthSessionBridge? authBridge,
     FakeAppLockBridge? appLockBridge,
+    this.useRealCartHooks = false,
     this.useRealAuthBridge = false,
     this.useRealAppLockBridge = false,
     StubHttpClientAdapter? httpAdapter,
@@ -638,6 +647,9 @@ final class TestAppHarness {
   /// 可选扫码预览组件构造器。
   final ScannerCameraBuilder? scannerCameraBuilder;
 
+  /// 为 `true` 时不注入 [cartHooks]，由真实 `CartNotifier` 接管购物车生命周期钩子。
+  final bool useRealCartHooks;
+
   /// 为 `true` 时不注入 [authBridge]，由真实 `AuthSessionNotifier` 接管会话桥接。
   final bool useRealAuthBridge;
 
@@ -674,7 +686,7 @@ final class TestAppHarness {
   /// 用完整 Fake 覆写包裹根 [ProviderScope]。
   Widget wrap(Widget child) {
     final hooks = SessionHooksRegistry(
-      cartHooks: cartHooks,
+      cartHooks: useRealCartHooks ? null : cartHooks,
       authBridge: useRealAuthBridge ? null : authBridge,
       appLockBridge: useRealAppLockBridge ? null : appLockBridge,
     );

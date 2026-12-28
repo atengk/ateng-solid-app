@@ -315,7 +315,7 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
                 ),
                 TextButton.icon(
                   key: const ValueKey<String>('mall_home_all_categories'),
-                  onPressed: () => unawaited(context.push(AppRoutes.category)),
+                  onPressed: () => context.go(AppRoutes.category),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.chevron_right_rounded, size: 18),
                   label: Text(l10n.homeAllCategories),

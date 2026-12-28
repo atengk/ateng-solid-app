@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/hooks/mall_slots.dart';
 import '../../core/platform/platform_providers.dart';
 import '../../core/routing/entry_link_parser.dart';
 import '../../features/member/pages/about_page.dart';
@@ -290,8 +291,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  // 绑定单飞 401/127002 防嵌套登录跳转回调，并提前激活会话与应用锁桥接。
+  // 绑定单飞 401/127002 防嵌套登录跳转回调，并提前激活会话、应用锁与商城钩子桥接。
   ref.read(appLockProvider.notifier);
+  ref.read(mallSessionBootstrapProvider);
   ref.read(authSessionProvider.notifier).attachLoginNavigator(() {
     final currentUri = router.routerDelegate.currentConfiguration.uri;
     if (currentUri.path == AppRoutes.login) {

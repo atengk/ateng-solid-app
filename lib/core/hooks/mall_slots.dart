@@ -64,3 +64,6 @@ final mallUiSlotsProvider = Provider<MallUiSlots>((ref) => MallUiSlots.empty);
 final mallNavigationDelegateProvider = Provider<MallNavigationDelegate>(
   (ref) => const NoopMallNavigationDelegate(),
 );
+
+/// 商城会话级无环启动挂钩（在 `AppShell` 首次渲染前激活购物车监听与钩子注册）。
+final mallSessionBootstrapProvider = Provider<void>((ref) {});

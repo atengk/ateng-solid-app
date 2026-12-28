@@ -10,13 +10,29 @@ library;
 import 'package:flutter_riverpod/misc.dart';
 
 // === EXT:MALL:START ===
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/hooks/mall_slots.dart';
+import '../core/network/api_result.dart';
+import '../core/network/app_error_codes.dart';
+import '../features/mall/data/mall_trade_models.dart';
+import '../features/mall/l10n/mall_l10n.dart';
+import '../features/mall/pages/mall_address_edit_page.dart';
+import '../features/mall/pages/mall_address_list_page.dart';
+import '../features/mall/pages/mall_cart_page.dart';
 import '../features/mall/pages/mall_category_page.dart';
+import '../features/mall/pages/mall_checkout_page.dart';
+import '../features/mall/pages/mall_order_handoff_page.dart';
 import '../features/mall/pages/mall_product_detail_page.dart';
 import '../features/mall/pages/mall_product_list_page.dart';
+import '../features/mall/providers/cart_provider.dart';
+import '../features/mall/providers/mall_browse_providers.dart';
 import '../features/mall/widgets/mall_home_section.dart';
+import '../features/mall/widgets/mall_mine_section.dart';
 import 'router/app_router.dart';
 import 'router/app_routes.dart';
 
@@ -47,12 +63,32 @@ final class DefaultMallNavigationDelegate implements MallNavigationDelegate {
   }
 }
 
-/// 构建当前切片的商城顶层公开浏览路由列表（暂不建假占位购物车 Tab）。
-List<RouteBase> _buildMallPublicRoutes() => <RouteBase>[
-  GoRoute(
-    path: AppRoutes.category,
-    builder: (context, state) => const MallCategoryPage(),
-  ),
+/// 构建分类 Tab 静态分支。
+StatefulShellBranch _buildMallCategoryBranch() => StatefulShellBranch(
+  navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'categoryNav'),
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.category,
+      builder: (context, state) => const MallCategoryPage(),
+    ),
+  ],
+);
+
+/// 构建购物车 Tab 静态分支。
+StatefulShellBranch _buildMallCartBranch() => StatefulShellBranch(
+  navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'cartNav'),
+  routes: <RouteBase>[
+    GoRoute(
+      path: AppRoutes.cart,
+      builder: (context, state) => const MallCartPage(),
+    ),
+  ],
+);
+
+/// 构建商城顶层二级路由列表。
+///
+/// TODO(Ateng): 在工单 #380/#381 中将收银台、订单与售后过渡承接页替换为真实业务页面。
+List<RouteBase> _buildMallTopRoutes() => <RouteBase>[
   GoRoute(
     path: AppRoutes.mallProducts,
     builder: (context, state) => MallProductListPage(
@@ -66,24 +102,126 @@ List<RouteBase> _buildMallPublicRoutes() => <RouteBase>[
     builder: (context, state) =>
         MallProductDetailPage(productId: state.pathParameters['id'] ?? ''),
   ),
+  GoRoute(
+    path: AppRoutes.mallAddresses,
+    builder: (context, state) => MallAddressListPage(
+      selectMode: state.uri.queryParameters['select'] == '1',
+      selectedId: state.uri.queryParameters['selectedId'],
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallAddressEdit,
+    builder: (context, state) => MallAddressEditPage(
+      addressId: state.uri.queryParameters['id'],
+      selectAfterSave: state.uri.queryParameters['select'] == '1',
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallCheckout,
+    builder: (context, state) => MallCheckoutPage(
+      source: MallOrderSource.fromRaw(state.uri.queryParameters['source']),
+      skuId: state.uri.queryParameters['skuId'],
+      qty: int.tryParse(state.uri.queryParameters['qty'] ?? ''),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallCashier,
+    builder: (context, state) => MallOrderHandoffPage(
+      titleBuilder: (l10n) => l10n.cashierHandoffTitle,
+      referenceNo: state.pathParameters['orderNo'],
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallOrders,
+    builder: (context, state) => MallOrderHandoffPage(
+      titleBuilder: (l10n) => l10n.mineOrdersTitle,
+      referenceNo: state.uri.queryParameters['status'],
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallAfterSales,
+    builder: (context, state) => MallOrderHandoffPage(
+      titleBuilder: (l10n) => l10n.afterSalesHandoffTitle,
+    ),
+  ),
 ];
+
+/// 构建商品详情页加购与直购结算真实动作钩子。
+MallProductActionHooks _buildMallProductActionHooks(Ref ref) {
+  return MallProductActionHooks(
+    onAddToCart: (context, product, sku, qty) async {
+      final l10n = MallL10n.of(context);
+      try {
+        await ref.read(cartProvider.notifier).addItem(skuId: sku.id, qty: qty);
+        if (!context.mounted) {
+          return;
+        }
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.addToCartSuccess)));
+      } on AppApiException catch (error) {
+        if (!context.mounted) {
+          return;
+        }
+        final message = switch (error.code) {
+          AppErrorCodes.mallStockInsufficient => l10n.errStockInsufficient,
+          AppErrorCodes.mallCartLimitExceeded => l10n.errCartLimitExceeded,
+          AppErrorCodes.mallItemQtyInvalid => l10n.errItemQtyInvalid,
+          _ =>
+            error.message.trim().isNotEmpty ? error.message : l10n.actionFailed,
+        };
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      } catch (_) {
+        if (!context.mounted) {
+          return;
+        }
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      }
+    },
+    onBuyNow: (context, product, sku, qty) async {
+      final location = Uri(
+        path: AppRoutes.mallCheckout,
+        queryParameters: <String, String>{
+          'source': MallOrderSource.directBuy.apiValue,
+          'skuId': sku.id,
+          'qty': '$qty',
+        },
+      ).toString();
+      unawaited(context.push(location));
+    },
+  );
+}
 // === EXT:MALL:END ===
 
 /// 构建应用启动期商城扩展 Provider 覆写清单。
 ///
-/// 当前阶段挂载首页橱窗、公开浏览 3 页与深链委托，
-/// 保持 `hasMallTabs == false` 以避免注册假占位购物车 Tab。
+/// 挂载 4 Tab 静态分支、首页/我的页槽位、购物车生命周期监听与加购/直购结算动作。
 List<Override> buildMallProviderOverrides() {
   return <Override>[
     // === EXT:MALL:START ===
+    mallSessionBootstrapProvider.overrideWith((ref) {
+      ref.read(cartProvider.notifier);
+    }),
     mallNavigationDelegateProvider.overrideWithValue(
       const DefaultMallNavigationDelegate(),
     ),
     mallUiSlotsProvider.overrideWithValue(
-      MallUiSlots(homeSectionBuilder: (context) => const MallHomeSection()),
+      MallUiSlots(
+        homeSectionBuilder: (context) => const MallHomeSection(),
+        mineSectionBuilder: (context) => const MallMineSection(),
+      ),
     ),
+    mallProductActionHooksProvider.overrideWith(_buildMallProductActionHooks),
     mallShellExtensionProvider.overrideWithValue(
-      MallShellExtension(extraTopRoutes: _buildMallPublicRoutes()),
+      MallShellExtension(
+        categoryBranch: _buildMallCategoryBranch(),
+        cartBranch: _buildMallCartBranch(),
+        extraTopRoutes: _buildMallTopRoutes(),
+      ),
     ),
     // === EXT:MALL:END ===
   ];

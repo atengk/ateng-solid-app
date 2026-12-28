@@ -241,4 +241,293 @@ final class MallL10n {
 
   /// 分享完成提示。
   String get shareSuccess => isEnglish ? 'Share sheet opened' : '已调起系统分享';
+
+  // --- 我的页商城快捷入口 ---
+
+  /// 我的订单快捷卡标题。
+  String get mineOrdersTitle => isEnglish ? 'My Orders' : '我的订单';
+
+  /// 查看全部订单入口。
+  String get mineOrdersAll => isEnglish ? 'All Orders' : '全部订单';
+
+  /// 待付款入口文案。
+  String get mineOrderPendingPay => isEnglish ? 'To Pay' : '待付款';
+
+  /// 待发货入口文案。
+  String get mineOrderPendingShip => isEnglish ? 'To Ship' : '待发货';
+
+  /// 待收货入口文案。
+  String get mineOrderShipped => isEnglish ? 'To Receive' : '待收货';
+
+  /// 售后服务入口文案。
+  String get mineAfterSales => isEnglish ? 'After-Sales' : '售后服务';
+
+  /// 收货地址入口标题。
+  String get mineAddressesTitle => isEnglish ? 'Shipping Addresses' : '收货地址';
+
+  /// 收货地址入口说明。
+  String get mineAddressesDesc =>
+      isEnglish ? 'Manage delivery addresses' : '管理收货人与默认地址';
+
+  // --- 购物车 ---
+
+  /// 购物车标题。
+  String get cartTitle => isEnglish ? 'Cart' : '购物车';
+
+  /// 游客态引导标题。
+  String get cartGuestTitle =>
+      isEnglish ? 'Sign in to view your cart' : '登录后查看购物车';
+
+  /// 游客态引导说明。
+  String get cartGuestSubtitle => isEnglish
+      ? 'Your cart stays synced across devices once signed in.'
+      : '登录后即可跨端同步购物车、勾选结算与查看最新库存';
+
+  /// 游客态去登录按钮。
+  String get cartGuestLoginAction => isEnglish ? 'Sign In Now' : '去登录';
+
+  /// 购物车为空提示。
+  String get cartEmpty => isEnglish ? 'Your cart is empty.' : '购物车还是空的，去逛逛好物吧';
+
+  /// 去逛逛按钮。
+  String get cartGoShopping => isEnglish ? 'Browse Products' : '去逛逛';
+
+  /// 购物车加载失败提示。
+  String get cartLoadFailed =>
+      isEnglish ? 'Failed to load cart.' : '购物车加载失败，请重试';
+
+  /// 失效商品分组标题。
+  String get cartInvalidSectionTitle =>
+      isEnglish ? 'Unavailable Items' : '已失效商品';
+
+  /// 失效默认标签。
+  String get cartInvalidDefaultReason =>
+      isEnglish ? 'Item unavailable' : '商品已失效';
+
+  /// 一键清理失效商品按钮。
+  String get cartClearInvalid => isEnglish ? 'Clear Invalid' : '一键清理失效商品';
+
+  /// 删除按钮文案。
+  String get cartDelete => isEnglish ? 'Remove' : '删除';
+
+  /// 全选文案。
+  String get cartSelectAll => isEnglish ? 'All' : '全选';
+
+  /// 合计前缀文案。
+  String get cartTotalPrefix => isEnglish ? 'Total: ' : '合计：';
+
+  /// 去结算按钮文案。
+  String cartCheckoutAction(int count) =>
+      isEnglish ? 'Checkout ($count)' : '去结算 ($count)';
+
+  /// 加购成功提示。
+  String get addToCartSuccess => isEnglish ? 'Added to cart' : '已加入购物车';
+
+  /// 库存不足错误提示（`128015`）。
+  String get errStockInsufficient => isEnglish
+      ? 'Insufficient stock. Please adjust quantity.'
+      : '商品库存不足，请调整数量';
+
+  /// 购物车种类上限错误提示（`128016`）。
+  String get errCartLimitExceeded =>
+      isEnglish ? 'Cart limit reached (up to 50 items).' : '购物车商品种类已达上限（50 种）';
+
+  /// 无有效结算商品提示（`128017`）。
+  String get errCartItemInvalid =>
+      isEnglish ? 'No valid selected items to check out.' : '暂无有效可结算商品，请刷新购物车';
+
+  /// 数量越界提示（`128020`）。
+  String get errItemQtyInvalid =>
+      isEnglish ? 'Quantity must be between 1 and 99.' : '购买数量须在 1 到 99 之间';
+
+  /// 通用操作失败提示。
+  String get actionFailed =>
+      isEnglish ? 'Action failed. Please try again.' : '操作失败，请稍后重试';
+
+  // --- 收货地址 ---
+
+  /// 收货地址列表标题。
+  String get addressListTitle => isEnglish ? 'Shipping Addresses' : '收货地址';
+
+  /// 选择地址标题。
+  String get addressSelectTitle => isEnglish ? 'Select Address' : '选择收货地址';
+
+  /// 地址为空提示。
+  String get addressEmpty =>
+      isEnglish ? 'No shipping addresses saved yet.' : '暂无收货地址，请先新增';
+
+  /// 默认地址徽标。
+  String get addressDefaultBadge => isEnglish ? 'Default' : '默认';
+
+  /// 设为默认按钮。
+  String get addressSetDefault => isEnglish ? 'Set Default' : '设为默认';
+
+  /// 编辑按钮。
+  String get addressEditAction => isEnglish ? 'Edit' : '编辑';
+
+  /// 删除按钮。
+  String get addressDeleteAction => isEnglish ? 'Delete' : '删除';
+
+  /// 删除地址确认标题。
+  String get addressDeleteConfirmTitle =>
+      isEnglish ? 'Delete Address' : '确认删除地址';
+
+  /// 删除地址确认正文。
+  String get addressDeleteConfirmBody => isEnglish
+      ? 'Remove this shipping address? This will not affect existing orders.'
+      : '删除后不影响已创建订单的收货快照，是否继续？';
+
+  /// 新增地址按钮。
+  String get addressAddAction => isEnglish ? 'Add Address' : '新增收货地址';
+
+  /// 新增地址页标题。
+  String get addressCreateTitle => isEnglish ? 'Add Address' : '新增收货地址';
+
+  /// 编辑地址页标题。
+  String get addressEditTitle => isEnglish ? 'Edit Address' : '编辑收货地址';
+
+  /// 地址上限提示（20 条 / `128019`）。
+  String get addressLimitExceeded => isEnglish
+      ? 'You can save up to 20 shipping addresses.'
+      : '收货地址数量已达上限（20 条）';
+
+  /// 收货人标签。
+  String get addressReceiverLabel => isEnglish ? 'Recipient' : '收货人';
+
+  /// 收货人占位。
+  String get addressReceiverHint => isEnglish ? 'Enter full name' : '请输入收货人姓名';
+
+  /// 手机号标签。
+  String get addressPhoneLabel => isEnglish ? 'Phone Number' : '手机号';
+
+  /// 手机号占位。
+  String get addressPhoneHint =>
+      isEnglish ? '11-digit mobile number' : '请输入 11 位中国大陆手机号';
+
+  /// 所在地区标签。
+  String get addressRegionLabel => isEnglish ? 'Region' : '所在地区';
+
+  /// 所在地区占位。
+  String get addressRegionHint =>
+      isEnglish ? 'Select province / city / district' : '请选择省 / 市 / 区县';
+
+  /// 详细地址标签。
+  String get addressDetailLabel => isEnglish ? 'Street Address' : '详细地址';
+
+  /// 详细地址占位。
+  String get addressDetailHint =>
+      isEnglish ? 'Building, unit, room number' : '请输入街道、楼栋、门牌号';
+
+  /// 默认地址开关文案。
+  String get addressDefaultSwitchLabel =>
+      isEnglish ? 'Set as default address' : '设为默认收货地址';
+
+  /// 保存地址按钮。
+  String get addressSaveAction => isEnglish ? 'Save Address' : '保存地址';
+
+  /// 收货人必填提示。
+  String get addressReceiverRequired =>
+      isEnglish ? 'Please enter recipient name.' : '请输入收货人姓名';
+
+  /// 手机号格式校验提示。
+  String get addressPhoneInvalid => isEnglish
+      ? 'Please enter a valid 11-digit mobile number.'
+      : '请输入正确的 11 位手机号码';
+
+  /// 所在地区必填提示。
+  String get addressRegionRequired =>
+      isEnglish ? 'Please select province, city, and district.' : '请选择完整的省市区';
+
+  /// 详细地址必填提示。
+  String get addressDetailRequired =>
+      isEnglish ? 'Please enter street address.' : '请输入详细收货地址';
+
+  /// 三级地区选择器标题。
+  String get regionPickerTitle => isEnglish ? 'Select Region' : '选择所在地区';
+
+  /// 确认按钮通用文案。
+  String get confirm => isEnglish ? 'Confirm' : '确定';
+
+  /// 取消按钮通用文案。
+  String get cancel => isEnglish ? 'Cancel' : '取消';
+
+  // --- 结算确认页 ---
+
+  /// 结算页标题。
+  String get checkoutTitle => isEnglish ? 'Checkout' : '确认订单';
+
+  /// 请选择收货地址占位。
+  String get checkoutSelectAddress =>
+      isEnglish ? 'Add or select a shipping address' : '请添加或选择收货地址';
+
+  /// 商品清单区块标题。
+  String get checkoutItemsTitle => isEnglish ? 'Order Items' : '商品清单';
+
+  /// 买家留言标签。
+  String get checkoutRemarkLabel => isEnglish ? 'Order Note' : '买家留言';
+
+  /// 买家留言占位。
+  String get checkoutRemarkHint => isEnglish
+      ? 'Optional note for the store (up to 255 chars)'
+      : '选填，最多 255 字';
+
+  /// 商品总价标签。
+  String get checkoutGoodsAmount => isEnglish ? 'Subtotal' : '商品总价';
+
+  /// 运费标签。
+  String get checkoutFreightAmount => isEnglish ? 'Shipping' : '运费';
+
+  /// 应付金额标签。
+  String get checkoutPayAmount => isEnglish ? 'Total Payable' : '应付总额';
+
+  /// 支付通道不可用提示。
+  String get checkoutPayUnavailableHint => isEnglish
+      ? 'Online payment is currently unavailable. You can still submit the order and pay later.'
+      : '当前门店暂未开启在线支付，提交后可在订单中查看支付状态';
+
+  /// 模拟沙箱支付提示。
+  String get checkoutMockPayHint => isEnglish
+      ? 'Sandbox mock payment is enabled in this environment.'
+      : '当前环境已开启受控模拟沙箱支付，可在收银台完成联调付款';
+
+  /// 提交订单按钮。
+  String get checkoutSubmitAction => isEnglish ? 'Place Order' : '提交订单';
+
+  /// 结算预览加载失败。
+  String get checkoutPreviewFailed =>
+      isEnglish ? 'Failed to load checkout summary.' : '结算预览加载失败，请重试';
+
+  /// 价格变动弹窗标题（`128023`）。
+  String get checkoutPriceChangedTitle =>
+      isEnglish ? 'Price Updated' : '商品价格已变动';
+
+  /// 价格变动弹窗正文（`128023`）。
+  String get checkoutPriceChangedBody => isEnglish
+      ? 'Item prices have changed. We will refresh the latest total and order token for your confirmation.'
+      : '商品价格或应付金额已更新，确认后将为您刷新最新金额与防重令牌，请核对后重新提交。';
+
+  /// 重复提交弹窗标题（`128024`）。
+  String get checkoutDuplicateTitle =>
+      isEnglish ? 'Order Already Submitted' : '订单已提交';
+
+  /// 重复提交弹窗正文（`128024`）。
+  String get checkoutDuplicateBody => isEnglish
+      ? 'This order is being processed. Please check your order list instead of submitting again.'
+      : '请勿重复下单，您可前往「我的订单」查看最新订单状态。';
+
+  /// 前往订单列表按钮。
+  String get checkoutGoOrdersAction => isEnglish ? 'View Orders' : '前往订单列表';
+
+  // --- 订单/收银台/售后过渡承接 ---
+
+  /// 收银台过渡标题。
+  String get cashierHandoffTitle => isEnglish ? 'Cashier' : '订单收银台';
+
+  /// 售后过渡标题。
+  String get afterSalesHandoffTitle => isEnglish ? 'After-Sales' : '售后记录';
+
+  /// 订单过渡说明。
+  String get handoffPendingMessage => isEnglish
+      ? 'Order created successfully. Full cashier, order list, and after-sales views will be connected in the upcoming slice.'
+      : '路由已安全接通，完整收银台、订单与售后视图将在后续工单替换接入。';
 }

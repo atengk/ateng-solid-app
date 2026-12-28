@@ -4,6 +4,8 @@
 /// 日期：2026-12-28
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,6 +38,12 @@ class AppShell extends ConsumerWidget {
         mallEnabled: mallEnabled,
         cartBadgeListenable: badgeListenable,
         onSelectBranch: (targetBranch) {
+          // 切入购物车 Tab（静态分支 2）时从服务端真源静默刷新。
+          if (mallExtension.hasMallTabs && mallEnabled && targetBranch == 2) {
+            unawaited(
+              ref.read(sessionHooksProvider).cart.refreshIfAuthenticated(),
+            );
+          }
           navigationShell.goBranch(
             targetBranch,
             initialLocation: targetBranch == navigationShell.currentIndex,

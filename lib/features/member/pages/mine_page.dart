@@ -16,6 +16,7 @@ import '../../../core/platform/platform_providers.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
 import '../../../core/widgets/solid_network_image.dart';
 import '../../../l10n/app_localizations.dart';
+import '../providers/app_version_provider.dart';
 import '../providers/auth_session_provider.dart';
 import '../providers/preferences_provider.dart';
 import '../providers/tenant_boot_provider.dart';
@@ -32,6 +33,7 @@ class MinePage extends ConsumerWidget {
     final brand = ref.watch(brandConfigProvider);
     final bootState = ref.watch(tenantBootProvider);
     final authState = ref.watch(authSessionProvider);
+    final versionState = ref.watch(appVersionProvider);
     final profile = authState.profile;
     final prefs = ref.watch(preferencesProvider);
     final baseUrl = ref.watch(apiClientProvider).baseUrl;
@@ -214,6 +216,67 @@ class MinePage extends ConsumerWidget {
             Card(
               child: Column(
                 children: <Widget>[
+                  ListTile(
+                    key: const ValueKey<String>('mine_scanner_tile'),
+                    leading: Icon(
+                      Icons.qr_code_scanner_rounded,
+                      color: tokens.primary,
+                    ),
+                    title: Text(l10n.mineItemScanner),
+                    subtitle: Text(l10n.mineItemScannerDesc),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => unawaited(context.push(AppRoutes.scanner)),
+                  ),
+                  Divider(height: 1, color: tokens.border),
+                  ListTile(
+                    key: const ValueKey<String>('mine_settings_tile'),
+                    leading: Icon(
+                      Icons.settings_outlined,
+                      color: tokens.primary,
+                    ),
+                    title: Row(
+                      children: <Widget>[
+                        Text(l10n.mineItemSettings),
+                        if (versionState.hasOptionalUpdateBadge) ...<Widget>[
+                          const SizedBox(width: 8),
+                          Container(
+                            key: const ValueKey<String>(
+                              'mine_settings_update_badge',
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.price,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              l10n.mineUpdateBadgeLabel,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    subtitle: Text(l10n.mineItemSettingsDesc),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => unawaited(context.push(AppRoutes.settings)),
+                  ),
+                  Divider(height: 1, color: tokens.border),
+                  ListTile(
+                    key: const ValueKey<String>('mine_about_tile'),
+                    leading: Icon(Icons.info_outline, color: tokens.primary),
+                    title: Text(l10n.mineItemAbout),
+                    subtitle: Text(l10n.mineItemAboutDesc),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => unawaited(context.push(AppRoutes.about)),
+                  ),
+                  Divider(height: 1, color: tokens.border),
                   ListTile(
                     leading: Icon(
                       Icons.description_outlined,

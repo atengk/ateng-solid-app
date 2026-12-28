@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_client_provider.dart';
 import '../../../core/platform/image_picker_facade.dart';
+import 'app_version_models.dart';
 import 'member_auth_models.dart';
 import 'member_models.dart';
 import 'member_security_models.dart';
@@ -52,6 +53,25 @@ final class MemberApi {
             .where((item) => item.tenantId.isNotEmpty)
             .toList(growable: false);
       },
+    );
+  }
+
+  /// 检查原生 App 三态版本更新策略（`GET /app/auth/app-version/check`）。
+  ///
+  /// 严禁触发全局错码兜底，确保超时或服务异常绝不阻断正常使用。
+  Future<AppVersionCheckResult> checkAppVersion({
+    required String platform,
+    required int versionCode,
+  }) {
+    return _client.get<AppVersionCheckResult>(
+      '/app/auth/app-version/check',
+      queryParameters: <String, Object?>{
+        'platform': platform.trim().toUpperCase(),
+        'versionCode': versionCode,
+      },
+      includeAuthToken: false,
+      dispatchGlobalHandlers: false,
+      parser: AppVersionCheckResult.fromJson,
     );
   }
 

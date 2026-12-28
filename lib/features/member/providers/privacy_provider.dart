@@ -9,10 +9,13 @@
 /// 日期：2026-12-28
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/platform_exceptions.dart';
 import '../../../core/platform/platform_providers.dart';
+import 'app_version_provider.dart';
 import 'auth_session_provider.dart';
 import 'preferences_provider.dart';
 import 'tenant_boot_provider.dart';
@@ -97,6 +100,9 @@ final class PrivacyNotifier extends Notifier<PrivacyStatus> {
     if (ref.read(tenantBootProvider).status == BootStatus.ready) {
       await ref.read(authSessionProvider.notifier).restoreSessionIfPresent();
     }
+
+    // 6. 异步触发三态版本检查（不阻塞启动，失败零阻断）。
+    unawaited(ref.read(appVersionProvider.notifier).checkOnColdStart());
   }
 }
 

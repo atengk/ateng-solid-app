@@ -9,7 +9,9 @@ library;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../config/app_env.dart';
 import '../config/brand_config.dart';
@@ -17,12 +19,21 @@ import '../hooks/session_hooks.dart';
 import 'app_exit_facade.dart';
 import 'apple_auth_facade.dart';
 import 'biometric_auth_facade.dart';
+import 'cache_storage_facade.dart';
+import 'external_url_facade.dart';
 import 'image_picker_facade.dart';
 import 'package_info_facade.dart';
+import 'permission_service.dart';
 import 'push_bridge.dart';
 import 'wechat_auth_facade.dart';
 import '../storage/app_preferences.dart';
 import '../storage/secure_token_storage.dart';
+
+/// 扫码预览组件构造签名（生产渲染 `MobileScanner`，测试可注入轻量离线桩）。
+typedef ScannerCameraBuilder = Widget Function(
+  BuildContext context,
+  ValueChanged<String> onDetect,
+);
 
 /// 编译期环境配置提供者。
 final appEnvProvider = Provider<AppEnv>((ref) => AppEnv.fromEnvironment());
@@ -92,6 +103,37 @@ final biometricAuthFacadeProvider = Provider<BiometricAuthFacade>(
 
 /// 当前时钟函数提供者（便于离线测试精确控制应用锁 30 秒宽限期边界）。
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// 系统外部链接跳转门面提供者。
+final externalUrlFacadeProvider = Provider<ExternalUrlFacade>(
+  (ref) => const PluginExternalUrlFacade(),
+);
+
+/// 缓存统计与安全清理门面提供者。
+final cacheStorageFacadeProvider = Provider<CacheStorageFacade>(
+  (ref) => const PluginCacheStorageFacade(),
+);
+
+/// 统一运行时权限服务提供者。
+final permissionServiceProvider = Provider<PermissionService>(
+  (ref) => const PluginPermissionService(),
+);
+
+/// 扫码实时摄像头预览构造器提供者（bundled 模式 `mobile_scanner`）。
+final scannerCameraBuilderProvider = Provider<ScannerCameraBuilder>(
+  (ref) =>
+      (context, onDetect) => MobileScanner(
+        onDetect: (capture) {
+          for (final barcode in capture.barcodes) {
+            final raw = barcode.rawValue?.trim() ?? '';
+            if (raw.isNotEmpty) {
+              onDetect(raw);
+              break;
+            }
+          }
+        },
+      ),
+);
 
 /// 应用温和退出门面提供者。
 final appExitFacadeProvider = Provider<AppExitFacade>(

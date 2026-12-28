@@ -1429,6 +1429,336 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'退出后将清空本地会话并关闭生物识别应用锁，返回游客模式。是否继续？'**
   String get biometricEscapeConfirmBody;
+
+  /// No description provided for @homeScannerTooltip.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫一扫'**
+  String get homeScannerTooltip;
+
+  /// No description provided for @mineItemScanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫一扫'**
+  String get mineItemScanner;
+
+  /// No description provided for @mineItemScannerDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描门店、商品或应用链接二维码'**
+  String get mineItemScannerDesc;
+
+  /// No description provided for @mineItemSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get mineItemSettings;
+
+  /// No description provided for @mineItemSettingsDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'外观、语言、缓存清理与检查更新'**
+  String get mineItemSettingsDesc;
+
+  /// No description provided for @mineItemAbout.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于我们'**
+  String get mineItemAbout;
+
+  /// No description provided for @mineItemAboutDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本信息与工信部双备案公示'**
+  String get mineItemAboutDesc;
+
+  /// No description provided for @mineUpdateBadgeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'新版本'**
+  String get mineUpdateBadgeLabel;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionCache.
+  ///
+  /// In zh, this message translates to:
+  /// **'存储与缓存'**
+  String get settingsSectionCache;
+
+  /// No description provided for @settingsCacheSizeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前缓存大小'**
+  String get settingsCacheSizeLabel;
+
+  /// No description provided for @settingsCacheCalculating.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在统计…'**
+  String get settingsCacheCalculating;
+
+  /// No description provided for @settingsCacheClearButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'清理缓存'**
+  String get settingsCacheClearButton;
+
+  /// No description provided for @settingsCacheClearSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已清理图片与临时缓存'**
+  String get settingsCacheClearSuccess;
+
+  /// No description provided for @settingsCacheSafeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅清理图片磁盘/内存缓存与临时目录，绝不触碰登录令牌、隐私同意、门店、外观语言偏好与生物识别应用锁。'**
+  String get settingsCacheSafeHint;
+
+  /// No description provided for @settingsSectionUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本与更新'**
+  String get settingsSectionUpdate;
+
+  /// No description provided for @settingsCheckUpdateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新'**
+  String get settingsCheckUpdateTitle;
+
+  /// No description provided for @settingsCheckUpdateChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查…'**
+  String get settingsCheckUpdateChecking;
+
+  /// No description provided for @settingsCheckUpdateHasNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本 {version}'**
+  String settingsCheckUpdateHasNew(String version);
+
+  /// No description provided for @settingsCheckUpdateUpToDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前已是最新版本'**
+  String get settingsCheckUpdateUpToDate;
+
+  /// No description provided for @settingsCheckUpdateFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新失败，请稍后重试'**
+  String get settingsCheckUpdateFailed;
+
+  /// No description provided for @settingsSectionPermissions.
+  ///
+  /// In zh, this message translates to:
+  /// **'权限用途说明'**
+  String get settingsSectionPermissions;
+
+  /// No description provided for @settingsPermCameraTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'相机权限'**
+  String get settingsPermCameraTitle;
+
+  /// No description provided for @settingsPermCameraDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在您主动开启扫一扫识别二维码时申请使用'**
+  String get settingsPermCameraDesc;
+
+  /// No description provided for @settingsPermBiometricTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'生物识别与锁屏凭据'**
+  String get settingsPermBiometricTitle;
+
+  /// No description provided for @settingsPermBiometricDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅在本地安全域核验应用锁，不上传任何生物特征数据'**
+  String get settingsPermBiometricDesc;
+
+  /// No description provided for @settingsPermPhotosTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统相册选择器'**
+  String get settingsPermPhotosTitle;
+
+  /// No description provided for @settingsPermPhotosDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换头像走系统单选器，不申请宽泛相册读取权限'**
+  String get settingsPermPhotosDesc;
+
+  /// No description provided for @updateForceTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现必须更新的新版本'**
+  String get updateForceTitle;
+
+  /// No description provided for @updateOptionalTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本'**
+  String get updateOptionalTitle;
+
+  /// No description provided for @updateVersionBadge.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本 {version}'**
+  String updateVersionBadge(String version);
+
+  /// No description provided for @updateDefaultMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'为获得更稳定的体验与安全保障，建议立即升级至最新版本。'**
+  String get updateDefaultMessage;
+
+  /// No description provided for @updateForceAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即前往更新'**
+  String get updateForceAction;
+
+  /// No description provided for @updateOptionalAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往更新'**
+  String get updateOptionalAction;
+
+  /// No description provided for @updateLaterAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后再说'**
+  String get updateLaterAction;
+
+  /// No description provided for @updateOpenUrlFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开外部更新链接，请稍后重试'**
+  String get updateOpenUrlFailed;
+
+  /// No description provided for @scannerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫一扫'**
+  String get scannerTitle;
+
+  /// No description provided for @scannerScanHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请将门店码、商品码或应用链接二维码放入框内'**
+  String get scannerScanHint;
+
+  /// No description provided for @scannerRationaleTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'相机权限使用说明'**
+  String get scannerRationaleTitle;
+
+  /// No description provided for @scannerRationaleBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫一扫需要访问您的相机，仅用于识别门店二维码、商品码及本应用专属链接，不会留存或上传拍摄画面。'**
+  String get scannerRationaleBody;
+
+  /// No description provided for @scannerRequestPermissionButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'授权并开启扫码'**
+  String get scannerRequestPermissionButton;
+
+  /// No description provided for @scannerPermanentDeniedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'相机权限已被关闭'**
+  String get scannerPermanentDeniedTitle;
+
+  /// No description provided for @scannerPermanentDeniedBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'您已永久拒绝相机权限，请在系统设置中重新开启后再使用扫一扫功能。'**
+  String get scannerPermanentDeniedBody;
+
+  /// No description provided for @scannerOpenSettingsButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往系统设置'**
+  String get scannerOpenSettingsButton;
+
+  /// No description provided for @scannerUnrecognizedCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'未识别的应用二维码，仅支持门店或商品码'**
+  String get scannerUnrecognizedCode;
+
+  /// No description provided for @scannerStandaloneRejected.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前为独立品牌应用，不支持切换门店'**
+  String get scannerStandaloneRejected;
+
+  /// No description provided for @scannerMallUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店未开通商城服务'**
+  String get scannerMallUnavailable;
+
+  /// No description provided for @scannerSwitchConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换门店确认'**
+  String get scannerSwitchConfirmTitle;
+
+  /// No description provided for @scannerSwitchConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测到其他门店二维码（编号 {tenantId}）。您当前已登录，切换门店将注销旧会话并清空本地缓存，是否继续？'**
+  String scannerSwitchConfirmBody(String tenantId);
+
+  /// No description provided for @scannerSwitchSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已切换至目标门店'**
+  String get scannerSwitchSuccess;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于我们'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersionText.
+  ///
+  /// In zh, this message translates to:
+  /// **'v{version} ({buildNumber})'**
+  String aboutVersionText(String version, String buildNumber);
+
+  /// No description provided for @aboutSectionFiling.
+  ///
+  /// In zh, this message translates to:
+  /// **'合规备案公示'**
+  String get aboutSectionFiling;
+
+  /// No description provided for @aboutFilingQueryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击前往工信部官方备案查询页'**
+  String get aboutFilingQueryHint;
+
+  /// No description provided for @aboutOpenFilingFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法打开官方备案查询链接'**
+  String get aboutOpenFilingFailed;
 }
 
 class _AppLocalizationsDelegate

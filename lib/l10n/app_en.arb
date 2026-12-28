@@ -335,5 +335,96 @@
   "biometricOverlayUnlockButton": "Unlock Now",
   "biometricOverlayEscapeButton": "Sign Out & Disable App Lock",
   "biometricEscapeConfirmTitle": "Sign Out & Disable App Lock",
-  "biometricEscapeConfirmBody": "This will clear your local session, disable biometric app lock, and return to guest mode. Continue?"
+  "biometricEscapeConfirmBody": "This will clear your local session, disable biometric app lock, and return to guest mode. Continue?",
+
+  "homeScannerTooltip": "Scan",
+  "mineItemScanner": "Scan QR",
+  "mineItemScannerDesc": "Scan store, product, or app deep-link QR codes",
+  "mineItemSettings": "Settings",
+  "mineItemSettingsDesc": "Appearance, language, cache, and updates",
+  "mineItemAbout": "About",
+  "mineItemAboutDesc": "Version info and regulatory filings",
+  "mineUpdateBadgeLabel": "New",
+
+  "settingsTitle": "Settings",
+  "settingsSectionCache": "Storage & Cache",
+  "settingsCacheSizeLabel": "Cache Size",
+  "settingsCacheCalculating": "Calculating…",
+  "settingsCacheClearButton": "Clear Cache",
+  "settingsCacheClearSuccess": "Image and temporary cache cleared",
+  "settingsCacheSafeHint": "Only image disk/memory caches and temp files are cleared. Login tokens, privacy consent, active store, preferences, and app lock remain untouched.",
+  "settingsSectionUpdate": "Updates",
+  "settingsCheckUpdateTitle": "Check for Updates",
+  "settingsCheckUpdateChecking": "Checking…",
+  "settingsCheckUpdateHasNew": "New version {version} available",
+  "@settingsCheckUpdateHasNew": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckUpdateUpToDate": "You are on the latest version",
+  "settingsCheckUpdateFailed": "Failed to check for updates. Please try again later.",
+  "settingsSectionPermissions": "Permission Purposes",
+  "settingsPermCameraTitle": "Camera",
+  "settingsPermCameraDesc": "Requested only when you open the QR scanner",
+  "settingsPermBiometricTitle": "Biometrics & Passcode",
+  "settingsPermBiometricDesc": "Verified strictly on device for app lock; never uploaded",
+  "settingsPermPhotosTitle": "System Photo Picker",
+  "settingsPermPhotosDesc": "Avatar uploads use the system picker without broad library access",
+
+  "updateForceTitle": "Update Required",
+  "updateOptionalTitle": "Update Available",
+  "updateVersionBadge": "Version {version}",
+  "@updateVersionBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDefaultMessage": "A newer version is available with improved stability and security.",
+  "updateForceAction": "Update Now",
+  "updateOptionalAction": "Update",
+  "updateLaterAction": "Later",
+  "updateOpenUrlFailed": "Unable to open the external update link",
+
+  "scannerTitle": "Scan QR Code",
+  "scannerScanHint": "Align a store, product, or app link QR code inside the frame",
+  "scannerRationaleTitle": "Camera Permission Notice",
+  "scannerRationaleBody": "Camera access is only used to scan store, product, and app deep-link QR codes. No images are stored or uploaded.",
+  "scannerRequestPermissionButton": "Allow & Start Scanning",
+  "scannerPermanentDeniedTitle": "Camera Access Disabled",
+  "scannerPermanentDeniedBody": "Camera permission is permanently denied. Please enable it in system settings to use the scanner.",
+  "scannerOpenSettingsButton": "Open Settings",
+  "scannerUnrecognizedCode": "Unrecognized QR code. Only store and product codes are supported.",
+  "scannerStandaloneRejected": "Store switching is disabled in standalone app mode.",
+  "scannerMallUnavailable": "Mall service is not enabled for the current store.",
+  "scannerSwitchConfirmTitle": "Switch Store Confirmation",
+  "scannerSwitchConfirmBody": "Detected another store QR code (ID {tenantId}). Switching stores will sign out of your current session and clear local caches. Continue?",
+  "@scannerSwitchConfirmBody": {
+    "placeholders": {
+      "tenantId": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerSwitchSuccess": "Switched to target store",
+
+  "aboutTitle": "About",
+  "aboutVersionText": "v{version} ({buildNumber})",
+  "@aboutVersionText": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "buildNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSectionFiling": "Regulatory Filings",
+  "aboutFilingQueryHint": "Tap to visit the official MIIT filing portal",
+  "aboutOpenFilingFailed": "Unable to open the official filing query link"
 }

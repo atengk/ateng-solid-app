@@ -71,6 +71,8 @@ final class AppPreferences {
   String get _themeModeKey => _brand.storageKey('theme_mode');
   String get _localeCodeKey => _brand.storageKey('locale_code');
   String get _appLockEnabledKey => _brand.storageKey('app_lock_enabled');
+  String get _optionalUpdateStampKey =>
+      _brand.storageKey('optional_update_prompt_stamp');
 
   /// 是否已同意隐私保护政策（冷启动第一阶段唯一允许读取的本地状态）。
   Future<bool> isPrivacyAccepted() async =>
@@ -139,4 +141,12 @@ final class AppPreferences {
   /// 写入生物识别应用锁开关状态。
   Future<void> setAppLockEnabled(bool enabled) =>
       _store.setBool(_appLockEnabledKey, enabled);
+
+  /// 读取可选更新每日同版提示戳记（格式：`yyyy-MM-dd:<latestVersionCode>`）。
+  Future<String?> getOptionalUpdatePromptStamp() =>
+      _store.getString(_optionalUpdateStampKey);
+
+  /// 保存可选更新每日同版提示戳记。
+  Future<void> setOptionalUpdatePromptStamp(String stamp) =>
+      _store.setString(_optionalUpdateStampKey, stamp);
 }

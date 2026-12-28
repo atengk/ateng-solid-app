@@ -14,8 +14,11 @@ import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
 import 'package:ateng_solid_app/core/platform/app_exit_facade.dart';
 import 'package:ateng_solid_app/core/platform/apple_auth_facade.dart';
 import 'package:ateng_solid_app/core/platform/biometric_auth_facade.dart';
+import 'package:ateng_solid_app/core/platform/cache_storage_facade.dart';
+import 'package:ateng_solid_app/core/platform/external_url_facade.dart';
 import 'package:ateng_solid_app/core/platform/image_picker_facade.dart';
 import 'package:ateng_solid_app/core/platform/package_info_facade.dart';
+import 'package:ateng_solid_app/core/platform/permission_service.dart';
 import 'package:ateng_solid_app/core/platform/platform_exceptions.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
 import 'package:ateng_solid_app/core/platform/wechat_auth_facade.dart';
@@ -390,6 +393,82 @@ final class FakeClock {
   }
 }
 
+/// 可控系统外链跳转门面 Fake。
+final class FakeExternalUrlFacade implements ExternalUrlFacade {
+  /// 构造外链跳转 Fake。
+  FakeExternalUrlFacade({this.shouldSucceed = true});
+
+  /// 模拟打开结果。
+  bool shouldSucceed;
+
+  /// 已记录的外部链接列表。
+  final List<String> openedUrls = <String>[];
+
+  @override
+  Future<bool> openExternalUrl(String rawUrl) async {
+    openedUrls.add(rawUrl);
+    return shouldSucceed;
+  }
+}
+
+/// 可控缓存统计与安全清理门面 Fake。
+final class FakeCacheStorageFacade implements CacheStorageFacade {
+  /// 构造缓存门面 Fake。
+  FakeCacheStorageFacade({this.cachedBytes = 4096});
+
+  /// 当前模拟缓存字节数。
+  int cachedBytes;
+
+  /// 清理调用次数。
+  int clearCallCount = 0;
+
+  @override
+  Future<int> calculateCacheBytes() async => cachedBytes;
+
+  @override
+  Future<void> clearCache() async {
+    clearCallCount++;
+    cachedBytes = 0;
+  }
+}
+
+/// 可控运行时权限服务 Fake。
+final class FakePermissionService implements PermissionService {
+  /// 构造权限服务 Fake。
+  FakePermissionService({
+    this.cameraStatus = AppPermissionStatus.denied,
+    this.requestResult = AppPermissionStatus.granted,
+  });
+
+  /// 当前相机权限状态。
+  AppPermissionStatus cameraStatus;
+
+  /// 点击申请权限后返回的状态。
+  AppPermissionStatus requestResult;
+
+  /// 申请权限调用次数。
+  int requestCallCount = 0;
+
+  /// 打开系统设置调用次数。
+  int openSettingsCallCount = 0;
+
+  @override
+  Future<AppPermissionStatus> checkCameraStatus() async => cameraStatus;
+
+  @override
+  Future<AppPermissionStatus> requestCameraPermission() async {
+    requestCallCount++;
+    cameraStatus = requestResult;
+    return cameraStatus;
+  }
+
+  @override
+  Future<bool> openSystemSettings() async {
+    openSettingsCallCount++;
+    return true;
+  }
+}
+
 /// 默认测试环境配置。
 const AppEnv defaultTestEnv = AppEnv(
   apiBaseUrl: 'https://api.example.com',
@@ -415,6 +494,10 @@ final class TestAppHarness {
     FakeImagePickerFacade? imagePicker,
     FakeBiometricAuthFacade? biometric,
     FakeClock? clock,
+    FakeExternalUrlFacade? externalUrl,
+    FakeCacheStorageFacade? cacheStorage,
+    FakePermissionService? permissionService,
+    this.scannerCameraBuilder,
     FakePackageInfoFacade? packageInfo,
     FakeAppExitFacade? exitFacade,
     FakeCartLifecycleHooks? cartHooks,
@@ -434,6 +517,9 @@ final class TestAppHarness {
        imagePicker = imagePicker ?? FakeImagePickerFacade(),
        biometric = biometric ?? FakeBiometricAuthFacade(),
        clock = clock ?? FakeClock(),
+       externalUrl = externalUrl ?? FakeExternalUrlFacade(),
+       cacheStorage = cacheStorage ?? FakeCacheStorageFacade(),
+       permissionService = permissionService ?? FakePermissionService(),
        packageInfo = packageInfo ?? const FakePackageInfoFacade(),
        exitFacade = exitFacade ?? FakeAppExitFacade(),
        cartHooks = cartHooks ?? FakeCartLifecycleHooks(),
@@ -493,6 +579,18 @@ final class TestAppHarness {
   /// 可控测试时钟。
   final FakeClock clock;
 
+  /// 系统外链跳转 Fake。
+  final FakeExternalUrlFacade externalUrl;
+
+  /// 缓存统计与清理 Fake。
+  final FakeCacheStorageFacade cacheStorage;
+
+  /// 权限服务 Fake。
+  final FakePermissionService permissionService;
+
+  /// 可选扫码预览组件构造器。
+  final ScannerCameraBuilder? scannerCameraBuilder;
+
   /// 为 `true` 时不注入 [authBridge]，由真实 `AuthSessionNotifier` 接管会话桥接。
   final bool useRealAuthBridge;
 
@@ -541,6 +639,11 @@ final class TestAppHarness {
         imagePickerFacadeProvider.overrideWithValue(imagePicker),
         biometricAuthFacadeProvider.overrideWithValue(biometric),
         clockProvider.overrideWithValue(clock.now),
+        externalUrlFacadeProvider.overrideWithValue(externalUrl),
+        cacheStorageFacadeProvider.overrideWithValue(cacheStorage),
+        permissionServiceProvider.overrideWithValue(permissionService),
+        if (scannerCameraBuilder != null)
+          scannerCameraBuilderProvider.overrideWithValue(scannerCameraBuilder!),
         packageInfoFacadeProvider.overrideWithValue(packageInfo),
         appExitFacadeProvider.overrideWithValue(exitFacade),
         sessionHooksProvider.overrideWithValue(hooks),

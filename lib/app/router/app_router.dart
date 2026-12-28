@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/member/pages/about_page.dart';
 import '../../features/member/pages/account_delete_page.dart';
 import '../../features/member/pages/home_page.dart';
 import '../../features/member/pages/legal_doc_page.dart';
@@ -22,6 +23,8 @@ import '../../features/member/pages/member_profile_page.dart';
 import '../../features/member/pages/member_security_page.dart';
 import '../../features/member/pages/mine_page.dart';
 import '../../features/member/pages/privacy_gate_page.dart';
+import '../../features/member/pages/scanner_page.dart';
+import '../../features/member/pages/settings_page.dart';
 import '../../features/member/pages/stores_page.dart';
 import '../../features/member/providers/app_lock_provider.dart';
 import '../../features/member/providers/auth_session_provider.dart';
@@ -210,6 +213,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.memberAccountDelete,
         builder: (context, state) => const AccountDeletePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.about,
+        builder: (context, state) => const AboutPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanner,
+        builder: (context, state) => const ScannerPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

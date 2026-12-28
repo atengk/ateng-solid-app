@@ -44,11 +44,20 @@ final class AppRoutes {
   /// 个人资料与头像编辑页（需登录）。
   static const String memberProfile = '/member/profile';
 
-  /// 账号与安全中心页（需登录，下游切片挂载）。
+  /// 账号与安全中心页（需登录）。
   static const String memberSecurity = '/member/security';
 
-  /// 即时自助注销向导页（需登录，下游切片挂载）。
+  /// 即时自助注销向导页（需登录）。
   static const String memberAccountDelete = '/member/account-delete';
+
+  /// 设置中心页（游客可达）。
+  static const String settings = '/settings';
+
+  /// 关于与工信部双备案页（游客可达）。
+  static const String about = '/about';
+
+  /// 原生扫一扫与深链解析页（游客可达）。
+  static const String scanner = '/scanner';
 
   /// 商城二级路由统一前缀。
   static const String mallPrefix = '/mall';

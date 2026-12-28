@@ -96,15 +96,7 @@ class _SolidAppState extends ConsumerState<SolidApp>
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: (deviceLocale, supportedLocales) {
-        var resolved = const Locale('zh');
-        if (deviceLocale != null) {
-          for (final item in supportedLocales) {
-            if (item.languageCode == deviceLocale.languageCode) {
-              resolved = item;
-              break;
-            }
-          }
-        }
+        final resolved = resolveAppLocale(deviceLocale);
         requestContext.acceptLanguage = resolved.languageCode == 'en'
             ? 'en-US'
             : 'zh-CN';

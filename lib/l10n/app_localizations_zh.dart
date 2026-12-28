@@ -706,4 +706,179 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get biometricEscapeConfirmBody => '退出后将清空本地会话并关闭生物识别应用锁，返回游客模式。是否继续？';
+
+  @override
+  String get homeScannerTooltip => '扫一扫';
+
+  @override
+  String get mineItemScanner => '扫一扫';
+
+  @override
+  String get mineItemScannerDesc => '扫描门店、商品或应用链接二维码';
+
+  @override
+  String get mineItemSettings => '设置';
+
+  @override
+  String get mineItemSettingsDesc => '外观、语言、缓存清理与检查更新';
+
+  @override
+  String get mineItemAbout => '关于我们';
+
+  @override
+  String get mineItemAboutDesc => '版本信息与工信部双备案公示';
+
+  @override
+  String get mineUpdateBadgeLabel => '新版本';
+
+  @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get settingsSectionCache => '存储与缓存';
+
+  @override
+  String get settingsCacheSizeLabel => '当前缓存大小';
+
+  @override
+  String get settingsCacheCalculating => '正在统计…';
+
+  @override
+  String get settingsCacheClearButton => '清理缓存';
+
+  @override
+  String get settingsCacheClearSuccess => '已清理图片与临时缓存';
+
+  @override
+  String get settingsCacheSafeHint =>
+      '仅清理图片磁盘/内存缓存与临时目录，绝不触碰登录令牌、隐私同意、门店、外观语言偏好与生物识别应用锁。';
+
+  @override
+  String get settingsSectionUpdate => '版本与更新';
+
+  @override
+  String get settingsCheckUpdateTitle => '检查更新';
+
+  @override
+  String get settingsCheckUpdateChecking => '正在检查…';
+
+  @override
+  String settingsCheckUpdateHasNew(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get settingsCheckUpdateUpToDate => '当前已是最新版本';
+
+  @override
+  String get settingsCheckUpdateFailed => '检查更新失败，请稍后重试';
+
+  @override
+  String get settingsSectionPermissions => '权限用途说明';
+
+  @override
+  String get settingsPermCameraTitle => '相机权限';
+
+  @override
+  String get settingsPermCameraDesc => '仅在您主动开启扫一扫识别二维码时申请使用';
+
+  @override
+  String get settingsPermBiometricTitle => '生物识别与锁屏凭据';
+
+  @override
+  String get settingsPermBiometricDesc => '仅在本地安全域核验应用锁，不上传任何生物特征数据';
+
+  @override
+  String get settingsPermPhotosTitle => '系统相册选择器';
+
+  @override
+  String get settingsPermPhotosDesc => '更换头像走系统单选器，不申请宽泛相册读取权限';
+
+  @override
+  String get updateForceTitle => '发现必须更新的新版本';
+
+  @override
+  String get updateOptionalTitle => '发现新版本';
+
+  @override
+  String updateVersionBadge(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get updateDefaultMessage => '为获得更稳定的体验与安全保障，建议立即升级至最新版本。';
+
+  @override
+  String get updateForceAction => '立即前往更新';
+
+  @override
+  String get updateOptionalAction => '前往更新';
+
+  @override
+  String get updateLaterAction => '稍后再说';
+
+  @override
+  String get updateOpenUrlFailed => '无法打开外部更新链接，请稍后重试';
+
+  @override
+  String get scannerTitle => '扫一扫';
+
+  @override
+  String get scannerScanHint => '请将门店码、商品码或应用链接二维码放入框内';
+
+  @override
+  String get scannerRationaleTitle => '相机权限使用说明';
+
+  @override
+  String get scannerRationaleBody =>
+      '扫一扫需要访问您的相机，仅用于识别门店二维码、商品码及本应用专属链接，不会留存或上传拍摄画面。';
+
+  @override
+  String get scannerRequestPermissionButton => '授权并开启扫码';
+
+  @override
+  String get scannerPermanentDeniedTitle => '相机权限已被关闭';
+
+  @override
+  String get scannerPermanentDeniedBody => '您已永久拒绝相机权限，请在系统设置中重新开启后再使用扫一扫功能。';
+
+  @override
+  String get scannerOpenSettingsButton => '前往系统设置';
+
+  @override
+  String get scannerUnrecognizedCode => '未识别的应用二维码，仅支持门店或商品码';
+
+  @override
+  String get scannerStandaloneRejected => '当前为独立品牌应用，不支持切换门店';
+
+  @override
+  String get scannerMallUnavailable => '当前门店未开通商城服务';
+
+  @override
+  String get scannerSwitchConfirmTitle => '切换门店确认';
+
+  @override
+  String scannerSwitchConfirmBody(String tenantId) {
+    return '检测到其他门店二维码（编号 $tenantId）。您当前已登录，切换门店将注销旧会话并清空本地缓存，是否继续？';
+  }
+
+  @override
+  String get scannerSwitchSuccess => '已切换至目标门店';
+
+  @override
+  String get aboutTitle => '关于我们';
+
+  @override
+  String aboutVersionText(String version, String buildNumber) {
+    return 'v$version ($buildNumber)';
+  }
+
+  @override
+  String get aboutSectionFiling => '合规备案公示';
+
+  @override
+  String get aboutFilingQueryHint => '点击前往工信部官方备案查询页';
+
+  @override
+  String get aboutOpenFilingFailed => '无法打开官方备案查询链接';
 }

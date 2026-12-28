@@ -11,13 +11,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/solid_theme_tokens.dart';
 import '../../features/member/providers/app_lock_provider.dart';
+import '../../features/member/providers/app_version_provider.dart';
 import '../../features/member/providers/privacy_provider.dart';
 import '../../features/member/providers/tenant_boot_provider.dart';
 import '../router/app_routes.dart';
 import 'biometric_lock_overlay.dart';
 import 'boot_fallback_overlay.dart';
+import 'force_update_overlay.dart';
 import 'overlay_slots.dart';
 
 /// 全局覆层仲裁宿主组件。
@@ -42,6 +43,7 @@ class GlobalOverlayHost extends ConsumerWidget {
     final appLockLocked = ref.watch(appLockProvider).locked;
     final biometricLocked = biometricSlotLocked || appLockLocked;
     final forceUpdate = ref.watch(forceUpdateOverlayStateProvider);
+    final versionState = ref.watch(appVersionProvider);
     final bootState = ref.watch(tenantBootProvider);
 
     return ListenableBuilder(
@@ -59,12 +61,19 @@ class GlobalOverlayHost extends ConsumerWidget {
           return Stack(children: <Widget>[child, const BiometricLockOverlay()]);
         }
 
-        // P3: 强制版本更新覆层槽位。
-        if (forceUpdate != null) {
+        // P3: 强制版本更新全屏阻断覆层（不可关闭、屏蔽返回键）。
+        if (forceUpdate != null || versionState.isForceUpdate) {
+          final effectiveOverlay =
+              forceUpdate ??
+              ForceUpdateOverlayState(
+                latestVersion: versionState.result?.latestVersionName ?? '',
+                message: versionState.result?.updateLog ?? '',
+                storeUrl: versionState.result?.downloadUrl,
+              );
           return Stack(
             children: <Widget>[
               child,
-              _ForceUpdatePlaceholder(state: forceUpdate),
+              ForceUpdateOverlay(overlay: effectiveOverlay),
             ],
           );
         }
@@ -86,57 +95,18 @@ class GlobalOverlayHost extends ConsumerWidget {
           );
         }
 
+        // P5: 可选版本更新弱提示卡片。
+        if (versionState.showOptionalPrompt && versionState.result != null) {
+          return Stack(
+            children: <Widget>[
+              child,
+              OptionalUpdateOverlay(result: versionState.result!),
+            ],
+          );
+        }
+
         return child;
       },
-    );
-  }
-}
-
-class _ForceUpdatePlaceholder extends StatelessWidget {
-  const _ForceUpdatePlaceholder({required this.state});
-
-  final ForceUpdateOverlayState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.solidTokens;
-    return Material(
-      color: tokens.bgCanvas,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.system_update_outlined,
-                    size: 40,
-                    color: tokens.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    state.latestVersion,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: tokens.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -751,4 +751,192 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get biometricEscapeConfirmBody =>
       'This will clear your local session, disable biometric app lock, and return to guest mode. Continue?';
+
+  @override
+  String get homeScannerTooltip => 'Scan';
+
+  @override
+  String get mineItemScanner => 'Scan QR';
+
+  @override
+  String get mineItemScannerDesc =>
+      'Scan store, product, or app deep-link QR codes';
+
+  @override
+  String get mineItemSettings => 'Settings';
+
+  @override
+  String get mineItemSettingsDesc => 'Appearance, language, cache, and updates';
+
+  @override
+  String get mineItemAbout => 'About';
+
+  @override
+  String get mineItemAboutDesc => 'Version info and regulatory filings';
+
+  @override
+  String get mineUpdateBadgeLabel => 'New';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionCache => 'Storage & Cache';
+
+  @override
+  String get settingsCacheSizeLabel => 'Cache Size';
+
+  @override
+  String get settingsCacheCalculating => 'Calculating…';
+
+  @override
+  String get settingsCacheClearButton => 'Clear Cache';
+
+  @override
+  String get settingsCacheClearSuccess => 'Image and temporary cache cleared';
+
+  @override
+  String get settingsCacheSafeHint =>
+      'Only image disk/memory caches and temp files are cleared. Login tokens, privacy consent, active store, preferences, and app lock remain untouched.';
+
+  @override
+  String get settingsSectionUpdate => 'Updates';
+
+  @override
+  String get settingsCheckUpdateTitle => 'Check for Updates';
+
+  @override
+  String get settingsCheckUpdateChecking => 'Checking…';
+
+  @override
+  String settingsCheckUpdateHasNew(String version) {
+    return 'New version $version available';
+  }
+
+  @override
+  String get settingsCheckUpdateUpToDate => 'You are on the latest version';
+
+  @override
+  String get settingsCheckUpdateFailed =>
+      'Failed to check for updates. Please try again later.';
+
+  @override
+  String get settingsSectionPermissions => 'Permission Purposes';
+
+  @override
+  String get settingsPermCameraTitle => 'Camera';
+
+  @override
+  String get settingsPermCameraDesc =>
+      'Requested only when you open the QR scanner';
+
+  @override
+  String get settingsPermBiometricTitle => 'Biometrics & Passcode';
+
+  @override
+  String get settingsPermBiometricDesc =>
+      'Verified strictly on device for app lock; never uploaded';
+
+  @override
+  String get settingsPermPhotosTitle => 'System Photo Picker';
+
+  @override
+  String get settingsPermPhotosDesc =>
+      'Avatar uploads use the system picker without broad library access';
+
+  @override
+  String get updateForceTitle => 'Update Required';
+
+  @override
+  String get updateOptionalTitle => 'Update Available';
+
+  @override
+  String updateVersionBadge(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get updateDefaultMessage =>
+      'A newer version is available with improved stability and security.';
+
+  @override
+  String get updateForceAction => 'Update Now';
+
+  @override
+  String get updateOptionalAction => 'Update';
+
+  @override
+  String get updateLaterAction => 'Later';
+
+  @override
+  String get updateOpenUrlFailed => 'Unable to open the external update link';
+
+  @override
+  String get scannerTitle => 'Scan QR Code';
+
+  @override
+  String get scannerScanHint =>
+      'Align a store, product, or app link QR code inside the frame';
+
+  @override
+  String get scannerRationaleTitle => 'Camera Permission Notice';
+
+  @override
+  String get scannerRationaleBody =>
+      'Camera access is only used to scan store, product, and app deep-link QR codes. No images are stored or uploaded.';
+
+  @override
+  String get scannerRequestPermissionButton => 'Allow & Start Scanning';
+
+  @override
+  String get scannerPermanentDeniedTitle => 'Camera Access Disabled';
+
+  @override
+  String get scannerPermanentDeniedBody =>
+      'Camera permission is permanently denied. Please enable it in system settings to use the scanner.';
+
+  @override
+  String get scannerOpenSettingsButton => 'Open Settings';
+
+  @override
+  String get scannerUnrecognizedCode =>
+      'Unrecognized QR code. Only store and product codes are supported.';
+
+  @override
+  String get scannerStandaloneRejected =>
+      'Store switching is disabled in standalone app mode.';
+
+  @override
+  String get scannerMallUnavailable =>
+      'Mall service is not enabled for the current store.';
+
+  @override
+  String get scannerSwitchConfirmTitle => 'Switch Store Confirmation';
+
+  @override
+  String scannerSwitchConfirmBody(String tenantId) {
+    return 'Detected another store QR code (ID $tenantId). Switching stores will sign out of your current session and clear local caches. Continue?';
+  }
+
+  @override
+  String get scannerSwitchSuccess => 'Switched to target store';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String aboutVersionText(String version, String buildNumber) {
+    return 'v$version ($buildNumber)';
+  }
+
+  @override
+  String get aboutSectionFiling => 'Regulatory Filings';
+
+  @override
+  String get aboutFilingQueryHint =>
+      'Tap to visit the official MIIT filing portal';
+
+  @override
+  String get aboutOpenFilingFailed =>
+      'Unable to open the official filing query link';
 }

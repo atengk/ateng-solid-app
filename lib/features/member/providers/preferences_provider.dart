@@ -108,6 +108,15 @@ final class PreferencesState {
   }
 }
 
+/// 解析系统设备语言（仅匹配 `zh` / `en`，其余语言一律默认回落简体中文）。
+Locale resolveAppLocale(Locale? deviceLocale) {
+  if (deviceLocale != null &&
+      deviceLocale.languageCode.toLowerCase().startsWith('en')) {
+    return const Locale('en');
+  }
+  return const Locale('zh');
+}
+
 /// 偏好状态控制器。
 final class PreferencesNotifier extends Notifier<PreferencesState> {
   @override

@@ -62,6 +62,12 @@ class HomePage extends ConsumerWidget {
           ],
         ),
         actions: <Widget>[
+          IconButton(
+            key: const ValueKey<String>('home_scanner_button'),
+            tooltip: l10n.homeScannerTooltip,
+            onPressed: () => unawaited(context.push(AppRoutes.scanner)),
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+          ),
           if (bootState.canSwitchStore)
             TextButton.icon(
               key: const ValueKey<String>('home_switch_store_button'),

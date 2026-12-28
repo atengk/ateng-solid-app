@@ -15,6 +15,8 @@ import '../config/app_env.dart';
 import '../config/brand_config.dart';
 import '../hooks/session_hooks.dart';
 import 'app_exit_facade.dart';
+import 'apple_auth_facade.dart';
+import 'image_picker_facade.dart';
 import 'package_info_facade.dart';
 import 'push_bridge.dart';
 import 'wechat_auth_facade.dart';
@@ -70,6 +72,16 @@ final packageInfoFacadeProvider = Provider<PackageInfoFacade>(
 /// 微信开放平台移动应用门面提供者。
 final wechatAuthFacadeProvider = Provider<WechatAuthFacade>(
   (ref) => FluwxWechatAuthFacade(),
+);
+
+/// Sign in with Apple 原生门面提供者。
+final appleAuthFacadeProvider = Provider<AppleAuthFacade>(
+  (ref) => const PluginAppleAuthFacade(),
+);
+
+/// 头像选图与原生压缩门面提供者。
+final imagePickerFacadeProvider = Provider<ImagePickerFacade>(
+  (ref) => PluginImagePickerFacade(),
 );
 
 /// 应用温和退出门面提供者。

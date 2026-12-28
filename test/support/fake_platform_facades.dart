@@ -12,6 +12,8 @@ import 'package:ateng_solid_app/core/config/app_env.dart';
 import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
 import 'package:ateng_solid_app/core/platform/app_exit_facade.dart';
+import 'package:ateng_solid_app/core/platform/apple_auth_facade.dart';
+import 'package:ateng_solid_app/core/platform/image_picker_facade.dart';
 import 'package:ateng_solid_app/core/platform/package_info_facade.dart';
 import 'package:ateng_solid_app/core/platform/platform_exceptions.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
@@ -21,6 +23,7 @@ import 'package:ateng_solid_app/core/storage/secure_token_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'stub_http_client_adapter.dart';
 
@@ -93,13 +96,26 @@ final class FakeSecureKeyValuePort implements SecureKeyValuePort {
 /// 微信原生门面 Fake。
 final class FakeWechatAuthFacade implements WechatAuthFacade {
   /// 构造微信门面 Fake。
-  FakeWechatAuthFacade({this.throwMissing = false});
+  FakeWechatAuthFacade({
+    this.throwMissing = false,
+    this.authCode = 'wx-auth-code-mock',
+    this.authErrorReason,
+  });
 
   /// 注册调用次数。
   int registerCallCount = 0;
 
+  /// 请求授权码调用次数。
+  int requestAuthCodeCallCount = 0;
+
   /// 是否强制模拟缺配置异常。
   bool throwMissing;
+
+  /// 授权成功时返回的临时授权码。
+  String authCode;
+
+  /// 非空时在调用 [requestAuthCode] 抛出指定原因异常。
+  PlatformUnavailableReason? authErrorReason;
 
   bool _registered = false;
 
@@ -117,6 +133,101 @@ final class FakeWechatAuthFacade implements WechatAuthFacade {
     }
     _registered = true;
     return true;
+  }
+
+  @override
+  Future<String> requestAuthCode({required AppEnv env}) async {
+    requestAuthCodeCallCount++;
+    final errorReason = authErrorReason;
+    if (errorReason != null) {
+      throw PlatformUnavailableException(
+        feature: 'wechat_sdk',
+        reason: errorReason,
+      );
+    }
+    if (throwMissing || !env.hasWechatConfig) {
+      throw const PlatformUnavailableException(
+        feature: 'wechat_sdk',
+        reason: PlatformUnavailableReason.missingConfig,
+      );
+    }
+    _registered = true;
+    return authCode;
+  }
+}
+
+/// Sign in with Apple 门面 Fake。
+final class FakeAppleAuthFacade implements AppleAuthFacade {
+  /// 构造 Apple 门面 Fake。
+  FakeAppleAuthFacade({this.credential, this.errorReason});
+
+  /// 请求凭据调用次数。
+  int requestCredentialCallCount = 0;
+
+  /// 预设返回的 Apple 凭据。
+  AppleAuthCredential? credential;
+
+  /// 非空时抛出指定不可用原因。
+  PlatformUnavailableReason? errorReason;
+
+  @override
+  bool isAvailable(TargetPlatform platform) => platform == TargetPlatform.iOS;
+
+  @override
+  Future<AppleAuthCredential> requestCredential({
+    required TargetPlatform platform,
+  }) async {
+    requestCredentialCallCount++;
+    if (!isAvailable(platform)) {
+      throw const PlatformUnavailableException(
+        feature: 'apple_auth',
+        reason: PlatformUnavailableReason.unsupportedPlatform,
+      );
+    }
+    final reason = errorReason;
+    if (reason != null) {
+      throw PlatformUnavailableException(feature: 'apple_auth', reason: reason);
+    }
+    return credential ??
+        AppleAuthCredential(
+          identityToken: 'apple-id-token-mock',
+          authorizationCode: 'apple-auth-code-mock',
+          rawNonce: 'raw-nonce-mock',
+          nonce: sha256Hex('raw-nonce-mock'),
+          nickname: 'Zhang San',
+        );
+  }
+}
+
+/// 头像选图门面 Fake。
+final class FakeImagePickerFacade implements ImagePickerFacade {
+  /// 构造选图门面 Fake。
+  FakeImagePickerFacade({this.nextImage, this.errorReason});
+
+  /// 调用次数。
+  int pickCallCount = 0;
+
+  /// 最近一次选图来源。
+  ImageSource? lastSource;
+
+  /// 预设返回的图片载荷（为 `null` 模拟用户取消）。
+  PickedAvatarImage? nextImage;
+
+  /// 非空时抛出指定不可用原因。
+  PlatformUnavailableReason? errorReason;
+
+  @override
+  Future<PickedAvatarImage?> pickAvatar({required ImageSource source}) async {
+    pickCallCount++;
+    lastSource = source;
+    final reason = errorReason;
+    if (reason != null) {
+      throw PlatformUnavailableException(
+        feature: 'image_picker',
+        reason: reason,
+      );
+    }
+    return nextImage;
   }
 }
 
@@ -239,11 +350,14 @@ final class TestAppHarness {
     FakeKeyValueStore? keyValueStore,
     FakeSecureKeyValuePort? secureStore,
     FakeWechatAuthFacade? wechat,
+    FakeAppleAuthFacade? apple,
+    FakeImagePickerFacade? imagePicker,
     FakePackageInfoFacade? packageInfo,
     FakeAppExitFacade? exitFacade,
     FakeCartLifecycleHooks? cartHooks,
     FakeAuthSessionBridge? authBridge,
     FakeAppLockBridge? appLockBridge,
+    this.useRealAuthBridge = false,
     StubHttpClientAdapter? httpAdapter,
     MallShellExtension? mallExtension,
   }) : env = env ?? defaultTestEnv,
@@ -252,6 +366,8 @@ final class TestAppHarness {
        keyValueStore = keyValueStore ?? FakeKeyValueStore(),
        secureStore = secureStore ?? FakeSecureKeyValuePort(),
        wechat = wechat ?? FakeWechatAuthFacade(),
+       apple = apple ?? FakeAppleAuthFacade(),
+       imagePicker = imagePicker ?? FakeImagePickerFacade(),
        packageInfo = packageInfo ?? const FakePackageInfoFacade(),
        exitFacade = exitFacade ?? FakeAppExitFacade(),
        cartHooks = cartHooks ?? FakeCartLifecycleHooks(),
@@ -299,6 +415,15 @@ final class TestAppHarness {
   /// 微信门面 Fake。
   final FakeWechatAuthFacade wechat;
 
+  /// Apple 授权门面 Fake。
+  final FakeAppleAuthFacade apple;
+
+  /// 头像选图门面 Fake。
+  final FakeImagePickerFacade imagePicker;
+
+  /// 为 `true` 时不注入 [authBridge]，由真实 `AuthSessionNotifier` 接管会话桥接。
+  final bool useRealAuthBridge;
+
   /// 版本门面 Fake。
   final FakePackageInfoFacade packageInfo;
 
@@ -324,7 +449,7 @@ final class TestAppHarness {
   Widget wrap(Widget child) {
     final hooks = SessionHooksRegistry(
       cartHooks: cartHooks,
-      authBridge: authBridge,
+      authBridge: useRealAuthBridge ? null : authBridge,
       appLockBridge: appLockBridge,
     );
     return ProviderScope(
@@ -337,6 +462,8 @@ final class TestAppHarness {
         keyValueStoreProvider.overrideWithValue(keyValueStore),
         secureKeyValuePortProvider.overrideWithValue(secureStore),
         wechatAuthFacadeProvider.overrideWithValue(wechat),
+        appleAuthFacadeProvider.overrideWithValue(apple),
+        imagePickerFacadeProvider.overrideWithValue(imagePicker),
         packageInfoFacadeProvider.overrideWithValue(packageInfo),
         appExitFacadeProvider.overrideWithValue(exitFacade),
         sessionHooksProvider.overrideWithValue(hooks),

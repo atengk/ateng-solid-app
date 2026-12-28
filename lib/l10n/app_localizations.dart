@@ -643,6 +643,408 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'{entity} · 客服 {email}'**
   String mineEntityFooter(String entity, String email);
+
+  /// No description provided for @homeLoginNowAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录 / 注册'**
+  String get homeLoginNowAction;
+
+  /// No description provided for @homeMemberWelcome.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好，{name}'**
+  String homeMemberWelcome(String name);
+
+  /// No description provided for @homeProfileAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑个人资料'**
+  String get homeProfileAction;
+
+  /// No description provided for @mineTapToLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击登录 / 注册'**
+  String get mineTapToLogin;
+
+  /// No description provided for @mineItemProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人资料'**
+  String get mineItemProfile;
+
+  /// No description provided for @mineItemProfileDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理昵称、性别与头像'**
+  String get mineItemProfileDesc;
+
+  /// No description provided for @mineLogoutButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录'**
+  String get mineLogoutButton;
+
+  /// No description provided for @mineLogoutConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认退出登录'**
+  String get mineLogoutConfirmTitle;
+
+  /// No description provided for @mineLogoutConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出后将清空本地会话令牌、购物车缓存并重置应用锁，是否继续？'**
+  String get mineLogoutConfirmBody;
+
+  /// No description provided for @mineLogoutSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已退出登录'**
+  String get mineLogoutSuccess;
+
+  /// No description provided for @mineMemberNoPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'编号：{memberNo}'**
+  String mineMemberNoPrefix(String memberNo);
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'会员登录'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择登录方式，登录后可管理个人资料与安全设置'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginReauthBannerTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'需重新验证身份'**
+  String get loginReauthBannerTitle;
+
+  /// No description provided for @loginReauthBannerBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'为保障账号安全，请重新完成一次登录后自动返回原操作页面。'**
+  String get loginReauthBannerBody;
+
+  /// No description provided for @loginSessionExpiredNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录状态已失效，请重新登录。'**
+  String get loginSessionExpiredNotice;
+
+  /// No description provided for @loginAccountDisabledNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前会员账号已停用，请联系客服处理。'**
+  String get loginAccountDisabledNotice;
+
+  /// No description provided for @loginAgreementPrefix.
+  ///
+  /// In zh, this message translates to:
+  /// **'我已阅读并同意'**
+  String get loginAgreementPrefix;
+
+  /// No description provided for @loginAgreementAnd.
+  ///
+  /// In zh, this message translates to:
+  /// **'与'**
+  String get loginAgreementAnd;
+
+  /// No description provided for @loginAgreementRequiredToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先阅读并勾选《用户服务协议》与《隐私保护政策》'**
+  String get loginAgreementRequiredToast;
+
+  /// No description provided for @loginPhoneLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号'**
+  String get loginPhoneLabel;
+
+  /// No description provided for @loginPhoneHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入手机号'**
+  String get loginPhoneHint;
+
+  /// No description provided for @loginPhoneInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入正确的手机号'**
+  String get loginPhoneInvalid;
+
+  /// No description provided for @loginSmsCodeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'短信验证码'**
+  String get loginSmsCodeLabel;
+
+  /// No description provided for @loginSmsCodeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入验证码'**
+  String get loginSmsCodeHint;
+
+  /// No description provided for @loginSmsCodeRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入短信验证码'**
+  String get loginSmsCodeRequired;
+
+  /// No description provided for @loginSmsSendButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'获取验证码'**
+  String get loginSmsSendButton;
+
+  /// No description provided for @loginSmsCountdown.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds}s 后重发'**
+  String loginSmsCountdown(int seconds);
+
+  /// No description provided for @loginSmsSendSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码已发送，请注意查收'**
+  String get loginSmsSendSuccess;
+
+  /// No description provided for @loginSmsSubmitButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'短信登录'**
+  String get loginSmsSubmitButton;
+
+  /// No description provided for @loginThirdPartySection.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他登录方式'**
+  String get loginThirdPartySection;
+
+  /// No description provided for @loginWechatButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信一键登录'**
+  String get loginWechatButton;
+
+  /// No description provided for @loginAppleButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'通过 Apple 登录'**
+  String get loginAppleButton;
+
+  /// No description provided for @loginMockSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'演示模拟登录'**
+  String get loginMockSectionTitle;
+
+  /// No description provided for @loginMockSectionHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前环境已开启服务端受控模拟登录，仅供联调与体验使用。'**
+  String get loginMockSectionHint;
+
+  /// No description provided for @loginMockPhoneLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模拟手机号（可选）'**
+  String get loginMockPhoneLabel;
+
+  /// No description provided for @loginMockNicknameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模拟昵称（可选）'**
+  String get loginMockNicknameLabel;
+
+  /// No description provided for @loginMockSubmitButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'一键模拟登录'**
+  String get loginMockSubmitButton;
+
+  /// No description provided for @loginSuccessToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录成功'**
+  String get loginSuccessToast;
+
+  /// No description provided for @loginNoMethodHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店暂未开放可用的登录方式，请联系管理员。'**
+  String get loginNoMethodHint;
+
+  /// No description provided for @platformWechatMissingConfig.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信登录暂未配置开放平台参数'**
+  String get platformWechatMissingConfig;
+
+  /// No description provided for @platformWechatNotInstalled.
+  ///
+  /// In zh, this message translates to:
+  /// **'未检测到微信客户端，请先安装微信'**
+  String get platformWechatNotInstalled;
+
+  /// No description provided for @platformWechatCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消微信授权'**
+  String get platformWechatCancelled;
+
+  /// No description provided for @platformAppleCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消 Apple 登录'**
+  String get platformAppleCancelled;
+
+  /// No description provided for @platformAppleUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前设备不支持 Apple 登录'**
+  String get platformAppleUnsupported;
+
+  /// No description provided for @platformGenericFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方授权失败，请稍后重试'**
+  String get platformGenericFailed;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'个人资料'**
+  String get profileTitle;
+
+  /// No description provided for @profileAvatarChange.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换头像'**
+  String get profileAvatarChange;
+
+  /// No description provided for @profileAvatarFromGallery.
+  ///
+  /// In zh, this message translates to:
+  /// **'从相册选择'**
+  String get profileAvatarFromGallery;
+
+  /// No description provided for @profileAvatarFromCamera.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照'**
+  String get profileAvatarFromCamera;
+
+  /// No description provided for @profileAvatarTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片大小不能超过 2MB，请重新选择'**
+  String get profileAvatarTooLarge;
+
+  /// No description provided for @profileAvatarUploadSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'头像已更新'**
+  String get profileAvatarUploadSuccess;
+
+  /// No description provided for @profileNicknameLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称'**
+  String get profileNicknameLabel;
+
+  /// No description provided for @profileNicknameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'1~64 个字符'**
+  String get profileNicknameHint;
+
+  /// No description provided for @profileNicknameInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'昵称长度须在 1 到 64 个字符之间'**
+  String get profileNicknameInvalid;
+
+  /// No description provided for @profileGenderLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'性别'**
+  String get profileGenderLabel;
+
+  /// No description provided for @profileGenderMale.
+  ///
+  /// In zh, this message translates to:
+  /// **'男'**
+  String get profileGenderMale;
+
+  /// No description provided for @profileGenderFemale.
+  ///
+  /// In zh, this message translates to:
+  /// **'女'**
+  String get profileGenderFemale;
+
+  /// No description provided for @profileGenderUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'保密'**
+  String get profileGenderUnknown;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profilePhoneUnbound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定'**
+  String get profilePhoneUnbound;
+
+  /// No description provided for @profileMemberNoLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'会员编号'**
+  String get profileMemberNoLabel;
+
+  /// No description provided for @profileRegisterChannelLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册渠道'**
+  String get profileRegisterChannelLabel;
+
+  /// No description provided for @profileCreateTimeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'注册时间'**
+  String get profileCreateTimeLabel;
+
+  /// No description provided for @profileSaveButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存修改'**
+  String get profileSaveButton;
+
+  /// No description provided for @profileSaveSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'资料已保存'**
+  String get profileSaveSuccess;
+
+  /// No description provided for @profileLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'资料加载失败，请重试'**
+  String get profileLoadFailed;
 }
 
 class _AppLocalizationsDelegate

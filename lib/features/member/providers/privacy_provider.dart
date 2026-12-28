@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/platform_exceptions.dart';
 import '../../../core/platform/platform_providers.dart';
+import 'auth_session_provider.dart';
 import 'preferences_provider.dart';
 import 'tenant_boot_provider.dart';
 
@@ -91,6 +92,11 @@ final class PrivacyNotifier extends Notifier<PrivacyStatus> {
 
     // 4. 发起门店启动引导配置拉取。
     await ref.read(tenantBootProvider.notifier).bootstrap();
+
+    // 5. 引导就绪后按需恢复既有安全存储会话令牌（隐私同意前绝不执行）。
+    if (ref.read(tenantBootProvider).status == BootStatus.ready) {
+      await ref.read(authSessionProvider.notifier).restoreSessionIfPresent();
+    }
   }
 }
 

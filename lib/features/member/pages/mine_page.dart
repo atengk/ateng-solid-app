@@ -11,9 +11,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/network/api_client_provider.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
+import '../../../core/widgets/solid_network_image.dart';
 import '../../../l10n/app_localizations.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/preferences_provider.dart';
 import '../providers/tenant_boot_provider.dart';
 
@@ -28,8 +31,12 @@ class MinePage extends ConsumerWidget {
     final tokens = context.solidTokens;
     final brand = ref.watch(brandConfigProvider);
     final bootState = ref.watch(tenantBootProvider);
+    final authState = ref.watch(authSessionProvider);
+    final profile = authState.profile;
     final prefs = ref.watch(preferencesProvider);
+    final baseUrl = ref.watch(apiClientProvider).baseUrl;
     final storeName = bootState.displayStoreName(brand);
+    final avatarUrl = profile?.avatarUrl?.trim() ?? '';
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mineTitle)),
@@ -38,94 +45,152 @@ class MinePage extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           children: <Widget>[
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: tokens.primarySoft,
-                      child: Icon(
-                        Icons.person_outline_rounded,
-                        size: 28,
-                        color: tokens.primary,
+              child: InkWell(
+                key: const ValueKey<String>('mine_login_entry_card'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  if (profile != null) {
+                    unawaited(context.push(AppRoutes.memberProfile));
+                  } else {
+                    unawaited(
+                      context.push(
+                        AppRoutes.buildLoginLocation(redirect: AppRoutes.mine),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                l10n.mineGuestName,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: tokens.textPrimary,
+                    );
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: avatarUrl.isEmpty
+                            ? CircleAvatar(
+                                radius: 26,
+                                backgroundColor: tokens.primarySoft,
+                                child: Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 28,
+                                  color: tokens.primary,
                                 ),
+                              )
+                            : SolidNetworkImage(
+                                url: avatarUrl,
+                                baseUrl: baseUrl,
+                                width: 52,
+                                height: 52,
+                                memCacheWidth: 160,
+                                borderRadius: BorderRadius.circular(26),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: tokens.primarySoft,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  l10n.mineLoginLaterBadge,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Wrap(
+                              spacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: <Widget>[
+                                Text(
+                                  profile?.nickname ?? l10n.mineGuestName,
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: tokens.primary,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: tokens.textPrimary,
                                   ),
                                 ),
+                                if (profile == null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tokens.primarySoft,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      l10n.mineTapToLogin,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: tokens.primary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              profile != null
+                                  ? (profile.phoneBound &&
+                                            (profile.phoneMasked?.isNotEmpty ??
+                                                false)
+                                        ? '${profile.phoneMasked!} · ${l10n.mineMemberNoPrefix(profile.memberNo)}'
+                                        : l10n.mineMemberNoPrefix(
+                                            profile.memberNo,
+                                          ))
+                                  : l10n.mineGuestHint,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: tokens.textSecondary,
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.mineGuestHint,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: tokens.textSecondary,
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.mineCurrentStorePrefix(storeName),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: tokens.textSecondary,
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.mineCurrentStorePrefix(storeName),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: tokens.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
                 ),
               ),
             ),
-            if (bootState.canSwitchStore) ...<Widget>[
+            if (profile != null || bootState.canSwitchStore) ...<Widget>[
               const SizedBox(height: 16),
               _SectionTitle(text: l10n.mineSectionServices),
               const SizedBox(height: 8),
               Card(
-                child: ListTile(
-                  key: const ValueKey<String>('mine_switch_store_tile'),
-                  leading: Icon(
-                    Icons.storefront_outlined,
-                    color: tokens.primary,
-                  ),
-                  title: Text(l10n.mineItemStoreSwitch),
-                  subtitle: Text(l10n.mineItemStoreSwitchDesc),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => unawaited(context.push(AppRoutes.stores)),
+                child: Column(
+                  children: <Widget>[
+                    if (profile != null)
+                      ListTile(
+                        key: const ValueKey<String>('mine_profile_tile'),
+                        leading: Icon(
+                          Icons.badge_outlined,
+                          color: tokens.primary,
+                        ),
+                        title: Text(l10n.mineItemProfile),
+                        subtitle: Text(l10n.mineItemProfileDesc),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.memberProfile)),
+                      ),
+                    if (profile != null && bootState.canSwitchStore)
+                      Divider(height: 1, color: tokens.border),
+                    if (bootState.canSwitchStore)
+                      ListTile(
+                        key: const ValueKey<String>('mine_switch_store_tile'),
+                        leading: Icon(
+                          Icons.storefront_outlined,
+                          color: tokens.primary,
+                        ),
+                        title: Text(l10n.mineItemStoreSwitch),
+                        subtitle: Text(l10n.mineItemStoreSwitchDesc),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => unawaited(context.push(AppRoutes.stores)),
+                      ),
+                  ],
                 ),
               ),
             ],
@@ -247,6 +312,19 @@ class MinePage extends ConsumerWidget {
                 ),
               ),
             ),
+            if (profile != null) ...<Widget>[
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                key: const ValueKey<String>('mine_logout_button'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: tokens.price,
+                  side: BorderSide(color: tokens.price.withValues(alpha: 0.45)),
+                ),
+                onPressed: () => unawaited(_confirmLogout(context, ref, l10n)),
+                icon: const Icon(Icons.logout_rounded),
+                label: Text(l10n.mineLogoutButton),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(
               l10n.mineEntityFooter(brand.legalEntityName, brand.supportEmail),
@@ -257,6 +335,40 @@ class MinePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmLogout(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.mineLogoutConfirmTitle),
+        content: Text(l10n.mineLogoutConfirmBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('mine_logout_confirm_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    await ref.read(authSessionProvider.notifier).logout();
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.mineLogoutSuccess)));
   }
 }
 

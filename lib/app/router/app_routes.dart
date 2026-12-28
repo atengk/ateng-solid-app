@@ -38,11 +38,41 @@ final class AppRoutes {
   /// 平台聚合门店切换器。
   static const String stores = '/stores';
 
-  /// 登录页路径（下游认证切片挂载；回跳清洗严格禁止重定向回登录页）。
+  /// 登录页路径。
   static const String login = '/login';
+
+  /// 个人资料与头像编辑页（需登录）。
+  static const String memberProfile = '/member/profile';
+
+  /// 账号与安全中心页（需登录，下游切片挂载）。
+  static const String memberSecurity = '/member/security';
+
+  /// 即时自助注销向导页（需登录，下游切片挂载）。
+  static const String memberAccountDelete = '/member/account-delete';
 
   /// 商城二级路由统一前缀。
   static const String mallPrefix = '/mall';
+
+  /// 判断路径是否强制要求已登录会话。
+  static bool requiresAuth(String path) {
+    final normalized = path.trim();
+    return normalized == memberProfile ||
+        normalized == memberSecurity ||
+        normalized == memberAccountDelete;
+  }
+
+  /// 构造安全防嵌套的登录页路由地址（可选携带 `redirect` 与 `reauth=1`）。
+  static String buildLoginLocation({String? redirect, bool reauth = false}) {
+    final safeRedirect = sanitizeRedirectTarget(redirect);
+    final query = <String, String>{
+      if (safeRedirect != home) 'redirect': safeRedirect,
+      if (reauth) 'reauth': '1',
+    };
+    return Uri(
+      path: login,
+      queryParameters: query.isEmpty ? null : query,
+    ).toString();
+  }
 
   /// 判断路径是否属于商城独占路由。
   static bool isMallRoute(String path) {

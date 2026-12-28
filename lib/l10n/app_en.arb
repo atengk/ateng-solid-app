@@ -157,5 +157,98 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "homeLoginNowAction": "Sign In / Sign Up",
+  "homeMemberWelcome": "Hello, {name}",
+  "@homeMemberWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProfileAction": "Edit Profile",
+
+  "mineTapToLogin": "Tap to Sign In / Sign Up",
+  "mineItemProfile": "Profile",
+  "mineItemProfileDesc": "Edit nickname, gender, and avatar",
+  "mineLogoutButton": "Sign Out",
+  "mineLogoutConfirmTitle": "Sign Out Confirmation",
+  "mineLogoutConfirmBody": "Signing out will clear your local session token, cart cache, and app lock. Continue?",
+  "mineLogoutSuccess": "Signed out",
+  "mineMemberNoPrefix": "ID: {memberNo}",
+  "@mineMemberNoPrefix": {
+    "placeholders": {
+      "memberNo": {
+        "type": "String"
+      }
+    }
+  },
+
+  "loginTitle": "Member Sign In",
+  "loginSubtitle": "Choose a sign-in method to manage your profile and security settings",
+  "loginReauthBannerTitle": "Re-authentication Required",
+  "loginReauthBannerBody": "For account security, please sign in again to return to your previous action.",
+  "loginSessionExpiredNotice": "Your session has expired. Please sign in again.",
+  "loginAccountDisabledNotice": "This member account has been disabled. Please contact support.",
+  "loginAgreementPrefix": "I have read and agree to",
+  "loginAgreementAnd": "and",
+  "loginAgreementRequiredToast": "Please read and accept the Terms of Service and Privacy Policy first",
+  "loginPhoneLabel": "Phone Number",
+  "loginPhoneHint": "Enter your phone number",
+  "loginPhoneInvalid": "Please enter a valid phone number",
+  "loginSmsCodeLabel": "Verification Code",
+  "loginSmsCodeHint": "Enter verification code",
+  "loginSmsCodeRequired": "Please enter the verification code",
+  "loginSmsSendButton": "Send Code",
+  "loginSmsCountdown": "Resend in {seconds}s",
+  "@loginSmsCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "loginSmsSendSuccess": "Verification code sent",
+  "loginSmsSubmitButton": "Sign In with SMS",
+  "loginThirdPartySection": "Other Sign-In Options",
+  "loginWechatButton": "Sign In with WeChat",
+  "loginAppleButton": "Sign in with Apple",
+  "loginMockSectionTitle": "Demo Mock Sign-In",
+  "loginMockSectionHint": "Server-controlled mock sign-in is enabled in this environment for testing only.",
+  "loginMockPhoneLabel": "Mock Phone (Optional)",
+  "loginMockNicknameLabel": "Mock Nickname (Optional)",
+  "loginMockSubmitButton": "Quick Mock Sign-In",
+  "loginSuccessToast": "Signed in successfully",
+  "loginNoMethodHint": "No sign-in methods are currently enabled for this store.",
+
+  "platformWechatMissingConfig": "WeChat Open Platform credentials are not configured",
+  "platformWechatNotInstalled": "WeChat app is not installed on this device",
+  "platformWechatCancelled": "WeChat authorization was cancelled",
+  "platformAppleCancelled": "Apple sign-in was cancelled",
+  "platformAppleUnsupported": "Sign in with Apple is not supported on this device",
+  "platformGenericFailed": "Third-party authorization failed. Please try again.",
+
+  "profileTitle": "Profile",
+  "profileAvatarChange": "Change Avatar",
+  "profileAvatarFromGallery": "Choose from Gallery",
+  "profileAvatarFromCamera": "Take Photo",
+  "profileAvatarTooLarge": "Image size must not exceed 2MB. Please select a smaller image.",
+  "profileAvatarUploadSuccess": "Avatar updated",
+  "profileNicknameLabel": "Nickname",
+  "profileNicknameHint": "1 to 64 characters",
+  "profileNicknameInvalid": "Nickname must be between 1 and 64 characters",
+  "profileGenderLabel": "Gender",
+  "profileGenderMale": "Male",
+  "profileGenderFemale": "Female",
+  "profileGenderUnknown": "Unspecified",
+  "profilePhoneLabel": "Phone",
+  "profilePhoneUnbound": "Not bound",
+  "profileMemberNoLabel": "Member No.",
+  "profileRegisterChannelLabel": "Channel",
+  "profileCreateTimeLabel": "Joined At",
+  "profileSaveButton": "Save Changes",
+  "profileSaveSuccess": "Profile saved",
+  "profileLoadFailed": "Failed to load profile. Please retry."
 }

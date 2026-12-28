@@ -15,6 +15,7 @@ import '../../../core/platform/platform_providers.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
 import '../../../core/widgets/solid_brand_mark.dart';
 import '../../../l10n/app_localizations.dart';
+import '../providers/auth_session_provider.dart';
 import '../providers/tenant_boot_provider.dart';
 
 /// 应用首页。
@@ -28,6 +29,8 @@ class HomePage extends ConsumerWidget {
     final tokens = context.solidTokens;
     final brand = ref.watch(brandConfigProvider);
     final bootState = ref.watch(tenantBootProvider);
+    final authState = ref.watch(authSessionProvider);
+    final profile = authState.profile;
     final config = bootState.config;
     final storeName = bootState.displayStoreName(brand);
     final modeLabel = (config?.isStandalone ?? false)
@@ -94,7 +97,9 @@ class HomePage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      l10n.homeGuestTitle(brand.shortName),
+                      profile != null
+                          ? l10n.homeMemberWelcome(profile.nickname)
+                          : l10n.homeGuestTitle(brand.shortName),
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -103,7 +108,9 @@ class HomePage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.homeGuestSubtitle,
+                      profile != null
+                          ? l10n.mineMemberNoPrefix(profile.memberNo)
+                          : l10n.homeGuestSubtitle,
                       style: TextStyle(
                         fontSize: 14,
                         height: 1.55,
@@ -113,11 +120,29 @@ class HomePage extends ConsumerWidget {
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
-                      child: FilledButton.tonalIcon(
-                        onPressed: null,
-                        icon: const Icon(Icons.person_outline_rounded),
-                        label: Text(l10n.homeLoginEntryAction),
-                      ),
+                      child: profile != null
+                          ? FilledButton.tonalIcon(
+                              key: const ValueKey<String>(
+                                'home_profile_button',
+                              ),
+                              onPressed: () => unawaited(
+                                context.push(AppRoutes.memberProfile),
+                              ),
+                              icon: const Icon(Icons.edit_outlined),
+                              label: Text(l10n.homeProfileAction),
+                            )
+                          : FilledButton.icon(
+                              key: const ValueKey<String>('home_login_button'),
+                              onPressed: () => unawaited(
+                                context.push(
+                                  AppRoutes.buildLoginLocation(
+                                    redirect: AppRoutes.home,
+                                  ),
+                                ),
+                              ),
+                              icon: const Icon(Icons.person_outline_rounded),
+                              label: Text(l10n.homeLoginNowAction),
+                            ),
                     ),
                   ],
                 ),

@@ -312,4 +312,225 @@ class AppLocalizationsEn extends AppLocalizations {
   String mineEntityFooter(String entity, String email) {
     return '$entity · Support $email';
   }
+
+  @override
+  String get homeLoginNowAction => 'Sign In / Sign Up';
+
+  @override
+  String homeMemberWelcome(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get homeProfileAction => 'Edit Profile';
+
+  @override
+  String get mineTapToLogin => 'Tap to Sign In / Sign Up';
+
+  @override
+  String get mineItemProfile => 'Profile';
+
+  @override
+  String get mineItemProfileDesc => 'Edit nickname, gender, and avatar';
+
+  @override
+  String get mineLogoutButton => 'Sign Out';
+
+  @override
+  String get mineLogoutConfirmTitle => 'Sign Out Confirmation';
+
+  @override
+  String get mineLogoutConfirmBody =>
+      'Signing out will clear your local session token, cart cache, and app lock. Continue?';
+
+  @override
+  String get mineLogoutSuccess => 'Signed out';
+
+  @override
+  String mineMemberNoPrefix(String memberNo) {
+    return 'ID: $memberNo';
+  }
+
+  @override
+  String get loginTitle => 'Member Sign In';
+
+  @override
+  String get loginSubtitle =>
+      'Choose a sign-in method to manage your profile and security settings';
+
+  @override
+  String get loginReauthBannerTitle => 'Re-authentication Required';
+
+  @override
+  String get loginReauthBannerBody =>
+      'For account security, please sign in again to return to your previous action.';
+
+  @override
+  String get loginSessionExpiredNotice =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get loginAccountDisabledNotice =>
+      'This member account has been disabled. Please contact support.';
+
+  @override
+  String get loginAgreementPrefix => 'I have read and agree to';
+
+  @override
+  String get loginAgreementAnd => 'and';
+
+  @override
+  String get loginAgreementRequiredToast =>
+      'Please read and accept the Terms of Service and Privacy Policy first';
+
+  @override
+  String get loginPhoneLabel => 'Phone Number';
+
+  @override
+  String get loginPhoneHint => 'Enter your phone number';
+
+  @override
+  String get loginPhoneInvalid => 'Please enter a valid phone number';
+
+  @override
+  String get loginSmsCodeLabel => 'Verification Code';
+
+  @override
+  String get loginSmsCodeHint => 'Enter verification code';
+
+  @override
+  String get loginSmsCodeRequired => 'Please enter the verification code';
+
+  @override
+  String get loginSmsSendButton => 'Send Code';
+
+  @override
+  String loginSmsCountdown(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get loginSmsSendSuccess => 'Verification code sent';
+
+  @override
+  String get loginSmsSubmitButton => 'Sign In with SMS';
+
+  @override
+  String get loginThirdPartySection => 'Other Sign-In Options';
+
+  @override
+  String get loginWechatButton => 'Sign In with WeChat';
+
+  @override
+  String get loginAppleButton => 'Sign in with Apple';
+
+  @override
+  String get loginMockSectionTitle => 'Demo Mock Sign-In';
+
+  @override
+  String get loginMockSectionHint =>
+      'Server-controlled mock sign-in is enabled in this environment for testing only.';
+
+  @override
+  String get loginMockPhoneLabel => 'Mock Phone (Optional)';
+
+  @override
+  String get loginMockNicknameLabel => 'Mock Nickname (Optional)';
+
+  @override
+  String get loginMockSubmitButton => 'Quick Mock Sign-In';
+
+  @override
+  String get loginSuccessToast => 'Signed in successfully';
+
+  @override
+  String get loginNoMethodHint =>
+      'No sign-in methods are currently enabled for this store.';
+
+  @override
+  String get platformWechatMissingConfig =>
+      'WeChat Open Platform credentials are not configured';
+
+  @override
+  String get platformWechatNotInstalled =>
+      'WeChat app is not installed on this device';
+
+  @override
+  String get platformWechatCancelled => 'WeChat authorization was cancelled';
+
+  @override
+  String get platformAppleCancelled => 'Apple sign-in was cancelled';
+
+  @override
+  String get platformAppleUnsupported =>
+      'Sign in with Apple is not supported on this device';
+
+  @override
+  String get platformGenericFailed =>
+      'Third-party authorization failed. Please try again.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileAvatarChange => 'Change Avatar';
+
+  @override
+  String get profileAvatarFromGallery => 'Choose from Gallery';
+
+  @override
+  String get profileAvatarFromCamera => 'Take Photo';
+
+  @override
+  String get profileAvatarTooLarge =>
+      'Image size must not exceed 2MB. Please select a smaller image.';
+
+  @override
+  String get profileAvatarUploadSuccess => 'Avatar updated';
+
+  @override
+  String get profileNicknameLabel => 'Nickname';
+
+  @override
+  String get profileNicknameHint => '1 to 64 characters';
+
+  @override
+  String get profileNicknameInvalid =>
+      'Nickname must be between 1 and 64 characters';
+
+  @override
+  String get profileGenderLabel => 'Gender';
+
+  @override
+  String get profileGenderMale => 'Male';
+
+  @override
+  String get profileGenderFemale => 'Female';
+
+  @override
+  String get profileGenderUnknown => 'Unspecified';
+
+  @override
+  String get profilePhoneLabel => 'Phone';
+
+  @override
+  String get profilePhoneUnbound => 'Not bound';
+
+  @override
+  String get profileMemberNoLabel => 'Member No.';
+
+  @override
+  String get profileRegisterChannelLabel => 'Channel';
+
+  @override
+  String get profileCreateTimeLabel => 'Joined At';
+
+  @override
+  String get profileSaveButton => 'Save Changes';
+
+  @override
+  String get profileSaveSuccess => 'Profile saved';
+
+  @override
+  String get profileLoadFailed => 'Failed to load profile. Please retry.';
 }

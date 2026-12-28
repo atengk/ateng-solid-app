@@ -157,5 +157,98 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "homeLoginNowAction": "登录 / 注册",
+  "homeMemberWelcome": "你好，{name}",
+  "@homeMemberWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProfileAction": "编辑个人资料",
+
+  "mineTapToLogin": "点击登录 / 注册",
+  "mineItemProfile": "个人资料",
+  "mineItemProfileDesc": "管理昵称、性别与头像",
+  "mineLogoutButton": "退出登录",
+  "mineLogoutConfirmTitle": "确认退出登录",
+  "mineLogoutConfirmBody": "退出后将清空本地会话令牌、购物车缓存并重置应用锁，是否继续？",
+  "mineLogoutSuccess": "已退出登录",
+  "mineMemberNoPrefix": "编号：{memberNo}",
+  "@mineMemberNoPrefix": {
+    "placeholders": {
+      "memberNo": {
+        "type": "String"
+      }
+    }
+  },
+
+  "loginTitle": "会员登录",
+  "loginSubtitle": "请选择登录方式，登录后可管理个人资料与安全设置",
+  "loginReauthBannerTitle": "需重新验证身份",
+  "loginReauthBannerBody": "为保障账号安全，请重新完成一次登录后自动返回原操作页面。",
+  "loginSessionExpiredNotice": "登录状态已失效，请重新登录。",
+  "loginAccountDisabledNotice": "当前会员账号已停用，请联系客服处理。",
+  "loginAgreementPrefix": "我已阅读并同意",
+  "loginAgreementAnd": "与",
+  "loginAgreementRequiredToast": "请先阅读并勾选《用户服务协议》与《隐私保护政策》",
+  "loginPhoneLabel": "手机号",
+  "loginPhoneHint": "请输入手机号",
+  "loginPhoneInvalid": "请输入正确的手机号",
+  "loginSmsCodeLabel": "短信验证码",
+  "loginSmsCodeHint": "请输入验证码",
+  "loginSmsCodeRequired": "请输入短信验证码",
+  "loginSmsSendButton": "获取验证码",
+  "loginSmsCountdown": "{seconds}s 后重发",
+  "@loginSmsCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "loginSmsSendSuccess": "验证码已发送，请注意查收",
+  "loginSmsSubmitButton": "短信登录",
+  "loginThirdPartySection": "其他登录方式",
+  "loginWechatButton": "微信一键登录",
+  "loginAppleButton": "通过 Apple 登录",
+  "loginMockSectionTitle": "演示模拟登录",
+  "loginMockSectionHint": "当前环境已开启服务端受控模拟登录，仅供联调与体验使用。",
+  "loginMockPhoneLabel": "模拟手机号（可选）",
+  "loginMockNicknameLabel": "模拟昵称（可选）",
+  "loginMockSubmitButton": "一键模拟登录",
+  "loginSuccessToast": "登录成功",
+  "loginNoMethodHint": "当前门店暂未开放可用的登录方式，请联系管理员。",
+
+  "platformWechatMissingConfig": "微信登录暂未配置开放平台参数",
+  "platformWechatNotInstalled": "未检测到微信客户端，请先安装微信",
+  "platformWechatCancelled": "已取消微信授权",
+  "platformAppleCancelled": "已取消 Apple 登录",
+  "platformAppleUnsupported": "当前设备不支持 Apple 登录",
+  "platformGenericFailed": "第三方授权失败，请稍后重试",
+
+  "profileTitle": "个人资料",
+  "profileAvatarChange": "更换头像",
+  "profileAvatarFromGallery": "从相册选择",
+  "profileAvatarFromCamera": "拍照",
+  "profileAvatarTooLarge": "图片大小不能超过 2MB，请重新选择",
+  "profileAvatarUploadSuccess": "头像已更新",
+  "profileNicknameLabel": "昵称",
+  "profileNicknameHint": "1~64 个字符",
+  "profileNicknameInvalid": "昵称长度须在 1 到 64 个字符之间",
+  "profileGenderLabel": "性别",
+  "profileGenderMale": "男",
+  "profileGenderFemale": "女",
+  "profileGenderUnknown": "保密",
+  "profilePhoneLabel": "手机号",
+  "profilePhoneUnbound": "未绑定",
+  "profileMemberNoLabel": "会员编号",
+  "profileRegisterChannelLabel": "注册渠道",
+  "profileCreateTimeLabel": "注册时间",
+  "profileSaveButton": "保存修改",
+  "profileSaveSuccess": "资料已保存",
+  "profileLoadFailed": "资料加载失败，请重试"
 }

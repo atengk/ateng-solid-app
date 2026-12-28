@@ -301,4 +301,211 @@ class AppLocalizationsZh extends AppLocalizations {
   String mineEntityFooter(String entity, String email) {
     return '$entity · 客服 $email';
   }
+
+  @override
+  String get homeLoginNowAction => '登录 / 注册';
+
+  @override
+  String homeMemberWelcome(String name) {
+    return '你好，$name';
+  }
+
+  @override
+  String get homeProfileAction => '编辑个人资料';
+
+  @override
+  String get mineTapToLogin => '点击登录 / 注册';
+
+  @override
+  String get mineItemProfile => '个人资料';
+
+  @override
+  String get mineItemProfileDesc => '管理昵称、性别与头像';
+
+  @override
+  String get mineLogoutButton => '退出登录';
+
+  @override
+  String get mineLogoutConfirmTitle => '确认退出登录';
+
+  @override
+  String get mineLogoutConfirmBody => '退出后将清空本地会话令牌、购物车缓存并重置应用锁，是否继续？';
+
+  @override
+  String get mineLogoutSuccess => '已退出登录';
+
+  @override
+  String mineMemberNoPrefix(String memberNo) {
+    return '编号：$memberNo';
+  }
+
+  @override
+  String get loginTitle => '会员登录';
+
+  @override
+  String get loginSubtitle => '请选择登录方式，登录后可管理个人资料与安全设置';
+
+  @override
+  String get loginReauthBannerTitle => '需重新验证身份';
+
+  @override
+  String get loginReauthBannerBody => '为保障账号安全，请重新完成一次登录后自动返回原操作页面。';
+
+  @override
+  String get loginSessionExpiredNotice => '登录状态已失效，请重新登录。';
+
+  @override
+  String get loginAccountDisabledNotice => '当前会员账号已停用，请联系客服处理。';
+
+  @override
+  String get loginAgreementPrefix => '我已阅读并同意';
+
+  @override
+  String get loginAgreementAnd => '与';
+
+  @override
+  String get loginAgreementRequiredToast => '请先阅读并勾选《用户服务协议》与《隐私保护政策》';
+
+  @override
+  String get loginPhoneLabel => '手机号';
+
+  @override
+  String get loginPhoneHint => '请输入手机号';
+
+  @override
+  String get loginPhoneInvalid => '请输入正确的手机号';
+
+  @override
+  String get loginSmsCodeLabel => '短信验证码';
+
+  @override
+  String get loginSmsCodeHint => '请输入验证码';
+
+  @override
+  String get loginSmsCodeRequired => '请输入短信验证码';
+
+  @override
+  String get loginSmsSendButton => '获取验证码';
+
+  @override
+  String loginSmsCountdown(int seconds) {
+    return '${seconds}s 后重发';
+  }
+
+  @override
+  String get loginSmsSendSuccess => '验证码已发送，请注意查收';
+
+  @override
+  String get loginSmsSubmitButton => '短信登录';
+
+  @override
+  String get loginThirdPartySection => '其他登录方式';
+
+  @override
+  String get loginWechatButton => '微信一键登录';
+
+  @override
+  String get loginAppleButton => '通过 Apple 登录';
+
+  @override
+  String get loginMockSectionTitle => '演示模拟登录';
+
+  @override
+  String get loginMockSectionHint => '当前环境已开启服务端受控模拟登录，仅供联调与体验使用。';
+
+  @override
+  String get loginMockPhoneLabel => '模拟手机号（可选）';
+
+  @override
+  String get loginMockNicknameLabel => '模拟昵称（可选）';
+
+  @override
+  String get loginMockSubmitButton => '一键模拟登录';
+
+  @override
+  String get loginSuccessToast => '登录成功';
+
+  @override
+  String get loginNoMethodHint => '当前门店暂未开放可用的登录方式，请联系管理员。';
+
+  @override
+  String get platformWechatMissingConfig => '微信登录暂未配置开放平台参数';
+
+  @override
+  String get platformWechatNotInstalled => '未检测到微信客户端，请先安装微信';
+
+  @override
+  String get platformWechatCancelled => '已取消微信授权';
+
+  @override
+  String get platformAppleCancelled => '已取消 Apple 登录';
+
+  @override
+  String get platformAppleUnsupported => '当前设备不支持 Apple 登录';
+
+  @override
+  String get platformGenericFailed => '第三方授权失败，请稍后重试';
+
+  @override
+  String get profileTitle => '个人资料';
+
+  @override
+  String get profileAvatarChange => '更换头像';
+
+  @override
+  String get profileAvatarFromGallery => '从相册选择';
+
+  @override
+  String get profileAvatarFromCamera => '拍照';
+
+  @override
+  String get profileAvatarTooLarge => '图片大小不能超过 2MB，请重新选择';
+
+  @override
+  String get profileAvatarUploadSuccess => '头像已更新';
+
+  @override
+  String get profileNicknameLabel => '昵称';
+
+  @override
+  String get profileNicknameHint => '1~64 个字符';
+
+  @override
+  String get profileNicknameInvalid => '昵称长度须在 1 到 64 个字符之间';
+
+  @override
+  String get profileGenderLabel => '性别';
+
+  @override
+  String get profileGenderMale => '男';
+
+  @override
+  String get profileGenderFemale => '女';
+
+  @override
+  String get profileGenderUnknown => '保密';
+
+  @override
+  String get profilePhoneLabel => '手机号';
+
+  @override
+  String get profilePhoneUnbound => '未绑定';
+
+  @override
+  String get profileMemberNoLabel => '会员编号';
+
+  @override
+  String get profileRegisterChannelLabel => '注册渠道';
+
+  @override
+  String get profileCreateTimeLabel => '注册时间';
+
+  @override
+  String get profileSaveButton => '保存修改';
+
+  @override
+  String get profileSaveSuccess => '资料已保存';
+
+  @override
+  String get profileLoadFailed => '资料加载失败，请重试';
 }

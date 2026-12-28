@@ -205,6 +205,82 @@ final class ApiClient {
     );
   }
 
+  /// 发起 PUT 请求并按统一信封解包。
+  Future<T> put<T>(
+    String path, {
+    Object? data,
+    Map<String, Object?>? queryParameters,
+    required T Function(Object? data) parser,
+    String? tenantIdOverride,
+    String? clientAppIdOverride,
+    bool includeAuthToken = true,
+    bool dispatchGlobalHandlers = true,
+  }) {
+    return _send<T>(
+      method: 'PUT',
+      path: path,
+      data: data,
+      queryParameters: queryParameters,
+      parser: parser,
+      tenantIdOverride: tenantIdOverride,
+      clientAppIdOverride: clientAppIdOverride,
+      includeAuthToken: includeAuthToken,
+      dispatchGlobalHandlers: dispatchGlobalHandlers,
+    );
+  }
+
+  /// 发起 DELETE 请求并按统一信封解包。
+  Future<T> delete<T>(
+    String path, {
+    Object? data,
+    Map<String, Object?>? queryParameters,
+    required T Function(Object? data) parser,
+    String? tenantIdOverride,
+    String? clientAppIdOverride,
+    bool includeAuthToken = true,
+    bool dispatchGlobalHandlers = true,
+  }) {
+    return _send<T>(
+      method: 'DELETE',
+      path: path,
+      data: data,
+      queryParameters: queryParameters,
+      parser: parser,
+      tenantIdOverride: tenantIdOverride,
+      clientAppIdOverride: clientAppIdOverride,
+      includeAuthToken: includeAuthToken,
+      dispatchGlobalHandlers: dispatchGlobalHandlers,
+    );
+  }
+
+  /// 发起单文件 Multipart POST 上传请求并按统一信封解包。
+  Future<T> postMultipart<T>(
+    String path, {
+    required String fieldName,
+    required Uint8List bytes,
+    required String filename,
+    required String contentType,
+    required T Function(Object? data) parser,
+    bool includeAuthToken = true,
+    bool dispatchGlobalHandlers = true,
+  }) {
+    final formData = FormData.fromMap(<String, dynamic>{
+      fieldName: MultipartFile.fromBytes(
+        bytes,
+        filename: filename,
+        contentType: DioMediaType.parse(contentType),
+      ),
+    });
+    return _send<T>(
+      method: 'POST',
+      path: path,
+      data: formData,
+      parser: parser,
+      includeAuthToken: includeAuthToken,
+      dispatchGlobalHandlers: dispatchGlobalHandlers,
+    );
+  }
+
   Future<void> _attachStandardHeaders(
     RequestOptions options,
     RequestInterceptorHandler handler,

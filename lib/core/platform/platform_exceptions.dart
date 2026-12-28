@@ -21,6 +21,9 @@ enum PlatformUnavailableReason {
   /// 对应原生客户端未安装（如微信未安装）。
   appNotInstalled,
 
+  /// 用户主动取消授权或选择流程。
+  userCancelled,
+
   /// 原生调用发生未知错误或通道异常。
   pluginError,
 }

@@ -16,9 +16,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/member/pages/home_page.dart';
 import '../../features/member/pages/legal_doc_page.dart';
+import '../../features/member/pages/login_page.dart';
+import '../../features/member/pages/member_profile_page.dart';
 import '../../features/member/pages/mine_page.dart';
 import '../../features/member/pages/privacy_gate_page.dart';
 import '../../features/member/pages/stores_page.dart';
+import '../../features/member/providers/auth_session_provider.dart';
 import '../../features/member/providers/legal_docs_provider.dart';
 import '../../features/member/providers/privacy_provider.dart';
 import '../../features/member/providers/tenant_boot_provider.dart';
@@ -75,6 +78,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   ref.listen<TenantBootState>(
     tenantBootProvider,
+    (previous, next) => refreshNotifier.trigger(),
+  );
+  ref.listen<AuthSessionState>(
+    authSessionProvider,
     (previous, next) => refreshNotifier.trigger(),
   );
 
@@ -144,6 +151,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.home;
       }
 
+      final authState = ref.read(authSessionProvider);
+
+      // 6. 受保护会员路由未登录时统一重定向登录页并携带回跳地址。
+      if (AppRoutes.requiresAuth(path) && !authState.isLoggedIn) {
+        return AppRoutes.buildLoginLocation(redirect: state.uri.toString());
+      }
+
+      // 7. 已登录且非近期身份复验（reauth=1）时离开登录页直返目标地址。
+      if (path == AppRoutes.login &&
+          authState.isLoggedIn &&
+          state.uri.queryParameters['reauth'] != '1') {
+        return AppRoutes.sanitizeRedirectTarget(
+          state.uri.queryParameters['redirect'],
+        );
+      }
+
       return null;
     },
     routes: <RouteBase>[
@@ -164,6 +187,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.stores,
         builder: (context, state) => const StoresPage(),
       ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => LoginPage(
+          redirectTarget: AppRoutes.sanitizeRedirectTarget(
+            state.uri.queryParameters['redirect'],
+          ),
+          reauth: state.uri.queryParameters['reauth'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.memberProfile,
+        builder: (context, state) => const MemberProfilePage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -174,6 +210,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // === EXT:MALL:END ===
     ],
   );
+
+  // 绑定单飞 401/127002 防嵌套登录跳转回调，并提前激活 AuthSessionNotifier 注册桥接。
+  ref.read(authSessionProvider.notifier).attachLoginNavigator(() {
+    final currentUri = router.routerDelegate.currentConfiguration.uri;
+    if (currentUri.path == AppRoutes.login) {
+      return;
+    }
+    router.go(AppRoutes.buildLoginLocation(redirect: currentUri.toString()));
+  });
 
   ref.onDispose(() {
     refreshNotifier.dispose();

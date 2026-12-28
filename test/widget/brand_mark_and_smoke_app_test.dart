@@ -29,6 +29,8 @@ void main() {
       shortName: 'Cobalt',
       appTitle: 'Cobalt App',
       storagePrefix: 'cobalt_app',
+      urlScheme: 'cobalt',
+      defaultPackageName: 'com.cobalt.app',
       markMode: BrandMarkMode.custom,
       customLogoAsset: '',
       primaryColorLight: Color(0xFF1D4ED8),
@@ -72,5 +74,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Privacy & Terms Notice'), findsOneWidget);
     expect(find.text('Agree & Continue'), findsOneWidget);
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(
+      materialApp.onGenerateTitle?.call(
+        tester.element(find.byType(MaterialApp)),
+      ),
+      BrandConfig.current.appTitle,
+    );
   });
 }

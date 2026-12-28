@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/brand_config.dart';
 import '../../../core/platform/platform_exceptions.dart';
 
 /// 系统原生分享载荷值对象。
@@ -50,7 +51,7 @@ String buildProductShareText({
   required String priceText,
   required String tenantId,
   required String deepLinkHost,
-  String customScheme = 'atengsolid',
+  String? customScheme,
 }) {
   final cleanSpuId = spuId.trim();
   final cleanTenant = tenantId.trim();
@@ -66,8 +67,12 @@ String buildProductShareText({
       queryParameters: query,
     );
   } else {
+    final trimmedScheme = (customScheme ?? '').trim();
+    final resolvedScheme = trimmedScheme.isEmpty
+        ? BrandConfig.current.urlScheme
+        : trimmedScheme;
     linkUri = Uri(
-      scheme: customScheme.trim().isEmpty ? 'atengsolid' : customScheme.trim(),
+      scheme: resolvedScheme,
       host: 'product',
       path: '/$cleanSpuId',
       queryParameters: query,

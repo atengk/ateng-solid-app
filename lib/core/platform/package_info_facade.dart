@@ -6,6 +6,8 @@ library;
 
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../config/brand_config.dart';
+
 /// 应用安装包版本信息值对象。
 final class AppPackageInfo {
   /// 构造版本信息值对象。
@@ -33,9 +35,9 @@ final class AppPackageInfo {
       buildNumber.trim().isEmpty ? version.trim() : '$version+$buildNumber';
 
   /// 默认兜底版本信息（读取原生通道失败时使用）。
-  static const AppPackageInfo fallback = AppPackageInfo(
-    appName: 'Ateng Solid',
-    packageName: 'io.github.atengk.solid.app',
+  static final AppPackageInfo fallback = AppPackageInfo(
+    appName: BrandConfig.current.appTitle,
+    packageName: BrandConfig.current.defaultPackageName,
     version: '1.0.0',
     buildNumber: '1',
   );

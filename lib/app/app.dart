@@ -141,7 +141,7 @@ class _SolidAppState extends ConsumerState<SolidApp>
 
     return MaterialApp.router(
       routerConfig: router,
-      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+      onGenerateTitle: (_) => brand.appTitle,
       debugShowCheckedModeBanner: false,
       themeMode: effectiveThemeMode,
       theme: SolidTheme.light(brand: brand),

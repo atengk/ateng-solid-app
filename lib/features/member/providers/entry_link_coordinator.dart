@@ -125,9 +125,11 @@ final class EntryLinkCoordinatorNotifier
     required GoRouter router,
   }) async {
     final env = ref.read(appEnvProvider);
+    final customScheme = ref.read(brandConfigProvider).urlScheme;
     final parsed = EntryLinkParser.parse(
       rawInput,
       allowedDeepLinkHost: env.deepLinkHost,
+      customScheme: customScheme,
     );
     if (!parsed.recognized || parsed.target == null) {
       if (context.mounted) {

@@ -7,6 +7,7 @@ library;
 import 'dart:ui';
 
 import 'package:ateng_solid_app/app/overlays/overlay_slots.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
 import 'package:ateng_solid_app/core/routing/entry_link_parser.dart';
 import 'package:ateng_solid_app/features/member/data/app_version_models.dart';
@@ -46,8 +47,9 @@ void main() {
     });
 
     test('支持自定义 Scheme 查询参数与路径别名', () {
+      final scheme = BrandConfig.current.urlScheme;
       final openUri = EntryLinkParser.parse(
-        'atengsolid://open?t=101&p=202&c=303',
+        '$scheme://open?t=101&p=202&c=303',
         allowedDeepLinkHost: allowedHost,
       );
       expect(openUri.recognized, isTrue);
@@ -56,14 +58,14 @@ void main() {
       expect(openUri.target?.categoryId, '303');
 
       final storeAlias = EntryLinkParser.parse(
-        'atengsolid://open/store/555',
+        '$scheme://open/store/555',
         allowedDeepLinkHost: allowedHost,
       );
       expect(storeAlias.recognized, isTrue);
       expect(storeAlias.target?.tenantId, '555');
 
       final productAlias = EntryLinkParser.parse(
-        'atengsolid://product/777',
+        '$scheme://product/777',
         allowedDeepLinkHost: allowedHost,
       );
       expect(productAlias.recognized, isTrue);
@@ -173,12 +175,13 @@ void main() {
       expect(container.read(appVersionProvider).showOptionalPrompt, isTrue);
 
       // 5. FORCE 拉起强更覆层。
-      responsePayload = const <String, Object?>{
+      responsePayload = <String, Object?>{
         'updateType': 'FORCE',
         'latestVersionName': '2.0.0',
         'latestVersionCode': 100,
         'updateLog': '安全基线升级',
-        'downloadUrl': 'market://details?id=io.github.atengk.solid.app',
+        'downloadUrl':
+            'market://details?id=${BrandConfig.current.defaultPackageName}',
       };
       await notifier.checkOnColdStart();
       expect(container.read(appVersionProvider).isForceUpdate, isTrue);

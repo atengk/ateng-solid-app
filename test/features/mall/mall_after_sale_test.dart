@@ -10,6 +10,7 @@ import 'package:ateng_solid_app/app/app.dart';
 import 'package:ateng_solid_app/app/overlays/overlay_slots.dart';
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/app/router/app_routes.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/network/api_client.dart';
 import 'package:ateng_solid_app/core/network/app_error_codes.dart';
 import 'package:ateng_solid_app/core/platform/image_picker_facade.dart';
@@ -136,8 +137,8 @@ MallShellExtension _afterSaleRoutesExtension() => MallShellExtension(
 SecureTokenStorage _memoryTokenStorage() {
   final fakeStore = FakeSecureKeyValuePort();
   final kv = FakeKeyValueStore();
-  kv.data['solid_app_first_launch_completed'] = true;
-  fakeStore.data['solid_app_auth_token'] = 'tok-as';
+  kv.data[BrandConfig.current.storageKey('first_launch_completed')] = true;
+  fakeStore.data[BrandConfig.current.storageKey('auth_token')] = 'tok-as';
   return SecureTokenStorage(
     secureStore: fakeStore,
     preferences: AppPreferences(store: kv),

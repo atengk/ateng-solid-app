@@ -10,6 +10,7 @@ import 'package:ateng_solid_app/app/app.dart';
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/app/router/app_routes.dart';
 import 'package:ateng_solid_app/core/config/app_env.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/hooks/mall_slots.dart';
 import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
@@ -329,7 +330,9 @@ void main() {
   group('EntryLinkParser 支付回调避让与深链别名识别', () {
     test('精准避让 safepay/alipays/wxPay 且不误伤单段 /category', () {
       expect(
-        EntryLinkParser.isPaymentCallbackRaw('atengsolid://safepay/?ret=9000'),
+        EntryLinkParser.isPaymentCallbackRaw(
+          '${BrandConfig.current.urlScheme}://safepay/?ret=9000',
+        ),
         isTrue,
       );
       expect(

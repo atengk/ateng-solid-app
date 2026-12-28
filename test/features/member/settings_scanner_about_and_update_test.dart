@@ -43,14 +43,16 @@ Map<String, Object?> _bootConfig({
 }
 
 void main() {
-  const filedBrand = BrandConfig(
-    shortName: 'Ateng Solid',
-    appTitle: 'Ateng Solid',
-    storagePrefix: 'solid_app',
-    markMode: BrandMarkMode.defaultMark,
-    customLogoAsset: '',
-    primaryColorLight: Color(0xFF1D4ED8),
-    primaryColorDark: Color(0xFF3B82F6),
+  final filedBrand = BrandConfig(
+    shortName: BrandConfig.current.shortName,
+    appTitle: BrandConfig.current.appTitle,
+    storagePrefix: BrandConfig.current.storagePrefix,
+    urlScheme: BrandConfig.current.urlScheme,
+    defaultPackageName: BrandConfig.current.defaultPackageName,
+    markMode: BrandConfig.current.markMode,
+    customLogoAsset: BrandConfig.current.customLogoAsset,
+    primaryColorLight: BrandConfig.current.primaryColorLight,
+    primaryColorDark: BrandConfig.current.primaryColorDark,
     legalEntityName: '示例科技有限公司',
     supportEmail: 'support@example.com',
     icpRecordNo: '沪ICP备20260001号-1',
@@ -338,7 +340,7 @@ void main() {
 
       // 4. 已登录聚合态扫跨店码弹出二次确认。
       await container.read(authSessionProvider.notifier).loginByMock();
-      emitScan!('atengsolid://open?t=20002');
+      emitScan!('${BrandConfig.current.urlScheme}://open?t=20002');
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey<String>('scanner_switch_store_dialog')),

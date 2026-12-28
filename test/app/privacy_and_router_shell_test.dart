@@ -25,6 +25,8 @@ void main() {
     shortName: 'NovaSolid',
     appTitle: 'NovaSolid App',
     storagePrefix: 'nova_solid',
+    urlScheme: 'novasolid',
+    defaultPackageName: 'com.nova.solid.app',
     markMode: BrandMarkMode.defaultMark,
     customLogoAsset: '',
     primaryColorLight: Color(0xFF1D4ED8),

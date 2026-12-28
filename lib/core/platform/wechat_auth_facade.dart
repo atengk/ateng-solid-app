@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:fluwx/fluwx.dart';
 
 import '../config/app_env.dart';
+import '../config/brand_config.dart';
 import 'platform_exceptions.dart';
 
 /// 微信原生能力门面抽象契约。
@@ -130,7 +131,10 @@ final class FluwxWechatAuthFacade implements WechatAuthFacade {
 
     try {
       final launched = await _fluwx.authBy(
-        which: NormalAuth(scope: 'snsapi_userinfo', state: 'solid_app_auth'),
+        which: NormalAuth(
+          scope: 'snsapi_userinfo',
+          state: BrandConfig.current.storageKey('auth'),
+        ),
       );
       if (!launched) {
         throw const PlatformUnavailableException(

@@ -1,7 +1,8 @@
 /// 原生 App 实例品牌与双商店备案配置单一真源（Precision Slate & Cobalt 基因）。
 ///
-/// 集中维护品牌展示名称、本地存储命名空间前缀、三态主标策略、主色与工信部双备案槽位，
-/// 供主题令牌、品牌主标、合规文档模板与关于页面统一消费。
+/// 集中维护品牌展示名称、本地存储命名空间前缀、URL Scheme、兜底包名、
+/// 三态主标策略、主色与工信部双备案槽位，供主题令牌、品牌主标、路由解析、
+/// 平台门面、合规文档模板与关于页面统一消费。
 ///
 /// 作者：Ateng
 /// 日期：2026-12-28
@@ -28,6 +29,8 @@ final class BrandConfig {
     required this.shortName,
     required this.appTitle,
     required this.storagePrefix,
+    required this.urlScheme,
+    required this.defaultPackageName,
     required this.markMode,
     required this.customLogoAsset,
     required this.primaryColorLight,
@@ -47,6 +50,12 @@ final class BrandConfig {
 
   /// 本地非敏感持久化键统一命名空间前缀。
   final String storagePrefix;
+
+  /// 自定义深链与支付回跳 URL Scheme（不含 `://`）。
+  final String urlScheme;
+
+  /// 兜底应用包名或 Bundle ID（原生通道读取失败时使用）。
+  final String defaultPackageName;
 
   /// 图形主标渲染模式。
   final BrandMarkMode markMode;
@@ -80,6 +89,8 @@ final class BrandConfig {
     shortName: 'Ateng Solid',
     appTitle: 'Ateng Solid',
     storagePrefix: 'solid_app',
+    urlScheme: 'atengsolid',
+    defaultPackageName: 'io.github.atengk.solid.app',
     markMode: BrandMarkMode.defaultMark,
     customLogoAsset: '',
     primaryColorLight: Color(0xFF1D4ED8),

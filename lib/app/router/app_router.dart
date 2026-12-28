@@ -134,17 +134,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final path = state.uri.path;
 
-      // 0. 显式避让微信/支付宝原生支付回调（如 atengsolid://safepay），保持原站内页不变。
-      if (EntryLinkParser.isPaymentCallbackUri(state.uri)) {
+      final customScheme = ref.read(brandConfigProvider).urlScheme;
+
+      // 0. 显式避让微信/支付宝原生支付回调（如 <scheme>://safepay），保持原站内页不变。
+      if (EntryLinkParser.isPaymentCallbackUri(
+        state.uri,
+        customScheme: customScheme,
+      )) {
         return lastValidLocation;
       }
 
       // 0.5. 识别外部 Deep Link / Universal Link 入口，暂存至协调器等待引导就绪后重放。
-      if (EntryLinkParser.isExternalEntryUri(state.uri)) {
+      if (EntryLinkParser.isExternalEntryUri(
+        state.uri,
+        customScheme: customScheme,
+      )) {
         final env = ref.read(appEnvProvider);
         final parsed = EntryLinkParser.parseUri(
           state.uri,
           allowedDeepLinkHost: env.deepLinkHost,
+          customScheme: customScheme,
         );
         final target = parsed.target;
         if (parsed.recognized && target != null) {

@@ -131,6 +131,7 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
       priceText: priceText,
       tenantId: tenantId,
       deepLinkHost: env.deepLinkHost,
+      customScheme: ref.read(brandConfigProvider).urlScheme,
     );
 
     try {

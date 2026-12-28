@@ -16,6 +16,7 @@ import 'package:ateng_solid_app/app/overlays/overlay_slots.dart';
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/app/router/app_routes.dart';
 import 'package:ateng_solid_app/core/config/app_env.dart';
+import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/network/api_result.dart';
 import 'package:ateng_solid_app/core/platform/permission_service.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
@@ -273,7 +274,7 @@ void main() {
 
       container.read(appRouterProvider).go(AppRoutes.scanner);
       await tester.pumpAndSettle();
-      emitScan!('atengsolid://open?t=20002');
+      emitScan!('${BrandConfig.current.urlScheme}://open?t=20002');
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('scanner_switch_store_confirm')),

@@ -280,17 +280,20 @@ final class FakeImagePickerFacade implements ImagePickerFacade {
 /// 版本读取门面 Fake。
 final class FakePackageInfoFacade implements PackageInfoFacade {
   /// 构造版本门面 Fake。
-  const FakePackageInfoFacade({
-    this.info = const AppPackageInfo(
-      appName: 'Ateng Solid',
-      packageName: 'io.github.atengk.solid.app',
-      version: '1.2.3',
-      buildNumber: '45',
-    ),
-  });
+  const FakePackageInfoFacade({this.overrideInfo});
 
-  /// 固定返回的版本信息。
-  final AppPackageInfo info;
+  /// 可选覆写的版本信息（为 `null` 时动态读取 `BrandConfig.current`）。
+  final AppPackageInfo? overrideInfo;
+
+  /// 当前生效的版本信息。
+  AppPackageInfo get info =>
+      overrideInfo ??
+      AppPackageInfo(
+        appName: BrandConfig.current.appTitle,
+        packageName: BrandConfig.current.defaultPackageName,
+        version: '1.2.3',
+        buildNumber: '45',
+      );
 
   @override
   Future<AppPackageInfo> load() async => info;

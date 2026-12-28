@@ -377,7 +377,10 @@ void main() {
         tenantId: '10001',
         deepLinkHost: '',
       );
-      expect(schemeText, contains('atengsolid://product/5001?t=10001'));
+      expect(
+        schemeText,
+        contains('${BrandConfig.current.urlScheme}://product/5001?t=10001'),
+      );
       expect(schemeText, isNot(contains('example.com')));
 
       final shareFake = FakeShareFacade();

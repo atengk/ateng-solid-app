@@ -19,11 +19,19 @@ cd "$REPO_ROOT"
 
 verify_no_mall_residuals() {
   local target_dir="$1"
+  local pkg_name=""
+  if [ -f "$target_dir/pubspec.yaml" ]; then
+    pkg_name="$(awk '/^name:[[:space:]]*/ {print $2; exit}' "$target_dir/pubspec.yaml" | tr -d '\r'\''"')"
+  fi
+  if [ -z "$pkg_name" ]; then
+    echo "[ERROR] 无法从 $target_dir/pubspec.yaml 解析 Dart 包名！" >&2
+    return 1
+  fi
   if [ -e "$target_dir/test/live/live_mall_smoke_test.dart" ]; then
     echo "[ERROR] 检测到残留商城真连冒烟测试：test/live/live_mall_smoke_test.dart" >&2
     return 1
   fi
-  if grep -rnE "features/mall/|package:ateng_solid_app/features/mall/|package:tobias/|package:share_plus/" "$target_dir/lib" "$target_dir/test" 2>/dev/null; then
+  if grep -rnE "features/mall/|package:${pkg_name}/features/mall/|package:tobias/|package:share_plus/" "$target_dir/lib" "$target_dir/test" 2>/dev/null; then
     echo "[ERROR] 检测到残留商城源码或独占插件引用！" >&2
     return 1
   fi

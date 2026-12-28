@@ -536,7 +536,9 @@ void main() {
 
       router.go(AppRoutes.scanner);
       await tester.pumpAndSettle();
-      emitScan!('atengsolid://open?t=20002&p=$_sampleSpuId');
+      emitScan!(
+        '${BrandConfig.current.urlScheme}://open?t=20002&p=$_sampleSpuId',
+      );
       await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('scanner_switch_store_confirm')),

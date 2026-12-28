@@ -2,7 +2,7 @@
 ///
 /// 统一识别三类合规入口格式：
 /// 1. 紧凑 `scene` 短码（`t=<tenantId>&p=<spuId>&c=<categoryId>`，支持一/二次 URL 解码）；
-/// 2. 自定义 Scheme `atengsolid://`（`open?t=...` 及 `/store/:t`、`/product/:p`、`/category/:c`）；
+/// 2. 自定义 Scheme `<scheme>://`（`open?t=...` 及 `/store/:t`、`/product/:p`、`/category/:c`）；
 /// 3. 编译期白名单 HTTPS/HTTP 链接（严格匹配 `DEEP_LINK_HOST`，大小写不敏感）。
 ///
 /// 非白名单外链与纯文本一律判为未识别，严禁上层自动外跳浏览器防钓鱼。
@@ -10,6 +10,8 @@
 /// 作者：Ateng
 /// 日期：2026-12-28
 library;
+
+import '../config/brand_config.dart';
 
 /// 解析后的目标业务上下文。
 final class EntryTarget {
@@ -84,11 +86,11 @@ final class EntryLinkParser {
     'cat',
   };
 
+  static String _resolveCustomScheme(String? customScheme) =>
+      (customScheme ?? BrandConfig.current.urlScheme).trim().toLowerCase();
+
   /// 判断原始字符串是否为第三方支付 SDK 回跳地址（须由路由层避让，严禁吞并或误报）。
-  static bool isPaymentCallbackRaw(
-    String raw, {
-    String customScheme = 'atengsolid',
-  }) {
+  static bool isPaymentCallbackRaw(String raw, {String? customScheme}) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       return false;
@@ -104,16 +106,13 @@ final class EntryLinkParser {
   ///
   /// 识别规则：
   /// - `alipay://`、`alipays://`；
-  /// - 自定义 Scheme 下的 `safepay` 主机或 `/safepay` 路径（如 `atengsolid://safepay`）；
+  /// - 自定义 Scheme 下的 `safepay` 主机或 `/safepay` 路径（如 `<scheme>://safepay`）；
   /// - 微信移动应用回调 `wx<appId>://pay` 或 `/pay/...`。
-  static bool isPaymentCallbackUri(
-    Uri uri, {
-    String customScheme = 'atengsolid',
-  }) {
+  static bool isPaymentCallbackUri(Uri uri, {String? customScheme}) {
     final scheme = uri.scheme.toLowerCase();
     final host = uri.host.toLowerCase();
     final path = uri.path.toLowerCase();
-    final normalizedCustom = customScheme.trim().toLowerCase();
+    final normalizedCustom = _resolveCustomScheme(customScheme);
 
     if (scheme == 'alipay' || scheme == 'alipays') {
       return true;
@@ -139,15 +138,12 @@ final class EntryLinkParser {
   ///
   /// 严格避让支付回调；注意单段 `/category` 是站内分类列表路由而非深链别名，
   /// 仅 2 段及以上的 `/store/:t`、`/product/:p`、`/category/:c` 等别名或带参数 `/open` 视为深链。
-  static bool isExternalEntryUri(
-    Uri uri, {
-    String customScheme = 'atengsolid',
-  }) {
+  static bool isExternalEntryUri(Uri uri, {String? customScheme}) {
     if (isPaymentCallbackUri(uri, customScheme: customScheme)) {
       return false;
     }
     final scheme = uri.scheme.toLowerCase();
-    final normalizedCustom = customScheme.trim().toLowerCase();
+    final normalizedCustom = _resolveCustomScheme(customScheme);
     if (uri.hasScheme && scheme == normalizedCustom) {
       return true;
     }
@@ -171,7 +167,7 @@ final class EntryLinkParser {
   static EntryLinkParseResult parseUri(
     Uri uri, {
     required String allowedDeepLinkHost,
-    String customScheme = 'atengsolid',
+    String? customScheme,
   }) {
     if (isPaymentCallbackUri(uri, customScheme: customScheme)) {
       return EntryLinkParseResult.unrecognized(uri.toString());
@@ -198,7 +194,7 @@ final class EntryLinkParser {
   static EntryLinkParseResult parse(
     String raw, {
     required String allowedDeepLinkHost,
-    String customScheme = 'atengsolid',
+    String? customScheme,
   }) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
@@ -211,7 +207,7 @@ final class EntryLinkParser {
         return EntryLinkParseResult.unrecognized(raw);
       }
       final scheme = uri.scheme.toLowerCase();
-      final normalizedCustomScheme = customScheme.trim().toLowerCase();
+      final normalizedCustomScheme = _resolveCustomScheme(customScheme);
 
       if (scheme == normalizedCustomScheme) {
         final target = _extractFromUri(uri, isCustomScheme: true);

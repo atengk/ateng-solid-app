@@ -163,7 +163,7 @@ class MinePage extends ConsumerWidget {
               Card(
                 child: Column(
                   children: <Widget>[
-                    if (profile != null)
+                    if (profile != null) ...<Widget>[
                       ListTile(
                         key: const ValueKey<String>('mine_profile_tile'),
                         leading: Icon(
@@ -176,6 +176,20 @@ class MinePage extends ConsumerWidget {
                         onTap: () =>
                             unawaited(context.push(AppRoutes.memberProfile)),
                       ),
+                      Divider(height: 1, color: tokens.border),
+                      ListTile(
+                        key: const ValueKey<String>('mine_security_tile'),
+                        leading: Icon(
+                          Icons.security_rounded,
+                          color: tokens.primary,
+                        ),
+                        title: Text(l10n.mineItemSecurity),
+                        subtitle: Text(l10n.mineItemSecurityDesc),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.memberSecurity)),
+                      ),
+                    ],
                     if (profile != null && bootState.canSwitchStore)
                       Divider(height: 1, color: tokens.border),
                     if (bootState.canSwitchStore)

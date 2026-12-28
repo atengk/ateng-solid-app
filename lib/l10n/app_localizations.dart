@@ -1045,6 +1045,390 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'资料加载失败，请重试'**
   String get profileLoadFailed;
+
+  /// No description provided for @mineItemSecurity.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号与安全'**
+  String get mineItemSecurity;
+
+  /// No description provided for @mineItemSecurityDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号、第三方绑定、应用锁与注销'**
+  String get mineItemSecurityDesc;
+
+  /// No description provided for @securityTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号与安全'**
+  String get securityTitle;
+
+  /// No description provided for @securitySectionPhone.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号绑定'**
+  String get securitySectionPhone;
+
+  /// No description provided for @securityPhoneBoundLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前手机号'**
+  String get securityPhoneBoundLabel;
+
+  /// No description provided for @securityPhoneBindAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'绑定手机号'**
+  String get securityPhoneBindAction;
+
+  /// No description provided for @securityPhoneChangeAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换手机号'**
+  String get securityPhoneChangeAction;
+
+  /// No description provided for @securityBindPhoneSheetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'绑定 / 更换手机号'**
+  String get securityBindPhoneSheetTitle;
+
+  /// No description provided for @securityBindPhoneSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认绑定'**
+  String get securityBindPhoneSubmit;
+
+  /// No description provided for @securityBindPhoneSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机号已更新'**
+  String get securityBindPhoneSuccess;
+
+  /// No description provided for @securityPhoneConflictError.
+  ///
+  /// In zh, this message translates to:
+  /// **'该手机号已被同门店其他账号绑定，不支持自动合并'**
+  String get securityPhoneConflictError;
+
+  /// No description provided for @securitySectionIdentities.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方登录方式'**
+  String get securitySectionIdentities;
+
+  /// No description provided for @securityIdentityWechatMp.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信小程序'**
+  String get securityIdentityWechatMp;
+
+  /// No description provided for @securityIdentityWechatApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信 App'**
+  String get securityIdentityWechatApp;
+
+  /// No description provided for @securityIdentityApple.
+  ///
+  /// In zh, this message translates to:
+  /// **'Sign in with Apple'**
+  String get securityIdentityApple;
+
+  /// No description provided for @securityIdentityBound.
+  ///
+  /// In zh, this message translates to:
+  /// **'已绑定'**
+  String get securityIdentityBound;
+
+  /// No description provided for @securityIdentityUnbound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未绑定'**
+  String get securityIdentityUnbound;
+
+  /// No description provided for @securityIdentityBindAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'去绑定'**
+  String get securityIdentityBindAction;
+
+  /// No description provided for @securityIdentityUnbindAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑'**
+  String get securityIdentityUnbindAction;
+
+  /// No description provided for @securityIdentityUnbindConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认解除绑定'**
+  String get securityIdentityUnbindConfirmTitle;
+
+  /// No description provided for @securityIdentityUnbindConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'解绑“{channel}”后，您将无法继续通过该方式登录当前账号，是否继续？'**
+  String securityIdentityUnbindConfirmBody(String channel);
+
+  /// No description provided for @securityIdentityLastCredentialHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少保留一种可用登录方式'**
+  String get securityIdentityLastCredentialHint;
+
+  /// No description provided for @securityIdentityBindSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方账号已绑定'**
+  String get securityIdentityBindSuccess;
+
+  /// No description provided for @securityIdentityUnbindSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'第三方账号已解绑'**
+  String get securityIdentityUnbindSuccess;
+
+  /// No description provided for @securityIdentityConflictError.
+  ///
+  /// In zh, this message translates to:
+  /// **'该第三方身份已被同门店其他账号绑定，不支持自动合并'**
+  String get securityIdentityConflictError;
+
+  /// No description provided for @securityIdentityLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载第三方绑定列表失败，请重试'**
+  String get securityIdentityLoadFailed;
+
+  /// No description provided for @securitySectionAppLock.
+  ///
+  /// In zh, this message translates to:
+  /// **'安全锁'**
+  String get securitySectionAppLock;
+
+  /// No description provided for @securityAppLockTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'生物识别应用锁'**
+  String get securityAppLockTitle;
+
+  /// No description provided for @securityAppLockDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'冷启动或后台满 30 秒后需验证生物识别或锁屏密码'**
+  String get securityAppLockDesc;
+
+  /// No description provided for @securityAppLockEnableReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'请验证身份以开启应用锁'**
+  String get securityAppLockEnableReason;
+
+  /// No description provided for @securityAppLockDisableReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'请验证身份以关闭应用锁'**
+  String get securityAppLockDisableReason;
+
+  /// No description provided for @securityAppLockUnlockReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'请验证身份以解锁应用'**
+  String get securityAppLockUnlockReason;
+
+  /// No description provided for @securityAppLockUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前设备不支持生物识别或锁屏密码验证'**
+  String get securityAppLockUnsupported;
+
+  /// No description provided for @securityAppLockNotEnrolled.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先在系统设置中录入指纹、面容或锁屏密码'**
+  String get securityAppLockNotEnrolled;
+
+  /// No description provided for @securityAppLockCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消身份验证'**
+  String get securityAppLockCancelled;
+
+  /// No description provided for @securityAppLockFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'身份验证未通过，请重试'**
+  String get securityAppLockFailed;
+
+  /// No description provided for @securityAppLockEnabledToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启应用锁'**
+  String get securityAppLockEnabledToast;
+
+  /// No description provided for @securityAppLockDisabledToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭应用锁'**
+  String get securityAppLockDisabledToast;
+
+  /// No description provided for @securitySectionDanger.
+  ///
+  /// In zh, this message translates to:
+  /// **'危险操作'**
+  String get securitySectionDanger;
+
+  /// No description provided for @securityDeleteAccountTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销账号'**
+  String get securityDeleteAccountTitle;
+
+  /// No description provided for @securityDeleteAccountDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'不可逆操作，立即匿名化档案并释放绑定信息'**
+  String get securityDeleteAccountDesc;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销账号'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountRiskTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'注销前请知悉（不可逆）'**
+  String get deleteAccountRiskTitle;
+
+  /// No description provided for @deleteAccountRiskAnonymize.
+  ///
+  /// In zh, this message translates to:
+  /// **'会员个人档案将被立即匿名化处理且无法恢复。'**
+  String get deleteAccountRiskAnonymize;
+
+  /// No description provided for @deleteAccountRiskRelease.
+  ///
+  /// In zh, this message translates to:
+  /// **'已绑定的手机号与第三方登录身份将被释放。'**
+  String get deleteAccountRiskRelease;
+
+  /// No description provided for @deleteAccountRiskLogout.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部设备会话将立即强制下线。'**
+  String get deleteAccountRiskLogout;
+
+  /// No description provided for @deleteAccountRiskNewAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'未来若使用相同方式重新登录，将被视为全新账号。'**
+  String get deleteAccountRiskNewAccount;
+
+  /// No description provided for @deleteAccountPhoneTrackTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'短信验证码核验'**
+  String get deleteAccountPhoneTrackTitle;
+
+  /// No description provided for @deleteAccountPhoneTrackBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码将发送至当前已绑定手机号（{phone}）。'**
+  String deleteAccountPhoneTrackBody(String phone);
+
+  /// No description provided for @deleteAccountThirdPartyTrackTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯第三方账号核验'**
+  String get deleteAccountThirdPartyTrackTitle;
+
+  /// No description provided for @deleteAccountThirdPartyTrackBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号未绑定手机号。勾选下方确认后提交，若超出近期登录复验窗口将引导您重新验证身份。'**
+  String get deleteAccountThirdPartyTrackBody;
+
+  /// No description provided for @deleteAccountConfirmCheckbox.
+  ///
+  /// In zh, this message translates to:
+  /// **'我已了解上述不可逆后果，确认立即注销当前账号'**
+  String get deleteAccountConfirmCheckbox;
+
+  /// No description provided for @deleteAccountSubmitButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认注销账号'**
+  String get deleteAccountSubmitButton;
+
+  /// No description provided for @deleteAccountBlockedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前暂无法注销'**
+  String get deleteAccountBlockedTitle;
+
+  /// No description provided for @deleteAccountReauthTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要重新验证身份'**
+  String get deleteAccountReauthTitle;
+
+  /// No description provided for @deleteAccountReauthBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'为保障账号安全，纯第三方账号注销需在近期完成一次重新登录验证。是否立即前往重新验证？'**
+  String get deleteAccountReauthBody;
+
+  /// No description provided for @deleteAccountReauthButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新验证身份'**
+  String get deleteAccountReauthButton;
+
+  /// No description provided for @deleteAccountSuccessToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已注销，已返回游客首页'**
+  String get deleteAccountSuccessToast;
+
+  /// No description provided for @biometricOverlayTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用已锁定'**
+  String get biometricOverlayTitle;
+
+  /// No description provided for @biometricOverlayBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'为保护您的会员隐私，请验证生物识别或系统锁屏密码继续使用。'**
+  String get biometricOverlayBody;
+
+  /// No description provided for @biometricOverlayUnlockButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即解锁'**
+  String get biometricOverlayUnlockButton;
+
+  /// No description provided for @biometricOverlayEscapeButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录并关闭应用锁'**
+  String get biometricOverlayEscapeButton;
+
+  /// No description provided for @biometricEscapeConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出登录并关闭应用锁'**
+  String get biometricEscapeConfirmTitle;
+
+  /// No description provided for @biometricEscapeConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出后将清空本地会话并关闭生物识别应用锁，返回游客模式。是否继续？'**
+  String get biometricEscapeConfirmBody;
 }
 
 class _AppLocalizationsDelegate

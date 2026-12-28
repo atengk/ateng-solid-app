@@ -14,13 +14,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/member/pages/account_delete_page.dart';
 import '../../features/member/pages/home_page.dart';
 import '../../features/member/pages/legal_doc_page.dart';
 import '../../features/member/pages/login_page.dart';
 import '../../features/member/pages/member_profile_page.dart';
+import '../../features/member/pages/member_security_page.dart';
 import '../../features/member/pages/mine_page.dart';
 import '../../features/member/pages/privacy_gate_page.dart';
 import '../../features/member/pages/stores_page.dart';
+import '../../features/member/providers/app_lock_provider.dart';
 import '../../features/member/providers/auth_session_provider.dart';
 import '../../features/member/providers/legal_docs_provider.dart';
 import '../../features/member/providers/privacy_provider.dart';
@@ -200,6 +203,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.memberProfile,
         builder: (context, state) => const MemberProfilePage(),
       ),
+      GoRoute(
+        path: AppRoutes.memberSecurity,
+        builder: (context, state) => const MemberSecurityPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.memberAccountDelete,
+        builder: (context, state) => const AccountDeletePage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -211,7 +222,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  // 绑定单飞 401/127002 防嵌套登录跳转回调，并提前激活 AuthSessionNotifier 注册桥接。
+  // 绑定单飞 401/127002 防嵌套登录跳转回调，并提前激活会话与应用锁桥接。
+  ref.read(appLockProvider.notifier);
   ref.read(authSessionProvider.notifier).attachLoginNavigator(() {
     final currentUri = router.routerDelegate.currentConfiguration.uri;
     if (currentUri.path == AppRoutes.login) {

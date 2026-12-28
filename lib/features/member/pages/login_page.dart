@@ -26,6 +26,7 @@ import '../../../core/theme/solid_theme_tokens.dart';
 import '../../../core/widgets/solid_brand_mark.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/member_auth_models.dart';
+import '../providers/app_lock_provider.dart';
 import '../providers/auth_session_provider.dart';
 import '../providers/tenant_boot_provider.dart';
 
@@ -169,8 +170,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _submitting = true);
     try {
       final authCode = await ref
-          .read(wechatAuthFacadeProvider)
-          .requestAuthCode(env: env);
+          .read(appLockProvider.notifier)
+          .runSuspended(
+            () => ref.read(wechatAuthFacadeProvider).requestAuthCode(env: env),
+          );
       await ref
           .read(authSessionProvider.notifier)
           .loginByWechatApp(
@@ -200,8 +203,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _submitting = true);
     try {
       final credential = await ref
-          .read(appleAuthFacadeProvider)
-          .requestCredential(platform: platform);
+          .read(appLockProvider.notifier)
+          .runSuspended(
+            () => ref
+                .read(appleAuthFacadeProvider)
+                .requestCredential(platform: platform),
+          );
       await ref
           .read(authSessionProvider.notifier)
           .loginByApple(

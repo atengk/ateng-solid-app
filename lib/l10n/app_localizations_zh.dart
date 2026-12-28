@@ -508,4 +508,202 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileLoadFailed => '资料加载失败，请重试';
+
+  @override
+  String get mineItemSecurity => '账号与安全';
+
+  @override
+  String get mineItemSecurityDesc => '手机号、第三方绑定、应用锁与注销';
+
+  @override
+  String get securityTitle => '账号与安全';
+
+  @override
+  String get securitySectionPhone => '手机号绑定';
+
+  @override
+  String get securityPhoneBoundLabel => '当前手机号';
+
+  @override
+  String get securityPhoneBindAction => '绑定手机号';
+
+  @override
+  String get securityPhoneChangeAction => '更换手机号';
+
+  @override
+  String get securityBindPhoneSheetTitle => '绑定 / 更换手机号';
+
+  @override
+  String get securityBindPhoneSubmit => '确认绑定';
+
+  @override
+  String get securityBindPhoneSuccess => '手机号已更新';
+
+  @override
+  String get securityPhoneConflictError => '该手机号已被同门店其他账号绑定，不支持自动合并';
+
+  @override
+  String get securitySectionIdentities => '第三方登录方式';
+
+  @override
+  String get securityIdentityWechatMp => '微信小程序';
+
+  @override
+  String get securityIdentityWechatApp => '微信 App';
+
+  @override
+  String get securityIdentityApple => 'Sign in with Apple';
+
+  @override
+  String get securityIdentityBound => '已绑定';
+
+  @override
+  String get securityIdentityUnbound => '未绑定';
+
+  @override
+  String get securityIdentityBindAction => '去绑定';
+
+  @override
+  String get securityIdentityUnbindAction => '解绑';
+
+  @override
+  String get securityIdentityUnbindConfirmTitle => '确认解除绑定';
+
+  @override
+  String securityIdentityUnbindConfirmBody(String channel) {
+    return '解绑“$channel”后，您将无法继续通过该方式登录当前账号，是否继续？';
+  }
+
+  @override
+  String get securityIdentityLastCredentialHint => '至少保留一种可用登录方式';
+
+  @override
+  String get securityIdentityBindSuccess => '第三方账号已绑定';
+
+  @override
+  String get securityIdentityUnbindSuccess => '第三方账号已解绑';
+
+  @override
+  String get securityIdentityConflictError => '该第三方身份已被同门店其他账号绑定，不支持自动合并';
+
+  @override
+  String get securityIdentityLoadFailed => '加载第三方绑定列表失败，请重试';
+
+  @override
+  String get securitySectionAppLock => '安全锁';
+
+  @override
+  String get securityAppLockTitle => '生物识别应用锁';
+
+  @override
+  String get securityAppLockDesc => '冷启动或后台满 30 秒后需验证生物识别或锁屏密码';
+
+  @override
+  String get securityAppLockEnableReason => '请验证身份以开启应用锁';
+
+  @override
+  String get securityAppLockDisableReason => '请验证身份以关闭应用锁';
+
+  @override
+  String get securityAppLockUnlockReason => '请验证身份以解锁应用';
+
+  @override
+  String get securityAppLockUnsupported => '当前设备不支持生物识别或锁屏密码验证';
+
+  @override
+  String get securityAppLockNotEnrolled => '请先在系统设置中录入指纹、面容或锁屏密码';
+
+  @override
+  String get securityAppLockCancelled => '已取消身份验证';
+
+  @override
+  String get securityAppLockFailed => '身份验证未通过，请重试';
+
+  @override
+  String get securityAppLockEnabledToast => '已开启应用锁';
+
+  @override
+  String get securityAppLockDisabledToast => '已关闭应用锁';
+
+  @override
+  String get securitySectionDanger => '危险操作';
+
+  @override
+  String get securityDeleteAccountTitle => '注销账号';
+
+  @override
+  String get securityDeleteAccountDesc => '不可逆操作，立即匿名化档案并释放绑定信息';
+
+  @override
+  String get deleteAccountTitle => '注销账号';
+
+  @override
+  String get deleteAccountRiskTitle => '注销前请知悉（不可逆）';
+
+  @override
+  String get deleteAccountRiskAnonymize => '会员个人档案将被立即匿名化处理且无法恢复。';
+
+  @override
+  String get deleteAccountRiskRelease => '已绑定的手机号与第三方登录身份将被释放。';
+
+  @override
+  String get deleteAccountRiskLogout => '全部设备会话将立即强制下线。';
+
+  @override
+  String get deleteAccountRiskNewAccount => '未来若使用相同方式重新登录，将被视为全新账号。';
+
+  @override
+  String get deleteAccountPhoneTrackTitle => '短信验证码核验';
+
+  @override
+  String deleteAccountPhoneTrackBody(String phone) {
+    return '验证码将发送至当前已绑定手机号（$phone）。';
+  }
+
+  @override
+  String get deleteAccountThirdPartyTrackTitle => '纯第三方账号核验';
+
+  @override
+  String get deleteAccountThirdPartyTrackBody =>
+      '当前账号未绑定手机号。勾选下方确认后提交，若超出近期登录复验窗口将引导您重新验证身份。';
+
+  @override
+  String get deleteAccountConfirmCheckbox => '我已了解上述不可逆后果，确认立即注销当前账号';
+
+  @override
+  String get deleteAccountSubmitButton => '确认注销账号';
+
+  @override
+  String get deleteAccountBlockedTitle => '当前暂无法注销';
+
+  @override
+  String get deleteAccountReauthTitle => '需要重新验证身份';
+
+  @override
+  String get deleteAccountReauthBody =>
+      '为保障账号安全，纯第三方账号注销需在近期完成一次重新登录验证。是否立即前往重新验证？';
+
+  @override
+  String get deleteAccountReauthButton => '重新验证身份';
+
+  @override
+  String get deleteAccountSuccessToast => '账号已注销，已返回游客首页';
+
+  @override
+  String get biometricOverlayTitle => '应用已锁定';
+
+  @override
+  String get biometricOverlayBody => '为保护您的会员隐私，请验证生物识别或系统锁屏密码继续使用。';
+
+  @override
+  String get biometricOverlayUnlockButton => '立即解锁';
+
+  @override
+  String get biometricOverlayEscapeButton => '退出登录并关闭应用锁';
+
+  @override
+  String get biometricEscapeConfirmTitle => '退出登录并关闭应用锁';
+
+  @override
+  String get biometricEscapeConfirmBody => '退出后将清空本地会话并关闭生物识别应用锁，返回游客模式。是否继续？';
 }

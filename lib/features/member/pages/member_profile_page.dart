@@ -19,6 +19,7 @@ import '../../../core/theme/solid_theme_tokens.dart';
 import '../../../core/widgets/solid_network_image.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/member_auth_models.dart';
+import '../providers/app_lock_provider.dart';
 import '../providers/auth_session_provider.dart';
 
 /// 会员个人资料编辑页面。
@@ -98,8 +99,11 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     setState(() => _uploadingAvatar = true);
     try {
       final image = await ref
-          .read(imagePickerFacadeProvider)
-          .pickAvatar(source: source);
+          .read(appLockProvider.notifier)
+          .runSuspended(
+            () =>
+                ref.read(imagePickerFacadeProvider).pickAvatar(source: source),
+          );
       if (image == null || !mounted) {
         return;
       }

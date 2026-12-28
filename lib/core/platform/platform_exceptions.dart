@@ -24,6 +24,12 @@ enum PlatformUnavailableReason {
   /// 用户主动取消授权或选择流程。
   userCancelled,
 
+  /// 设备缺少目标硬件能力（如无生物识别或锁屏验证硬件）。
+  hardwareUnavailable,
+
+  /// 设备尚未录入指纹、面容或锁屏密码。
+  notEnrolled,
+
   /// 原生调用发生未知错误或通道异常。
   pluginError,
 }

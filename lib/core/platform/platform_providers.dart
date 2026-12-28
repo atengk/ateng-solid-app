@@ -16,6 +16,7 @@ import '../config/brand_config.dart';
 import '../hooks/session_hooks.dart';
 import 'app_exit_facade.dart';
 import 'apple_auth_facade.dart';
+import 'biometric_auth_facade.dart';
 import 'image_picker_facade.dart';
 import 'package_info_facade.dart';
 import 'push_bridge.dart';
@@ -83,6 +84,14 @@ final appleAuthFacadeProvider = Provider<AppleAuthFacade>(
 final imagePickerFacadeProvider = Provider<ImagePickerFacade>(
   (ref) => PluginImagePickerFacade(),
 );
+
+/// 本地生物识别与锁屏凭据认证门面提供者。
+final biometricAuthFacadeProvider = Provider<BiometricAuthFacade>(
+  (ref) => PluginBiometricAuthFacade(),
+);
+
+/// 当前时钟函数提供者（便于离线测试精确控制应用锁 30 秒宽限期边界）。
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// 应用温和退出门面提供者。
 final appExitFacadeProvider = Provider<AppExitFacade>(

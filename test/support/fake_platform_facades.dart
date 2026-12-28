@@ -13,6 +13,7 @@ import 'package:ateng_solid_app/core/config/brand_config.dart';
 import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
 import 'package:ateng_solid_app/core/platform/app_exit_facade.dart';
 import 'package:ateng_solid_app/core/platform/apple_auth_facade.dart';
+import 'package:ateng_solid_app/core/platform/biometric_auth_facade.dart';
 import 'package:ateng_solid_app/core/platform/image_picker_facade.dart';
 import 'package:ateng_solid_app/core/platform/package_info_facade.dart';
 import 'package:ateng_solid_app/core/platform/platform_exceptions.dart';
@@ -329,6 +330,66 @@ final class FakeAppLockBridge implements AppLockBridge {
   }
 }
 
+/// 可控生物识别门面 Fake。
+final class FakeBiometricAuthFacade implements BiometricAuthFacade {
+  /// 构造生物识别 Fake。
+  FakeBiometricAuthFacade({
+    this.supported = true,
+    this.shouldSucceed = true,
+    this.errorReason,
+  });
+
+  /// 设备是否支持生物识别或锁屏凭据。
+  bool supported;
+
+  /// 核验默认返回值。
+  bool shouldSucceed;
+
+  /// 非空时抛出指定不可用原因。
+  PlatformUnavailableReason? errorReason;
+
+  /// 核验调用次数。
+  int authenticateCallCount = 0;
+
+  /// 最近一次调用的 `biometricOnly` 参数（用于验证回退锁屏密码策略）。
+  bool? lastBiometricOnly;
+
+  @override
+  Future<bool> isSupported() async => supported;
+
+  @override
+  Future<bool> authenticate({
+    required String localizedReason,
+    bool biometricOnly = false,
+  }) async {
+    authenticateCallCount++;
+    lastBiometricOnly = biometricOnly;
+    final reason = errorReason;
+    if (reason != null) {
+      throw PlatformUnavailableException(feature: 'biometric', reason: reason);
+    }
+    return shouldSucceed;
+  }
+}
+
+/// 可控测试时钟（用于精确校验 29s/30s 宽限期边界）。
+final class FakeClock {
+  /// 构造测试时钟。
+  FakeClock([DateTime? initial])
+    : current = initial ?? DateTime.utc(2026, 12, 28, 12, 0, 0);
+
+  /// 当前模拟时刻。
+  DateTime current;
+
+  /// 读取当前时刻。
+  DateTime now() => current;
+
+  /// 向前推进指定时长。
+  void advance(Duration duration) {
+    current = current.add(duration);
+  }
+}
+
 /// 默认测试环境配置。
 const AppEnv defaultTestEnv = AppEnv(
   apiBaseUrl: 'https://api.example.com',
@@ -352,12 +413,15 @@ final class TestAppHarness {
     FakeWechatAuthFacade? wechat,
     FakeAppleAuthFacade? apple,
     FakeImagePickerFacade? imagePicker,
+    FakeBiometricAuthFacade? biometric,
+    FakeClock? clock,
     FakePackageInfoFacade? packageInfo,
     FakeAppExitFacade? exitFacade,
     FakeCartLifecycleHooks? cartHooks,
     FakeAuthSessionBridge? authBridge,
     FakeAppLockBridge? appLockBridge,
     this.useRealAuthBridge = false,
+    this.useRealAppLockBridge = false,
     StubHttpClientAdapter? httpAdapter,
     MallShellExtension? mallExtension,
   }) : env = env ?? defaultTestEnv,
@@ -368,6 +432,8 @@ final class TestAppHarness {
        wechat = wechat ?? FakeWechatAuthFacade(),
        apple = apple ?? FakeAppleAuthFacade(),
        imagePicker = imagePicker ?? FakeImagePickerFacade(),
+       biometric = biometric ?? FakeBiometricAuthFacade(),
+       clock = clock ?? FakeClock(),
        packageInfo = packageInfo ?? const FakePackageInfoFacade(),
        exitFacade = exitFacade ?? FakeAppExitFacade(),
        cartHooks = cartHooks ?? FakeCartLifecycleHooks(),
@@ -421,8 +487,17 @@ final class TestAppHarness {
   /// 头像选图门面 Fake。
   final FakeImagePickerFacade imagePicker;
 
+  /// 生物识别门面 Fake。
+  final FakeBiometricAuthFacade biometric;
+
+  /// 可控测试时钟。
+  final FakeClock clock;
+
   /// 为 `true` 时不注入 [authBridge]，由真实 `AuthSessionNotifier` 接管会话桥接。
   final bool useRealAuthBridge;
+
+  /// 为 `true` 时不注入 [appLockBridge]，由真实 `AppLockNotifier` 接管应用锁桥接。
+  final bool useRealAppLockBridge;
 
   /// 版本门面 Fake。
   final FakePackageInfoFacade packageInfo;
@@ -450,7 +525,7 @@ final class TestAppHarness {
     final hooks = SessionHooksRegistry(
       cartHooks: cartHooks,
       authBridge: useRealAuthBridge ? null : authBridge,
-      appLockBridge: appLockBridge,
+      appLockBridge: useRealAppLockBridge ? null : appLockBridge,
     );
     return ProviderScope(
       retry: (count, error) => null,
@@ -464,6 +539,8 @@ final class TestAppHarness {
         wechatAuthFacadeProvider.overrideWithValue(wechat),
         appleAuthFacadeProvider.overrideWithValue(apple),
         imagePickerFacadeProvider.overrideWithValue(imagePicker),
+        biometricAuthFacadeProvider.overrideWithValue(biometric),
+        clockProvider.overrideWithValue(clock.now),
         packageInfoFacadeProvider.overrideWithValue(packageInfo),
         appExitFacadeProvider.overrideWithValue(exitFacade),
         sessionHooksProvider.overrideWithValue(hooks),

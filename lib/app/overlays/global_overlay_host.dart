@@ -12,9 +12,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/solid_theme_tokens.dart';
+import '../../features/member/providers/app_lock_provider.dart';
 import '../../features/member/providers/privacy_provider.dart';
 import '../../features/member/providers/tenant_boot_provider.dart';
 import '../router/app_routes.dart';
+import 'biometric_lock_overlay.dart';
 import 'boot_fallback_overlay.dart';
 import 'overlay_slots.dart';
 
@@ -36,7 +38,9 @@ class GlobalOverlayHost extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final privacyStatus = ref.watch(privacyProvider);
-    final biometricLocked = ref.watch(biometricLockedProvider);
+    final biometricSlotLocked = ref.watch(biometricLockedProvider);
+    final appLockLocked = ref.watch(appLockProvider).locked;
+    final biometricLocked = biometricSlotLocked || appLockLocked;
     final forceUpdate = ref.watch(forceUpdateOverlayStateProvider);
     final bootState = ref.watch(tenantBootProvider);
 
@@ -50,11 +54,9 @@ class GlobalOverlayHost extends ConsumerWidget {
           return child;
         }
 
-        // P2: 生物识别应用锁覆层槽位。
+        // P2: 生物识别应用锁全屏覆层。
         if (biometricLocked) {
-          return Stack(
-            children: <Widget>[child, const _BiometricLockPlaceholder()],
-          );
+          return Stack(children: <Widget>[child, const BiometricLockOverlay()]);
         }
 
         // P3: 强制版本更新覆层槽位。
@@ -86,25 +88,6 @@ class GlobalOverlayHost extends ConsumerWidget {
 
         return child;
       },
-    );
-  }
-}
-
-class _BiometricLockPlaceholder extends StatelessWidget {
-  const _BiometricLockPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.solidTokens;
-    return Material(
-      color: tokens.bgCanvas,
-      child: Center(
-        child: Icon(
-          Icons.lock_outline_rounded,
-          size: 48,
-          color: tokens.primary,
-        ),
-      ),
     );
   }
 }

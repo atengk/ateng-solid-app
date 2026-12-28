@@ -13,6 +13,7 @@ import '../core/config/brand_config.dart';
 import '../core/network/api_client_provider.dart';
 import '../core/platform/platform_providers.dart';
 import '../core/theme/solid_theme.dart';
+import '../features/member/providers/app_lock_provider.dart';
 import '../features/member/providers/preferences_provider.dart';
 import '../features/member/providers/privacy_provider.dart';
 import '../l10n/app_localizations.dart';
@@ -37,10 +38,12 @@ class SolidApp extends ConsumerStatefulWidget {
   ConsumerState<SolidApp> createState() => _SolidAppState();
 }
 
-class _SolidAppState extends ConsumerState<SolidApp> {
+class _SolidAppState extends ConsumerState<SolidApp>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // 首帧后仅触发冷启动第一阶段隐私同意标记检查，杜绝未同意前抢跑任何敏感读取或网络请求。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -48,6 +51,27 @@ class _SolidAppState extends ConsumerState<SolidApp> {
       }
       unawaited(ref.read(privacyProvider.notifier).loadInitial());
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final lockNotifier = ref.read(appLockProvider.notifier);
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        lockNotifier.onAppBackgrounded();
+      case AppLifecycleState.resumed:
+        lockNotifier.onAppResumed();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   @override

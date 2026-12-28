@@ -11,6 +11,7 @@ import '../../../core/network/api_client_provider.dart';
 import '../../../core/platform/image_picker_facade.dart';
 import 'member_auth_models.dart';
 import 'member_models.dart';
+import 'member_security_models.dart';
 
 /// 会员端 REST API 封装。
 final class MemberApi {
@@ -148,6 +149,76 @@ final class MemberApi {
       includeAuthToken: true,
       parser: MemberAvatarUploadResult.fromJson,
     );
+  }
+
+  /// 使用 `BIND_PHONE` 场景短信验证码绑定或更换手机号（`POST /app/member/bind-phone`）。
+  Future<MemberProfile> bindPhone(MemberBindPhonePayload payload) {
+    return _client.post<MemberProfile>(
+      '/app/member/bind-phone',
+      data: payload.toJson(),
+      includeAuthToken: true,
+      parser: MemberProfile.fromJson,
+    );
+  }
+
+  /// 查询当前登录会员已绑定正式外部渠道列表（`GET /app/member/identities`）。
+  Future<List<MemberBoundIdentity>> listIdentities() {
+    return _client.get<List<MemberBoundIdentity>>(
+      '/app/member/identities',
+      includeAuthToken: true,
+      parser: _parseIdentityList,
+    );
+  }
+
+  /// 绑定微信 App 身份（`POST /app/member/bind-wx-app`）。
+  Future<List<MemberBoundIdentity>> bindWechatApp(
+    MemberBindWxAppPayload payload,
+  ) {
+    return _client.post<List<MemberBoundIdentity>>(
+      '/app/member/bind-wx-app',
+      data: payload.toJson(),
+      includeAuthToken: true,
+      parser: _parseIdentityList,
+    );
+  }
+
+  /// 绑定 Sign in with Apple 身份（`POST /app/member/bind-apple`）。
+  Future<List<MemberBoundIdentity>> bindApple(MemberBindApplePayload payload) {
+    return _client.post<List<MemberBoundIdentity>>(
+      '/app/member/bind-apple',
+      data: payload.toJson(),
+      includeAuthToken: true,
+      parser: _parseIdentityList,
+    );
+  }
+
+  /// 解绑指定正式外部渠道（`DELETE /app/member/identities/{channelType}`）。
+  Future<List<MemberBoundIdentity>> unbindIdentity(String channelType) {
+    return _client.delete<List<MemberBoundIdentity>>(
+      '/app/member/identities/${channelType.trim().toUpperCase()}',
+      includeAuthToken: true,
+      parser: _parseIdentityList,
+    );
+  }
+
+  /// 即时自助注销当前登录会员账号（`POST /app/member/account/delete`）。
+  Future<void> deleteAccount(MemberDeleteAccountPayload payload) {
+    return _client.post<void>(
+      '/app/member/account/delete',
+      data: payload.toJson(),
+      includeAuthToken: true,
+      parser: (_) {},
+    );
+  }
+
+  static List<MemberBoundIdentity> _parseIdentityList(Object? data) {
+    if (data is! List<dynamic>) {
+      return const <MemberBoundIdentity>[];
+    }
+    return data
+        .map(MemberBoundIdentity.fromJson)
+        .where((item) => item.channelType.isNotEmpty)
+        .toList(growable: false);
   }
 }
 

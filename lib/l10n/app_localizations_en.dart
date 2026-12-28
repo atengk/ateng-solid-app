@@ -533,4 +533,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLoadFailed => 'Failed to load profile. Please retry.';
+
+  @override
+  String get mineItemSecurity => 'Account & Security';
+
+  @override
+  String get mineItemSecurityDesc =>
+      'Phone, linked accounts, app lock, and deletion';
+
+  @override
+  String get securityTitle => 'Account & Security';
+
+  @override
+  String get securitySectionPhone => 'Phone Binding';
+
+  @override
+  String get securityPhoneBoundLabel => 'Bound Phone';
+
+  @override
+  String get securityPhoneBindAction => 'Bind Phone';
+
+  @override
+  String get securityPhoneChangeAction => 'Change Phone';
+
+  @override
+  String get securityBindPhoneSheetTitle => 'Bind / Change Phone';
+
+  @override
+  String get securityBindPhoneSubmit => 'Confirm Binding';
+
+  @override
+  String get securityBindPhoneSuccess => 'Phone number updated';
+
+  @override
+  String get securityPhoneConflictError =>
+      'This phone number is already bound to another account in this store and cannot be merged.';
+
+  @override
+  String get securitySectionIdentities => 'Linked Sign-In Methods';
+
+  @override
+  String get securityIdentityWechatMp => 'WeChat Mini Program';
+
+  @override
+  String get securityIdentityWechatApp => 'WeChat App';
+
+  @override
+  String get securityIdentityApple => 'Sign in with Apple';
+
+  @override
+  String get securityIdentityBound => 'Linked';
+
+  @override
+  String get securityIdentityUnbound => 'Not linked';
+
+  @override
+  String get securityIdentityBindAction => 'Link';
+
+  @override
+  String get securityIdentityUnbindAction => 'Unlink';
+
+  @override
+  String get securityIdentityUnbindConfirmTitle => 'Unlink Sign-In Method';
+
+  @override
+  String securityIdentityUnbindConfirmBody(String channel) {
+    return 'After unlinking $channel, you will no longer be able to sign in with it. Continue?';
+  }
+
+  @override
+  String get securityIdentityLastCredentialHint =>
+      'Keep at least one available sign-in method';
+
+  @override
+  String get securityIdentityBindSuccess => 'Account linked';
+
+  @override
+  String get securityIdentityUnbindSuccess => 'Account unlinked';
+
+  @override
+  String get securityIdentityConflictError =>
+      'This identity is already linked to another account in this store and cannot be merged.';
+
+  @override
+  String get securityIdentityLoadFailed =>
+      'Failed to load linked identities. Please retry.';
+
+  @override
+  String get securitySectionAppLock => 'App Lock';
+
+  @override
+  String get securityAppLockTitle => 'Biometric App Lock';
+
+  @override
+  String get securityAppLockDesc =>
+      'Require biometrics or device passcode on cold start or after 30s in background';
+
+  @override
+  String get securityAppLockEnableReason => 'Authenticate to enable app lock';
+
+  @override
+  String get securityAppLockDisableReason => 'Authenticate to disable app lock';
+
+  @override
+  String get securityAppLockUnlockReason => 'Authenticate to unlock the app';
+
+  @override
+  String get securityAppLockUnsupported =>
+      'Biometrics or device passcode is not supported on this device';
+
+  @override
+  String get securityAppLockNotEnrolled =>
+      'Please enroll biometrics or a screen lock passcode in system settings first';
+
+  @override
+  String get securityAppLockCancelled => 'Authentication cancelled';
+
+  @override
+  String get securityAppLockFailed =>
+      'Authentication failed. Please try again.';
+
+  @override
+  String get securityAppLockEnabledToast => 'App lock enabled';
+
+  @override
+  String get securityAppLockDisabledToast => 'App lock disabled';
+
+  @override
+  String get securitySectionDanger => 'Danger Zone';
+
+  @override
+  String get securityDeleteAccountTitle => 'Delete Account';
+
+  @override
+  String get securityDeleteAccountDesc =>
+      'Irreversible action that anonymizes your profile and releases bindings';
+
+  @override
+  String get deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get deleteAccountRiskTitle =>
+      'Please review before proceeding (Irreversible)';
+
+  @override
+  String get deleteAccountRiskAnonymize =>
+      'Your profile will be anonymized immediately and cannot be recovered.';
+
+  @override
+  String get deleteAccountRiskRelease =>
+      'Your bound phone number and third-party identities will be released.';
+
+  @override
+  String get deleteAccountRiskLogout =>
+      'All active device sessions will be terminated immediately.';
+
+  @override
+  String get deleteAccountRiskNewAccount =>
+      'Signing in again later will create a brand new account.';
+
+  @override
+  String get deleteAccountPhoneTrackTitle => 'SMS Verification';
+
+  @override
+  String deleteAccountPhoneTrackBody(String phone) {
+    return 'A verification code will be sent to your bound phone ($phone).';
+  }
+
+  @override
+  String get deleteAccountThirdPartyTrackTitle =>
+      'Third-Party Account Confirmation';
+
+  @override
+  String get deleteAccountThirdPartyTrackBody =>
+      'No phone number is bound. Check the box below to submit. If recent sign-in has expired, you will be prompted to re-authenticate.';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'I understand the irreversible consequences and confirm immediate account deletion';
+
+  @override
+  String get deleteAccountSubmitButton => 'Delete Account Now';
+
+  @override
+  String get deleteAccountBlockedTitle => 'Deletion Temporarily Blocked';
+
+  @override
+  String get deleteAccountReauthTitle => 'Re-authentication Required';
+
+  @override
+  String get deleteAccountReauthBody =>
+      'For security, deleting a third-party-only account requires a recent sign-in. Re-authenticate now?';
+
+  @override
+  String get deleteAccountReauthButton => 'Re-authenticate';
+
+  @override
+  String get deleteAccountSuccessToast =>
+      'Account deleted. Returned to guest home.';
+
+  @override
+  String get biometricOverlayTitle => 'App Locked';
+
+  @override
+  String get biometricOverlayBody =>
+      'Authenticate with biometrics or your device passcode to continue.';
+
+  @override
+  String get biometricOverlayUnlockButton => 'Unlock Now';
+
+  @override
+  String get biometricOverlayEscapeButton => 'Sign Out & Disable App Lock';
+
+  @override
+  String get biometricEscapeConfirmTitle => 'Sign Out & Disable App Lock';
+
+  @override
+  String get biometricEscapeConfirmBody =>
+      'This will clear your local session, disable biometric app lock, and return to guest mode. Continue?';
 }

@@ -16,6 +16,7 @@ import '../../../core/platform/image_picker_facade.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../data/member_api.dart';
 import '../data/member_auth_models.dart';
+import 'app_lock_provider.dart';
 
 /// 头像文件超出 `2MB` 前置体积守卫时抛出的业务异常。
 final class AvatarTooLargeException implements Exception {
@@ -132,6 +133,9 @@ final class AuthSessionNotifier extends Notifier<AuthSessionState> {
         profile: profile,
         notice: AuthSessionNotice.none,
       );
+      await ref
+          .read(appLockProvider.notifier)
+          .initializeForAuthenticatedSession();
     } on AppApiException catch (exception) {
       if (AppErrorCodes.isSessionInvalidCode(exception.code)) {
         await handleUnauthorizedOrDisabled(code: exception.code);
@@ -252,6 +256,19 @@ final class AuthSessionNotifier extends Notifier<AuthSessionState> {
     }
     return uploaded;
   }
+
+  /// 直接同步外部操作返回的新个人资料快照（如绑定或换绑手机号后）。
+  void applyProfile(MemberProfile profile) {
+    state = state.copyWith(
+      status: AuthStatus.authenticated,
+      profile: profile,
+      notice: AuthSessionNotice.none,
+    );
+  }
+
+  /// 自助账号注销成功后的本地单飞清理（保留隐私同意、外观/语言与门店偏好）。
+  Future<void> completeAccountDeletionCleanup() =>
+      _clearLocalSessionOnly(notice: AuthSessionNotice.none);
 
   /// 清除登录页一次性提示横幅。
   void clearNotice() {

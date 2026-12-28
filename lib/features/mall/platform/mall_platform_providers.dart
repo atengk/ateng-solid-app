@@ -22,5 +22,13 @@ final alipayFacadeProvider = Provider<AlipayFacade>(
   (ref) => TobiasAlipayFacade(),
 );
 
+/// 支付结果轮询间隔等待签名（便于离线测试零等待验证 6 次轮询）。
+typedef PayPollDelay = Future<void> Function(Duration duration);
+
+/// 支付结果轮询等待函数提供者（生产默认 `Future.delayed`）。
+final payPollDelayProvider = Provider<PayPollDelay>(
+  (ref) => Future<void>.delayed,
+);
+
 /// 系统原生分享门面提供者。
 final shareFacadeProvider = Provider<ShareFacade>((ref) => SharePlusFacade());

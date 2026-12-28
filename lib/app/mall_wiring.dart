@@ -24,9 +24,12 @@ import '../features/mall/l10n/mall_l10n.dart';
 import '../features/mall/pages/mall_address_edit_page.dart';
 import '../features/mall/pages/mall_address_list_page.dart';
 import '../features/mall/pages/mall_cart_page.dart';
+import '../features/mall/pages/mall_cashier_page.dart';
 import '../features/mall/pages/mall_category_page.dart';
 import '../features/mall/pages/mall_checkout_page.dart';
+import '../features/mall/pages/mall_order_detail_page.dart';
 import '../features/mall/pages/mall_order_handoff_page.dart';
+import '../features/mall/pages/mall_order_list_page.dart';
 import '../features/mall/pages/mall_product_detail_page.dart';
 import '../features/mall/pages/mall_product_list_page.dart';
 import '../features/mall/providers/cart_provider.dart';
@@ -87,7 +90,7 @@ StatefulShellBranch _buildMallCartBranch() => StatefulShellBranch(
 
 /// 构建商城顶层二级路由列表。
 ///
-/// TODO(Ateng): 在工单 #380/#381 中将收银台、订单与售后过渡承接页替换为真实业务页面。
+/// TODO(Ateng): 在工单 #381 中将整单售后 3 页过渡承接替换为真实业务页面。
 List<RouteBase> _buildMallTopRoutes() => <RouteBase>[
   GoRoute(
     path: AppRoutes.mallProducts,
@@ -126,22 +129,37 @@ List<RouteBase> _buildMallTopRoutes() => <RouteBase>[
   ),
   GoRoute(
     path: AppRoutes.mallCashier,
-    builder: (context, state) => MallOrderHandoffPage(
-      titleBuilder: (l10n) => l10n.cashierHandoffTitle,
-      referenceNo: state.pathParameters['orderNo'],
-    ),
+    builder: (context, state) =>
+        MallCashierPage(orderNo: state.pathParameters['orderNo'] ?? ''),
   ),
   GoRoute(
     path: AppRoutes.mallOrders,
-    builder: (context, state) => MallOrderHandoffPage(
-      titleBuilder: (l10n) => l10n.mineOrdersTitle,
-      referenceNo: state.uri.queryParameters['status'],
-    ),
+    builder: (context, state) =>
+        MallOrderListPage(initialStatus: state.uri.queryParameters['status']),
+  ),
+  GoRoute(
+    path: AppRoutes.mallOrderDetail,
+    builder: (context, state) =>
+        MallOrderDetailPage(orderNo: state.pathParameters['orderNo'] ?? ''),
   ),
   GoRoute(
     path: AppRoutes.mallAfterSales,
     builder: (context, state) => MallOrderHandoffPage(
       titleBuilder: (l10n) => l10n.afterSalesHandoffTitle,
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallAfterSaleApply,
+    builder: (context, state) => MallOrderHandoffPage(
+      titleBuilder: (l10n) => l10n.afterSaleApplyHandoffTitle,
+      referenceNo: state.uri.queryParameters['orderNo'],
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.mallAfterSaleDetail,
+    builder: (context, state) => MallOrderHandoffPage(
+      titleBuilder: (l10n) => l10n.afterSaleDetailHandoffTitle,
+      referenceNo: state.pathParameters['afterSaleNo'],
     ),
   ),
 ];

@@ -530,4 +530,250 @@ final class MallL10n {
   String get handoffPendingMessage => isEnglish
       ? 'Order created successfully. Full cashier, order list, and after-sales views will be connected in the upcoming slice.'
       : '路由已安全接通，完整收银台、订单与售后视图将在后续工单替换接入。';
+
+  // --- 倒计时 ---
+
+  /// 倒计时前缀文案。
+  String get countdownPayRemaining => isEnglish ? 'Time left ' : '剩余支付时间 ';
+
+  /// 倒计时过期文案。
+  String get countdownExpired => isEnglish ? 'Expired' : '已超时';
+
+  // --- 动态收银台与原生双渠道支付 ---
+
+  /// 收银台标题。
+  String get cashierTitle => isEnglish ? 'Cashier' : '订单收银台';
+
+  /// 应付金额标签。
+  String get cashierAmountLabel => isEnglish ? 'Amount Payable' : '应付金额';
+
+  /// 选择支付方式标题。
+  String get cashierSelectChannelTitle =>
+      isEnglish ? 'Payment Method' : '选择支付方式（实物商品）';
+
+  /// 立即支付按钮文案。
+  String get cashierPayNow => isEnglish ? 'Pay Now' : '立即支付';
+
+  /// 刷新支付状态按钮文案。
+  String get cashierRefreshStatus =>
+      isEnglish ? 'Refresh Payment Status' : '刷新支付状态';
+
+  /// 微信支付渠道副标题。
+  String get payWechatDesc =>
+      isEnglish ? 'Pay securely with WeChat App' : '拉起微信客户端完成实物订单付款';
+
+  /// 支付宝渠道副标题。
+  String get payAlipayDesc =>
+      isEnglish ? 'Pay securely with Alipay App' : '拉起支付宝客户端完成实物订单付款';
+
+  /// 模拟沙箱支付副标题。
+  String get payMockDesc =>
+      isEnglish ? 'Non-production sandbox verification' : '非生产环境受控模拟回调确认';
+
+  /// 支付成功标题。
+  String get cashierPaidTitle => isEnglish ? 'Payment Successful' : '支付成功';
+
+  /// 支付成功说明。
+  String get cashierPaidSubtitle => isEnglish
+      ? 'Your order has been paid and is awaiting shipment.'
+      : '订单已付款成功，门店将尽快为您安排发货';
+
+  /// 订单已关闭标题。
+  String get cashierClosedTitle => isEnglish ? 'Order Closed' : '订单已关闭';
+
+  /// 查看订单详情按钮。
+  String get cashierViewOrder => isEnglish ? 'View Order' : '查看订单详情';
+
+  /// 返回首页按钮。
+  String get cashierBackHome => isEnglish ? 'Back to Home' : '返回首页';
+
+  /// 微信未安装提示。
+  String get payWechatNotInstalled =>
+      isEnglish ? 'WeChat app is not installed on this device.' : '未检测到微信客户端';
+
+  /// 微信未配置提示。
+  String get payWechatMissingConfig => isEnglish
+      ? 'WeChat Pay is not configured for this build.'
+      : '当前构建未配置微信开放平台支付参数';
+
+  /// 支付宝未安装提示。
+  String get payAlipayNotInstalled =>
+      isEnglish ? 'Alipay app is not installed on this device.' : '未检测到支付宝客户端';
+
+  /// 支付宝未配置提示。
+  String get payAlipayMissingConfig =>
+      isEnglish ? 'Alipay parameters are unavailable.' : '支付宝调起参数缺失，请稍后重试';
+
+  /// 订单已超时关闭错码提示（`128025`）。
+  String get errOrderExpired => isEnglish
+      ? 'This order has expired and been closed.'
+      : '订单已超时关闭，正在刷新最新状态';
+
+  /// 支付服务未启用提示（`128027`）。
+  String get errPayServiceUnavailable =>
+      isEnglish ? 'Payment service is currently unavailable.' : '当前门店支付服务未启用';
+
+  /// 模拟支付被禁用提示（`128029`）。
+  String get errMockPayDisabled =>
+      isEnglish ? 'Sandbox mock payment is disabled.' : '当前环境未启用模拟支付';
+
+  /// 订单已支付提示（`126008`）。
+  String get errOrderAlreadyPaid => isEnglish
+      ? 'This order is already paid. Refreshing status.'
+      : '订单已完成支付，正在刷新状态';
+
+  /// 支付状态不允许提示（`126010`）。
+  String get errOrderStateNotAllowed => isEnglish
+      ? 'Order state no longer allows payment. Refreshing.'
+      : '当前订单状态不允许支付，正在刷新';
+
+  /// 支付并发锁繁忙提示（`126011`）。
+  String get errPayLockBusy => isEnglish
+      ? 'Payment is being processed. Please retry shortly.'
+      : '支付请求处理中，请稍后重试';
+
+  /// 支付网关异常提示（`126014`）。
+  String get errPayGatewayFailed => isEnglish
+      ? 'Payment gateway request failed. Please retry.'
+      : '支付渠道请求失败，请重试或切换渠道';
+
+  // --- 订单列表与详情 ---
+
+  /// 订单列表标题。
+  String get orderListTitle => isEnglish ? 'My Orders' : '我的订单';
+
+  /// 订单详情标题。
+  String get orderDetailTitle => isEnglish ? 'Order Details' : '订单详情';
+
+  /// 全部状态 Tab。
+  String get orderTabAll => isEnglish ? 'All' : '全部';
+
+  /// 待付款状态文案。
+  String get orderStatusPendingPay => isEnglish ? 'To Pay' : '待付款';
+
+  /// 待发货状态文案。
+  String get orderStatusPendingShip => isEnglish ? 'To Ship' : '待发货';
+
+  /// 待收货状态文案。
+  String get orderStatusShipped => isEnglish ? 'To Receive' : '待收货';
+
+  /// 已完成状态文案。
+  String get orderStatusCompleted => isEnglish ? 'Completed' : '已完成';
+
+  /// 已关闭状态文案。
+  String get orderStatusClosed => isEnglish ? 'Closed' : '已关闭';
+
+  /// 订单列表空状态。
+  String get orderListEmpty => isEnglish ? 'No orders found.' : '暂无相关订单';
+
+  /// 订单列表加载失败。
+  String get orderListLoadFailed =>
+      isEnglish ? 'Failed to load orders.' : '订单列表加载失败，请重试';
+
+  /// 订单详情加载失败。
+  String get orderDetailLoadFailed =>
+      isEnglish ? 'Failed to load order details.' : '订单详情加载失败，请重试';
+
+  /// 订单号标签。
+  String get orderNoLabel => isEnglish ? 'Order No.' : '订单编号';
+
+  /// 支付单号标签。
+  String get payOrderNoLabel => isEnglish ? 'Payment No.' : '支付单号';
+
+  /// 支付方式标签。
+  String get payChannelLabel => isEnglish ? 'Payment Method' : '支付方式';
+
+  /// 下单时间标签。
+  String get orderCreateTimeLabel => isEnglish ? 'Placed At' : '下单时间';
+
+  /// 付款时间标签。
+  String get orderPayTimeLabel => isEnglish ? 'Paid At' : '付款时间';
+
+  /// 发货时间标签。
+  String get orderShipTimeLabel => isEnglish ? 'Shipped At' : '发货时间';
+
+  /// 收货时间标签。
+  String get orderReceiveTimeLabel => isEnglish ? 'Received At' : '收货时间';
+
+  /// 关单时间标签。
+  String get orderCloseTimeLabel => isEnglish ? 'Closed At' : '关闭时间';
+
+  /// 关单原因标签。
+  String get orderCloseReasonLabel => isEnglish ? 'Close Reason' : '关闭原因';
+
+  /// 物流信息标题。
+  String get orderLogisticsTitle => isEnglish ? 'Shipping Info' : '物流信息';
+
+  /// 复制物流单号按钮。
+  String get orderCopyShipNo => isEnglish ? 'Copy' : '复制单号';
+
+  /// 物流单号已复制提示。
+  String get orderShipNoCopied =>
+      isEnglish ? 'Tracking number copied.' : '物流单号已复制';
+
+  /// 收货信息标题。
+  String get orderReceiverTitle => isEnglish ? 'Shipping Address' : '收货信息';
+
+  /// 订单信息标题。
+  String get orderMetaTitle => isEnglish ? 'Order Info' : '订单信息';
+
+  /// 售后摘要标题。
+  String get orderAfterSaleSummaryTitle => isEnglish ? 'After-Sales' : '售后信息';
+
+  /// 去支付按钮。
+  String get orderPayAction => isEnglish ? 'Pay Now' : '去支付';
+
+  /// 取消订单按钮。
+  String get orderCancelAction => isEnglish ? 'Cancel Order' : '取消订单';
+
+  /// 取消订单确认标题。
+  String get orderCancelConfirmTitle => isEnglish ? 'Cancel Order' : '确认取消订单';
+
+  /// 取消订单确认正文。
+  String get orderCancelConfirmBody => isEnglish
+      ? 'Cancel this unpaid order and release reserved stock?'
+      : '取消后订单将关闭并释放锁定库存，是否继续？';
+
+  /// 取消订单成功提示。
+  String get orderCancelSuccess => isEnglish ? 'Order cancelled' : '订单已取消';
+
+  /// 确认收货按钮。
+  String get orderConfirmReceiveAction =>
+      isEnglish ? 'Confirm Receipt' : '确认收货';
+
+  /// 确认收货弹窗标题。
+  String get orderConfirmReceiveTitle =>
+      isEnglish ? 'Confirm Receipt' : '确认已收到货品';
+
+  /// 确认收货弹窗正文。
+  String get orderConfirmReceiveBody => isEnglish
+      ? 'Confirm that you have received all items in good condition?'
+      : '请确认您已收到完整商品后再确认收货，是否继续？';
+
+  /// 确认收货成功提示。
+  String get orderConfirmReceiveSuccess =>
+      isEnglish ? 'Order completed' : '已确认收货';
+
+  /// 进行中售后禁确认收货提示。
+  String get orderReceiveBlockedByAfterSale => isEnglish
+      ? 'Receipt confirmation is paused during an active after-sales request.'
+      : '当前订单有处理中的售后申请，暂不可确认收货';
+
+  /// 申请售后按钮。
+  String get orderApplyAfterSale => isEnglish ? 'Request After-Sales' : '申请售后';
+
+  /// 查看售后进度按钮。
+  String get orderViewAfterSale => isEnglish ? 'View After-Sales' : '查看售后进度';
+
+  /// 订单售后详情过渡标题。
+  String get afterSaleApplyHandoffTitle =>
+      isEnglish ? 'Apply After-Sales' : '申请整单售后';
+
+  /// 售后详情过渡标题。
+  String get afterSaleDetailHandoffTitle =>
+      isEnglish ? 'After-Sales Details' : '售后详情';
+
+  /// 返回订单列表按钮。
+  String orderCountSuffix(int count) =>
+      isEnglish ? '$count item(s)' : '共 $count 件';
 }

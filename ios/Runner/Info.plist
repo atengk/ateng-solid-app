@@ -42,6 +42,7 @@
 		<string>weixin</string>
 		<string>weixinULAPI</string>
 		<string>weixinURLParamsAPI</string>
+		<string>alipays</string>
 		<string>itms-apps</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
@@ -58,7 +59,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>用于您主动开启生物识别应用锁后解锁应用，保护账号隐私。 Used to unlock the app when Biometric App Lock is enabled.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>用于从系统相册选择图片以上传会员头像。 Used to select a photo from your library to upload your avatar.</string>
+	<string>用于从系统相册选择图片以上传会员头像或售后凭证图片。 Used to select photos from your library to upload your avatar or after-sale evidence photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

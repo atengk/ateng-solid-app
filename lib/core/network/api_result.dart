@@ -16,6 +16,7 @@ final class AppApiException implements Exception {
     required this.traceId,
     this.httpStatus,
     this.isNetworkError = false,
+    this.data,
   });
 
   /// 后端业务错误码或 HTTP 兜底状态码（网络异常时为 `-1`）。
@@ -32,6 +33,9 @@ final class AppApiException implements Exception {
 
   /// 是否属于断网、超时或连接中断等传输层错误。
   final bool isNetworkError;
+
+  /// 失败信封中可选的附加业务数据载荷（如跳价最新金额或冲突明细）。
+  final Object? data;
 
   @override
   String toString() {
@@ -73,6 +77,7 @@ T unwrapApiEnvelope<T>({
           : 'HTTP ${statusCode ?? 'unknown'}',
       traceId: traceId,
       httpStatus: statusCode,
+      data: body['data'],
     );
   }
 

@@ -19,6 +19,9 @@ abstract interface class WechatAuthFacade {
   /// 是否已完成当前会话内的微信 SDK 注册。
   bool get isRegistered;
 
+  /// 共享的底层 [Fluwx] 实例（供商城支付门面复用注册态，测试 Fake 返回 `null`）。
+  Fluwx? get sharedClient;
+
   /// 在隐私政策同意后按需注册微信开放平台移动应用。
   ///
   /// 返回 `true` 表示注册成功；配置留空或隐私未同意时抛出 [PlatformUnavailableException]。
@@ -41,6 +44,9 @@ final class FluwxWechatAuthFacade implements WechatAuthFacade {
 
   @override
   bool get isRegistered => _registered;
+
+  @override
+  Fluwx get sharedClient => _fluwx;
 
   @override
   Future<bool> registerIfConfigured({required AppEnv env}) async {

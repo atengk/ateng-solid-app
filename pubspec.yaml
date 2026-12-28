@@ -35,6 +35,12 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   fluwx: ^6.0.7
 
+  # === EXT:MALL:START ===
+  # 商城独占原生插件（支付宝 App 支付与系统原生分享，单裁 EXT:MALL 时随围栏物理移除）
+  tobias: ^6.0.0
+  share_plus: ^13.3.1
+  # === EXT:MALL:END ===
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

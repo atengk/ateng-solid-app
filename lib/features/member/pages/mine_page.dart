@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/hooks/mall_slots.dart';
 import '../../../core/network/api_client_provider.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
@@ -34,6 +35,9 @@ class MinePage extends ConsumerWidget {
     final bootState = ref.watch(tenantBootProvider);
     final authState = ref.watch(authSessionProvider);
     final versionState = ref.watch(appVersionProvider);
+    final mallUiSlots = ref.watch(mallUiSlotsProvider);
+    final showMallMine =
+        (bootState.config?.mallEnabled ?? false) && mallUiSlots.hasMineSection;
     final profile = authState.profile;
     final prefs = ref.watch(preferencesProvider);
     final baseUrl = ref.watch(apiClientProvider).baseUrl;
@@ -158,6 +162,10 @@ class MinePage extends ConsumerWidget {
                 ),
               ),
             ),
+            if (showMallMine) ...<Widget>[
+              const SizedBox(height: 16),
+              mallUiSlots.mineSectionBuilder!(context),
+            ],
             if (profile != null || bootState.canSwitchStore) ...<Widget>[
               const SizedBox(height: 16),
               _SectionTitle(text: l10n.mineSectionServices),

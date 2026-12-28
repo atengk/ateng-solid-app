@@ -62,12 +62,81 @@ final class AppRoutes {
   /// 商城二级路由统一前缀。
   static const String mallPrefix = '/mall';
 
+  // === EXT:MALL:START ===
+  /// 商品搜索与筛选列表路由（游客可达）。
+  static const String mallProducts = '/mall/products';
+
+  /// 商品详情路由模板（游客可达）。
+  static const String mallProductDetail = '/mall/products/:id';
+
+  /// 构造商品详情实际路由路径。
+  static String mallProductDetailPath(String id) =>
+      '$mallProducts/${Uri.encodeComponent(id)}';
+
+  /// 收货地址列表路由（需登录）。
+  static const String mallAddresses = '/mall/addresses';
+
+  /// 收货地址新增/编辑路由（需登录）。
+  static const String mallAddressEdit = '/mall/addresses/edit';
+
+  /// 结算确认页路由（需登录）。
+  static const String mallCheckout = '/mall/checkout';
+
+  /// 倒计时收银台与结果页路由模板（需登录）。
+  static const String mallCashier = '/mall/cashier/:orderNo';
+
+  /// 构造收银台实际路由路径。
+  static String mallCashierPath(String orderNo) =>
+      '/mall/cashier/${Uri.encodeComponent(orderNo)}';
+
+  /// 订单列表页路由（需登录）。
+  static const String mallOrders = '/mall/orders';
+
+  /// 订单详情页路由模板（需登录）。
+  static const String mallOrderDetail = '/mall/orders/:orderNo';
+
+  /// 构造订单详情实际路由路径。
+  static String mallOrderDetailPath(String orderNo) =>
+      '$mallOrders/${Uri.encodeComponent(orderNo)}';
+
+  /// 整单售后列表页路由（需登录）。
+  static const String mallAfterSales = '/mall/after-sales';
+
+  /// 整单售后申请页路由（需登录）。
+  static const String mallAfterSaleApply = '/mall/after-sales/apply';
+
+  /// 整单售后详情页路由模板（需登录）。
+  static const String mallAfterSaleDetail = '/mall/after-sales/:afterSaleNo';
+
+  /// 构造售后详情实际路由路径。
+  static String mallAfterSaleDetailPath(String afterSaleNo) =>
+      '$mallAfterSales/${Uri.encodeComponent(afterSaleNo)}';
+  // === EXT:MALL:END ===
+
   /// 判断路径是否强制要求已登录会话。
+  ///
+  /// 注意：`/category`、`/cart`（游客留驻引导卡）、`/mall/products` 与
+  /// `/mall/products/:id` 明确允许游客态进入。
   static bool requiresAuth(String path) {
     final normalized = path.trim();
-    return normalized == memberProfile ||
+    if (normalized == memberProfile ||
         normalized == memberSecurity ||
-        normalized == memberAccountDelete;
+        normalized == memberAccountDelete) {
+      return true;
+    }
+    // === EXT:MALL:START ===
+    if (normalized == mallAddresses ||
+        normalized == mallAddressEdit ||
+        normalized == mallCheckout ||
+        normalized.startsWith('/mall/cashier/') ||
+        normalized == mallOrders ||
+        normalized.startsWith('$mallOrders/') ||
+        normalized == mallAfterSales ||
+        normalized.startsWith('$mallAfterSales/')) {
+      return true;
+    }
+    // === EXT:MALL:END ===
+    return false;
   }
 
   /// 构造安全防嵌套的登录页路由地址（可选携带 `redirect` 与 `reauth=1`）。

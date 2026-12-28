@@ -254,6 +254,9 @@ final class ApiClient {
   }
 
   /// 发起单文件 Multipart POST 上传请求并按统一信封解包。
+  ///
+  /// 支持可选上传进度回调 [onSendProgress]、附加表单字段 [extraFields]、
+  /// 自定义收/发超时及门店覆盖请求头。
   Future<T> postMultipart<T>(
     String path, {
     required String fieldName,
@@ -261,10 +264,16 @@ final class ApiClient {
     required String filename,
     required String contentType,
     required T Function(Object? data) parser,
+    Map<String, Object?>? extraFields,
+    String? tenantIdOverride,
+    ProgressCallback? onSendProgress,
+    Duration sendTimeout = const Duration(seconds: 60),
+    Duration receiveTimeout = const Duration(seconds: 60),
     bool includeAuthToken = true,
     bool dispatchGlobalHandlers = true,
   }) {
     final formData = FormData.fromMap(<String, dynamic>{
+      ...?extraFields,
       fieldName: MultipartFile.fromBytes(
         bytes,
         filename: filename,
@@ -276,6 +285,10 @@ final class ApiClient {
       path: path,
       data: formData,
       parser: parser,
+      tenantIdOverride: tenantIdOverride,
+      onSendProgress: onSendProgress,
+      sendTimeout: sendTimeout,
+      receiveTimeout: receiveTimeout,
       includeAuthToken: includeAuthToken,
       dispatchGlobalHandlers: dispatchGlobalHandlers,
     );
@@ -356,6 +369,9 @@ final class ApiClient {
     required T Function(Object? data) parser,
     String? tenantIdOverride,
     String? clientAppIdOverride,
+    ProgressCallback? onSendProgress,
+    Duration? sendTimeout,
+    Duration? receiveTimeout,
     bool includeAuthToken = true,
     bool dispatchGlobalHandlers = true,
   }) async {
@@ -372,8 +388,11 @@ final class ApiClient {
         path,
         data: data,
         queryParameters: cleanQuery,
+        onSendProgress: onSendProgress,
         options: Options(
           method: method,
+          sendTimeout: sendTimeout,
+          receiveTimeout: receiveTimeout,
           extra: <String, Object?>{
             _traceExtraKey: traceId,
             _includeAuthExtraKey: includeAuthToken,

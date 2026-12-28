@@ -41,8 +41,8 @@ class SolidNetworkImage extends StatelessWidget {
   /// 图片填充方式。
   final BoxFit fit;
 
-  /// 解码内存缩放宽度限制（默认 `720`，避免高像素原图引发 OOM）。
-  final int memCacheWidth;
+  /// 解码内存缩放宽度限制（默认 `720`；大图画廊可传更高值或 `null` 保留高清分辨率）。
+  final int? memCacheWidth;
 
   /// 圆角裁切。
   final BorderRadius? borderRadius;

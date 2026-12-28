@@ -25,7 +25,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mallExtension = ref.watch(mallShellExtensionProvider);
     final bootState = ref.watch(tenantBootProvider);
-    final cartHooks = ref.watch(sessionHooksProvider).cart;
+    final badgeListenable = ref.watch(sessionHooksProvider).cartBadgeListenable;
     final mallEnabled = bootState.config?.mallEnabled ?? false;
 
     return Scaffold(
@@ -34,7 +34,7 @@ class AppShell extends ConsumerWidget {
         currentBranchIndex: navigationShell.currentIndex,
         hasMallBranches: mallExtension.hasMallTabs,
         mallEnabled: mallEnabled,
-        cartBadgeListenable: cartHooks.badgeCount,
+        cartBadgeListenable: badgeListenable,
         onSelectBranch: (targetBranch) {
           navigationShell.goBranch(
             targetBranch,

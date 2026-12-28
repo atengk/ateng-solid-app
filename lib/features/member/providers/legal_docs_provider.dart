@@ -293,8 +293,20 @@ List<LegalDocSection> _buildChineseSdkList(BrandConfig brand) {
       ],
     ),
     // === EXT:MALL:START ===
-    // 商城扩展启用时可在此围栏内追加支付与系统分享相关第三方 SDK 披露条款；
-    // 单裁商城模块时由 scripts/check-mall-prune.sh 自动剥离，避免残留过期声明。
+    const LegalDocSection(
+      title: '支付宝移动支付 SDK（tobias）',
+      paragraphs: <String>[
+        '使用场景：仅在商城闭环态消费者主动选择支付宝支付实物商品订单时调起。',
+        '处理信息：支付订单签名参数字符串及支付结果回调状态。',
+      ],
+    ),
+    const LegalDocSection(
+      title: '微信支付能力与系统原生分享（fluwx / share_plus）',
+      paragraphs: <String>[
+        '使用场景：微信支付复用隐私同意后的微信开放平台移动应用注册态，用于实物商品订单支付；系统原生分享仅调用操作系统自带分享面板分享商品信息。',
+        '处理信息：微信预支付会话参数与支付回调结果；系统原生分享不嵌入第三方统计或追踪 SDK。',
+      ],
+    ),
     // === EXT:MALL:END ===
     LegalDocSection(
       title: '联系与异议',
@@ -332,8 +344,20 @@ List<LegalDocSection> _buildEnglishSdkList(BrandConfig brand) {
       ],
     ),
     // === EXT:MALL:START ===
-    // Optional mall payment/sharing SDK disclosures are placed inside this fence
-    // so scripts/check-mall-prune.sh cleanly strips them when pruning the mall module.
+    const LegalDocSection(
+      title: 'Alipay Mobile Payment SDK (tobias)',
+      paragraphs: <String>[
+        'Purpose: Invoked only when a member chooses Alipay to pay for physical-goods orders in mall mode.',
+        'Data processed: Signed payment order string and payment callback status.',
+      ],
+    ),
+    const LegalDocSection(
+      title: 'WeChat Pay & Native System Share (fluwx / share_plus)',
+      paragraphs: <String>[
+        'Purpose: WeChat Pay reuses the post-consent WeChat Open Platform registration for physical-goods orders. Native system sharing invokes the OS share sheet only.',
+        'Data processed: WeChat prepay parameters and payment callback status; system sharing embeds no third-party analytics or tracking SDK.',
+      ],
+    ),
     // === EXT:MALL:END ===
     LegalDocSection(
       title: 'Contact',

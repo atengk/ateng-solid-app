@@ -11,10 +11,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'app/mall_wiring.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ProviderScope(retry: (retryCount, error) => null, child: const SolidApp()),
+    ProviderScope(
+      retry: (retryCount, error) => null,
+      overrides: buildMallProviderOverrides(),
+      child: const SolidApp(),
+    ),
   );
 }

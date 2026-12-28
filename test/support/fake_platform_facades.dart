@@ -10,6 +10,7 @@ library;
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/core/config/app_env.dart';
 import 'package:ateng_solid_app/core/config/brand_config.dart';
+import 'package:ateng_solid_app/core/hooks/mall_slots.dart';
 import 'package:ateng_solid_app/core/hooks/session_hooks.dart';
 import 'package:ateng_solid_app/core/platform/app_exit_facade.dart';
 import 'package:ateng_solid_app/core/platform/apple_auth_facade.dart';
@@ -27,6 +28,7 @@ import 'package:ateng_solid_app/core/storage/secure_token_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluwx/fluwx.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'stub_http_client_adapter.dart';
@@ -127,6 +129,9 @@ final class FakeWechatAuthFacade implements WechatAuthFacade {
   bool get isRegistered => _registered;
 
   @override
+  Fluwx? get sharedClient => null;
+
+  @override
   Future<bool> registerIfConfigured({required AppEnv env}) async {
     registerCallCount++;
     if (throwMissing || !env.hasWechatConfig) {
@@ -203,19 +208,35 @@ final class FakeAppleAuthFacade implements AppleAuthFacade {
   }
 }
 
-/// 头像选图门面 Fake。
+/// 选图门面 Fake（覆盖头像单选与售后凭证多选）。
 final class FakeImagePickerFacade implements ImagePickerFacade {
   /// 构造选图门面 Fake。
-  FakeImagePickerFacade({this.nextImage, this.errorReason});
+  FakeImagePickerFacade({
+    this.nextImage,
+    this.nextEvidenceImages = const <PickedImageFile>[],
+    this.errorReason,
+  });
 
-  /// 调用次数。
+  /// 单选头像调用次数。
   int pickCallCount = 0;
 
-  /// 最近一次选图来源。
+  /// 最近一次单选头像来源。
   ImageSource? lastSource;
 
-  /// 预设返回的图片载荷（为 `null` 模拟用户取消）。
+  /// 凭证多选调用次数。
+  int pickEvidenceCallCount = 0;
+
+  /// 最近一次凭证选图来源。
+  ImageSource? lastEvidenceSource;
+
+  /// 最近一次凭证选图剩余槽位数。
+  int? lastRemainingSlots;
+
+  /// 预设返回的头像图片载荷（为 `null` 模拟用户取消）。
   PickedAvatarImage? nextImage;
+
+  /// 预设返回的售后凭证图片列表。
+  List<PickedImageFile> nextEvidenceImages;
 
   /// 非空时抛出指定不可用原因。
   PlatformUnavailableReason? errorReason;
@@ -232,6 +253,27 @@ final class FakeImagePickerFacade implements ImagePickerFacade {
       );
     }
     return nextImage;
+  }
+
+  @override
+  Future<List<PickedImageFile>> pickEvidenceImages({
+    required ImageSource source,
+    required int remainingSlots,
+  }) async {
+    pickEvidenceCallCount++;
+    lastEvidenceSource = source;
+    lastRemainingSlots = remainingSlots;
+    final reason = errorReason;
+    if (reason != null) {
+      throw PlatformUnavailableException(
+        feature: 'image_picker',
+        reason: reason,
+      );
+    }
+    if (remainingSlots <= 0) {
+      return const <PickedImageFile>[];
+    }
+    return nextEvidenceImages.take(remainingSlots).toList(growable: false);
   }
 }
 
@@ -507,6 +549,8 @@ final class TestAppHarness {
     this.useRealAppLockBridge = false,
     StubHttpClientAdapter? httpAdapter,
     MallShellExtension? mallExtension,
+    MallUiSlots? mallUiSlots,
+    MallNavigationDelegate? mallNavigationDelegate,
   }) : env = env ?? defaultTestEnv,
        brand = brand ?? BrandConfig.current,
        platform = platform ?? TargetPlatform.android,
@@ -544,7 +588,10 @@ final class TestAppHarness {
                },
              ),
            ),
-       mallExtension = mallExtension ?? MallShellExtension.empty;
+       mallExtension = mallExtension ?? MallShellExtension.empty,
+       mallUiSlots = mallUiSlots ?? MallUiSlots.empty,
+       mallNavigationDelegate =
+           mallNavigationDelegate ?? const NoopMallNavigationDelegate();
 
   /// 编译期环境。
   final AppEnv env;
@@ -618,6 +665,12 @@ final class TestAppHarness {
   /// 可选商城路由分支扩展。
   final MallShellExtension mallExtension;
 
+  /// 可选商城 UI 槽位覆写。
+  final MallUiSlots mallUiSlots;
+
+  /// 可选商城路由解析委托覆写。
+  final MallNavigationDelegate mallNavigationDelegate;
+
   /// 用完整 Fake 覆写包裹根 [ProviderScope]。
   Widget wrap(Widget child) {
     final hooks = SessionHooksRegistry(
@@ -649,6 +702,10 @@ final class TestAppHarness {
         sessionHooksProvider.overrideWithValue(hooks),
         dioHttpClientAdapterProvider.overrideWithValue(httpAdapter),
         mallShellExtensionProvider.overrideWithValue(mallExtension),
+        mallUiSlotsProvider.overrideWithValue(mallUiSlots),
+        mallNavigationDelegateProvider.overrideWithValue(
+          mallNavigationDelegate,
+        ),
       ],
       child: child,
     );

@@ -87,14 +87,22 @@ final class SessionHooksRegistry {
     AppLockBridge? appLockBridge,
   }) : _cartHooks = cartHooks ?? NoopCartLifecycleHooks(),
        _authBridge = authBridge ?? const NoopAuthSessionBridge(),
-       _appLockBridge = appLockBridge ?? const NoopAppLockBridge();
+       _appLockBridge = appLockBridge ?? const NoopAppLockBridge(),
+       _badgeProxy = ValueNotifier<int>(0) {
+    _attachCartBadgeListener(_cartHooks);
+  }
 
   CartLifecycleHooks _cartHooks;
   AuthSessionBridge _authBridge;
   AppLockBridge _appLockBridge;
+  final ValueNotifier<int> _badgeProxy;
+  ValueListenable<int>? _activeBadgeSource;
 
   /// 当前购物车协作钩子。
   CartLifecycleHooks get cart => _cartHooks;
+
+  /// 稳定的购物车角标响应代理（动态替换 [CartLifecycleHooks] 时仍持续向底栏转发）。
+  ValueListenable<int> get cartBadgeListenable => _badgeProxy;
 
   /// 当前认证会话桥接。
   AuthSessionBridge get auth => _authBridge;
@@ -102,9 +110,14 @@ final class SessionHooksRegistry {
   /// 当前应用锁桥接。
   AppLockBridge get appLock => _appLockBridge;
 
-  /// 注册商城购物车钩子实现。
+  /// 注册商城购物车钩子实现并立即切换角标监听源。
   void registerCartHooks(CartLifecycleHooks hooks) {
+    if (identical(_cartHooks, hooks)) {
+      return;
+    }
+    _detachCartBadgeListener();
     _cartHooks = hooks;
+    _attachCartBadgeListener(hooks);
   }
 
   /// 注册认证会话桥接实现。
@@ -121,5 +134,30 @@ final class SessionHooksRegistry {
   Future<void> clearAllLocalSessionArtifacts() async {
     await _cartHooks.clearLocalCart();
     await _appLockBridge.resetOnLogoutOrStoreSwitch();
+  }
+
+  /// 释放角标代理监听（供容器销毁时可选调用）。
+  void dispose() {
+    _detachCartBadgeListener();
+    _badgeProxy.dispose();
+  }
+
+  void _attachCartBadgeListener(CartLifecycleHooks hooks) {
+    final source = hooks.badgeCount;
+    _activeBadgeSource = source;
+    _badgeProxy.value = source.value;
+    source.addListener(_syncBadgeValue);
+  }
+
+  void _detachCartBadgeListener() {
+    _activeBadgeSource?.removeListener(_syncBadgeValue);
+    _activeBadgeSource = null;
+  }
+
+  void _syncBadgeValue() {
+    final source = _activeBadgeSource;
+    if (source != null) {
+      _badgeProxy.value = source.value;
+    }
   }
 }

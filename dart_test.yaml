@@ -1,0 +1,11 @@
+# Dart 测试标签与运行预设配置
+# 默认跳过 live-backend 真连后端冒烟测试，保障无后端 CI 与离线门禁稳定全绿；
+# 本地连接真实后端时请执行：flutter test -P live 或 flutter test --tags live-backend --run-skipped
+tags:
+  live-backend:
+    skip: "默认跳过真连后端冒烟，请使用 flutter test -P live 或 --tags live-backend --run-skipped 显式触发"
+
+presets:
+  live:
+    include_tags: live-backend
+    run_skipped: true

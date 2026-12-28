@@ -518,19 +518,6 @@ final class MallL10n {
   /// 前往订单列表按钮。
   String get checkoutGoOrdersAction => isEnglish ? 'View Orders' : '前往订单列表';
 
-  // --- 订单/收银台/售后过渡承接 ---
-
-  /// 收银台过渡标题。
-  String get cashierHandoffTitle => isEnglish ? 'Cashier' : '订单收银台';
-
-  /// 售后过渡标题。
-  String get afterSalesHandoffTitle => isEnglish ? 'After-Sales' : '售后记录';
-
-  /// 订单过渡说明。
-  String get handoffPendingMessage => isEnglish
-      ? 'Order created successfully. Full cashier, order list, and after-sales views will be connected in the upcoming slice.'
-      : '路由已安全接通，完整收银台、订单与售后视图将在后续工单替换接入。';
-
   // --- 倒计时 ---
 
   /// 倒计时前缀文案。
@@ -764,14 +751,6 @@ final class MallL10n {
 
   /// 查看售后进度按钮。
   String get orderViewAfterSale => isEnglish ? 'View After-Sales' : '查看售后进度';
-
-  /// 订单售后详情过渡标题。
-  String get afterSaleApplyHandoffTitle =>
-      isEnglish ? 'Apply After-Sales' : '申请整单售后';
-
-  /// 售后详情过渡标题。
-  String get afterSaleDetailHandoffTitle =>
-      isEnglish ? 'After-Sales Details' : '售后详情';
 
   /// 返回订单列表按钮。
   String orderCountSuffix(int count) =>

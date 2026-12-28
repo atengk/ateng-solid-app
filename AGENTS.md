@@ -10,7 +10,7 @@
 - **零 `build_runner` 纪律**：采用纯手写 `Notifier` / `AsyncNotifier` 与 Dart 3 `final class` 不可变模型；全分支严禁引入 `build_runner`、`freezed`、`json_serializable`、`riverpod_generator`、`alipay_kit`、`getuiflut`、`http_mock_adapter`、`golden_toolkit` 与 `flutter_image_compress`。
 - **原生生态双检约束**：新增任何原生插件均须同时兼容 iOS SwiftPM 与 Android AGP 9；全部三方原生插件统一收口于 `lib/core/platform/` 抽象门面之后，严禁在业务页面直调三方 SDK。
 - **四层无环依赖 DAG**：严格遵循 `lib/app/ ➔ lib/features/{member,mall}/ ➔ lib/core/`；严禁 `core` 或 `member` 反向引用未来 `features/mall`。
-- **`EXT:MALL` 裁剪围栏**：在路由、底栏、首页、个人中心与合规 SDK 清单的商城衔接处统一使用 `// === EXT:MALL:START/END ===` 围栏，确保 `bash scripts/check-mall-prune.sh` 与下游脱壳引擎可无残留剥离。
+- **`EXT:MALL` 裁剪围栏**：在路由、底栏、首页、个人中心、单点装配（`lib/app/mall_wiring.dart`）、合规 SDK 清单与 `pubspec.yaml` 的商城衔接处统一使用 `EXT:MALL:START/END` 围栏，确保 `bash scripts/check-mall-prune.sh` 与下游脱壳引擎可无残留剥离（含移除 `test/live/live_mall_smoke_test.dart`）。
 
 ---
 
@@ -29,10 +29,11 @@
   ```bash
   dart format --output=none --set-exit-if-changed .
   flutter analyze --fatal-infos
-  flutter test
+  flutter test --exclude-tags live-backend
   bash scripts/check-mall-prune.sh
   ```
-- **双速 CI**：`ubuntu-latest` 每次改动必跑格式、严格分析、测试覆盖率、Android Debug APK 构建与裁剪校验；`macos-latest` 按需（主干、发版标签、手动触发或命中 `ios/**` / `pubspec.*`）执行 `flutter build ios --no-codesign --debug`。
+- **真连后端冒烟隔离**：`dart_test.yaml` 默认跳过 `live-backend` 标签并提供 `presets.live`；连接本地非生产后端时显式执行 `SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test -P live`。
+- **双速 CI**：`ubuntu-latest` 每次改动必跑格式、严格分析、`flutter test --exclude-tags live-backend --coverage`、Android Debug APK 构建与裁剪校验；`macos-latest` 按需（主干、发版标签、手动触发或命中 `ios/**` / `pubspec.*`）执行 `flutter build ios --no-codesign --debug`。
 
 ---
 

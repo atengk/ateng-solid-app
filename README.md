@@ -1,12 +1,12 @@
 # ateng-solid-app 跨平台原生 App 消费端
 
-> 一句话定位：`ateng-solid` 官方 C 端跨平台原生移动应用（Flutter / Dart 3，Android + iOS 双原生一等公民），零代码生成、纯手写不可变契约与双应用商店合规骨架，完整交付 **12 条标准路由、4 级全局覆层与 18 项 `/app/**` 契约**，并预留可无残留裁剪的 `EXT:MALL` 扩展槽位。
+> 一句话定位：`ateng-solid` 官方 C 端跨平台原生移动应用（Flutter / Dart 3，Android + iOS 双原生一等公民），零代码生成、纯手写不可变契约与双应用商店合规骨架，完整交付 **25 条标准路由（纯会员 12 + `EXT:MALL` 13）、4 级全局覆层与 46 项 `/app/**` 契约（会员 18 + 商城 28）**，并内置可无残留物理裁剪的 `EXT:MALL` 双态验证闭环。
 
 ---
 
 ## 0. 对外契约与能力全景速查矩阵
 
-### 0.1 标准路由表（12 路由页）
+### 0.1 标准路由表（25 路由页：纯会员 12 + `EXT:MALL` 13）
 
 | 功能域 | 路由路径 (`path`) | 隐私豁免 | 登录守卫 | 页面文件 | 关联接口 / 核心能力 | 锚定离线测试 |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
@@ -22,6 +22,19 @@
 | 设置中心 | `/settings` | 否 | 否 | `lib/features/member/pages/settings_page.dart` | 外观/语言三态、安全清缓存、手动检查更新红点、权限用途说明 | `test/features/member/settings_scanner_about_and_update_test.dart` |
 | 扫一扫 | `/scanner` | 否 | 否 | `lib/features/member/pages/scanner_page.dart` | 前置相机用途说明、永久拒绝跳设置、`EntryLinkParser` 防钓鱼分流 | `test/features/member/settings_scanner_about_and_update_test.dart` |
 | 关于备案 | `/about` | 否 | 否 | `lib/features/member/pages/about_page.dart` | 实时版本与构建号、主体邮箱、ICP / APP 双备案外链查询 | `test/features/member/settings_scanner_about_and_update_test.dart` |
+| 商品分类 | `/category`（Shell Tab 1，商城态） | 否 | 否 | `lib/features/mall/pages/mall_category_page.dart` | `GET /app/mall/public/categories/tree` 两级联动分类浏览 | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 购物车 | `/cart`（Shell Tab 2，商城态） | 否 | 否（游客引导） | `lib/features/mall/pages/mall_cart_page.dart` | 4 时机服务端同步、失效分组、全选/加减/删与游客温和引导 | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 商品列表 | `/mall/products` | 否 | 否 | `lib/features/mall/pages/mall_product_list_page.dart` | 关键词搜索、4 态排序分页、按门店上下文隔离最近 10 条历史 | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 商品详情 | `/mall/products/:id` | 否 | 否 | `lib/features/mall/pages/mall_product_detail_page.dart` | 结构化详情块、全屏双指画廊、实时 SKU 矩阵与 iPad 锚点原生分享 | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 收货地址 | `/mall/addresses` | 否 | **是** | `lib/features/mall/pages/mall_address_list_page.dart` | 本人地址列表（上限 20）、设为默认、删除与单次选址回传 | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 编辑地址 | `/mall/addresses/edit` | 否 | **是** | `lib/features/mall/pages/mall_address_edit_page.dart` | 纯 Dart 静态三级行政区划联动选择器与手机号校验 | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 结算确认 | `/mall/checkout` | 否 | **是** | `lib/features/mall/pages/mall_checkout_page.dart` | 购物车结算 / 直购结算双路径、`128023` 跳价重签与 `128024` 防重 | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 收银台 | `/mall/cashier/:orderNo` | 否 | **是** | `lib/features/mall/pages/mall_cashier_page.dart` | 动态收银通道（微信/支付宝/双门控 Mock）、`APP` 场景与 `6 × 1.5s` 轮询 | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 订单列表 | `/mall/orders` | 否 | **是** | `lib/features/mall/pages/mall_order_list_page.dart` | 5 状态 Tab 分页（全部/待付款/待发货/待收货/已完成） | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 订单详情 | `/mall/orders/:orderNo` | 否 | **是** | `lib/features/mall/pages/mall_order_detail_page.dart` | 等宽倒计时、物流单号复制、取消/确认收货与售后摘要跳转 | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 售后列表 | `/mall/after-sales` | 否 | **是** | `lib/features/mall/pages/mall_after_sale_list_page.dart` | 7 状态 Tab 分页浏览本人整单售后记录 | `test/features/mall/mall_after_sale_test.dart` |
+| 申请售后 | `/mall/after-sales/apply` | 否 | **是** | `lib/features/mall/pages/mall_after_sale_apply_page.dart` | 按主状态锁定整单售后类型、6×5MB 零宽泛权限 `evidenceKeys` 上传 | `test/features/mall/mall_after_sale_test.dart` |
+| 售后详情 | `/mall/after-sales/:afterSaleNo` | 否 | **是** | `lib/features/mall/pages/mall_after_sale_detail_page.dart` | 2h 预签名凭证画廊、退货物流回填/更新与撤销申请 | `test/features/mall/mall_after_sale_test.dart` |
 
 ### 0.2 全局覆层优先级栈（4 级硬仲裁 + 可选弱提示）
 
@@ -33,7 +46,7 @@
 | P4 | `BootFallbackOverlay` | `101005` / `127005-08` / `127023` / Release 缺 `API_BASE_URL`；进入 `/stores` 时自动让位 | `test/app/privacy_and_router_shell_test.dart` |
 | P5 | `OptionalUpdateOverlay` | `updateType == OPTIONAL`；同日同版至多弱提示 1 次，关闭后红点常驻 | `test/core/entry_link_parser_and_version_test.dart` |
 
-### 0.3 对接后端 18 项 `/app/**` 契约矩阵
+### 0.3 对接后端 46 项 `/app/**` 契约矩阵（会员 18 + 商城 28）
 
 | 分组 | 方法与路径 | 鉴权 | 模型 / API 方法 | 锚定测试 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -55,6 +68,34 @@
 | 身份 | `POST /app/member/bind-apple` | 登录 | `MemberBindApplePayload` ➔ `List<MemberBoundIdentity>` | `test/features/member/security_models_and_app_lock_test.dart` |
 | 身份 | `DELETE /app/member/identities/{channelType}` | 登录 | `unbindIdentity` ➔ `List<MemberBoundIdentity>` | `test/features/member/security_models_and_app_lock_test.dart` |
 | 注销 | `POST /app/member/account/delete` | 登录 | `MemberDeleteAccountPayload` / `deleteAccount` | `test/features/member/security_models_and_app_lock_test.dart` |
+| 公开 | `GET /app/mall/public/home` | 匿名 | `MallPublicHome` / `getHome` | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 公开 | `GET /app/mall/public/categories/tree` | 匿名 | `List<MallPublicCategory>` / `getCategoryTree` | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 公开 | `GET /app/mall/public/products/page` | 匿名 | `MallPageResult<MallPublicProductCard>` / `pageProducts` | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 公开 | `GET /app/mall/public/products/{id}` | 匿名 | `MallPublicProductDetail` / `getProductDetail` | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 公开 | `GET /app/mall/public/products/{id}/skus` | 匿名 | `List<MallPublicSku>` / `listProductSkus` | `test/features/mall/mall_browse_and_deeplink_test.dart` |
+| 购物车 | `GET /app/mall/cart` | 登录 | `MallCart` / `getCart` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 购物车 | `POST /app/mall/cart/items` | 登录 | `addCartItem` ➔ `MallCart` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 购物车 | `PUT /app/mall/cart/items` | 登录 | `updateCartItems` ➔ `MallCart` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 购物车 | `DELETE /app/mall/cart/items` | 登录 | JSON Body `skuIds` / `deleteCartItems` ➔ `MallCart` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 地址 | `GET /app/mall/addresses` | 登录 | `List<MallAddress>` / `listAddresses` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 地址 | `POST /app/mall/addresses` | 登录 | `MallAddressSaveRequest` / `createAddress` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 地址 | `PUT /app/mall/addresses/{id}` | 登录 | `MallAddressSaveRequest` / `updateAddress` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 地址 | `PUT /app/mall/addresses/{id}/default` | 登录 | `setDefaultAddress` ➔ `MallAddress` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 地址 | `DELETE /app/mall/addresses/{id}` | 登录 | `deleteAddress` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 结算 | `POST /app/mall/orders/preview` | 登录 | `MallOrderPreview` / `previewOrder` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 结算 | `POST /app/mall/orders` | 登录 | `MallOrderCreateRequest` / `createOrder` | `test/features/mall/mall_cart_address_checkout_test.dart` |
+| 订单 | `GET /app/mall/orders/page` | 登录 | `MallPageResult<MallOrder>` / `pageOrders` | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 订单 | `GET /app/mall/orders/{orderNo}` | 登录 | `MallOrder` / `getOrderDetail`（轮询真源） | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 订单 | `POST /app/mall/orders/{orderNo}/cancel` | 登录 | `cancelOrder` ➔ `MallOrder` | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 订单 | `POST /app/mall/orders/{orderNo}/confirm-receive` | 登录 | `confirmReceive` ➔ `MallOrder` | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 支付 | `POST /app/mall/orders/{orderNo}/pay` | 登录 | `tradeScene: "APP"` ➔ `PayUnifiedOrderResult` | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 支付 | `POST /app/mall/orders/{orderNo}/mock-pay` | 登录 | `confirmMockPay` ➔ `MallMockPayResult` | `test/features/mall/mall_cashier_pay_and_order_test.dart` |
+| 售后 | `POST /app/mall/after-sales/evidence/upload` | 登录 | multipart `file` ➔ `MallMediaUpload` | `test/features/mall/mall_after_sale_test.dart` |
+| 售后 | `POST /app/mall/after-sales` | 登录 | `MallAfterSaleApplyRequest` / `applyAfterSale` | `test/features/mall/mall_after_sale_test.dart` |
+| 售后 | `GET /app/mall/after-sales/page` | 登录 | `MallPageResult<MallAfterSale>` / `pageAfterSales` | `test/features/mall/mall_after_sale_test.dart` |
+| 售后 | `GET /app/mall/after-sales/{afterSaleNo}` | 登录 | `MallAfterSale` / `getAfterSaleDetail` | `test/features/mall/mall_after_sale_test.dart` |
+| 售后 | `POST /app/mall/after-sales/{afterSaleNo}/return-logistics` | 登录 | `MallAfterSaleReturnLogisticsRequest` / `submitReturnLogistics` | `test/features/mall/mall_after_sale_test.dart` |
+| 售后 | `POST /app/mall/after-sales/{afterSaleNo}/cancel` | 登录 | `cancelAfterSale` ➔ `MallAfterSale` | `test/features/mall/mall_after_sale_test.dart` |
 
 ---
 
@@ -84,11 +125,14 @@ cp config/dart_defines.example.json config/dart_defines.local.json
 # 3. 本地调试运行（默认联调后端 28100 入口）
 flutter run --dart-define-from-file=config/dart_defines.local.json
 
-# 4. 推送前全量离线门禁
-dart format --output=none --set-exit-if-changed lib test
+# 4. 推送前全量离线门禁（自动排除 live-backend 真连冒烟）
+dart format --output=none --set-exit-if-changed .
 flutter analyze --fatal-infos
-flutter test --coverage
+flutter test --exclude-tags live-backend --coverage
 bash scripts/check-mall-prune.sh
+
+# 5. 按需本地真连后端幂等冒烟（默认由 dart_test.yaml 跳过）
+SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test -P live
 ```
 
 > **iOS 正式签名说明**：`ios/Runner/Runner.entitlements` 为预置的 Sign in with Apple 与 Associated Domains 模板文件。正式上架前请在 Xcode Signing & Capabilities 中关联并将占位域名 `applinks:example.com` 替换为真实 HTTPS 域名。
@@ -140,14 +184,35 @@ flowchart TD
 - **核心调用**：`SettingsPage` 绑定 `preferencesProvider`、`CacheStorageFacade` 与 `appVersionProvider`；`ScannerPage` 与系统深链共用纯 Dart `EntryLinkParser`；`MoneyFormat` 全程基于 `BigInt` 与字符串十进制解析，提供零浮点误差、无科学计数法金额格式化。
 - **边界防御**：清缓存严格限定于磁盘图片缓存、内存图片缓存与临时目录，绝不触碰登录令牌、隐私同意、门店、偏好与应用锁；版本检查异常绝不阻断启动；`ScannerPage` 严格前置相机用途说明，非白名单外部 URL 与纯文本一律拦截至提示（零自动外跳浏览器防钓鱼）。
 
+### 3.6 公开商品浏览、SKU 矩阵与门店隔离搜索历史
+- **配置项**：自治双语字典 `lib/features/mall/l10n/mall_l10n.dart`（严禁写入核心 ARB）；本地历史按当前门店上下文 `tenantId` 隔离存储最近 10 条关键词。
+- **核心调用**：`MallPublicApi` 显式设 `includeAuthToken: false` 匿名调用 5 项 `/app/mall/public/**`；`MallHomeSection` 通过无环槽位嵌入首页；`MallProductDetailPage` 渲染纯文字/图片组成的结构化详情块，接入全屏双指画廊（`SolidImageGallery`）与携带 iPad 非空锚点矩形的原生系统分享（`ShareFacade`）。
+- **边界防御**：每次打开规格弹层前重拉实时 SKU 价格与库存，单规格自动选中、多规格动态置灰不可售组合并钳制购买数量在 `1 .. min(stock, 99)`；分享与外跳全量包裹应用锁 `runSuspended` 防后台 `30s` 误锁；扫码与外部 Deep Link 统一经 `EntryLinkCoordinator` 避让支付回调并落回首页栈底后入栈目标页。
+
+### 3.7 购物车同步、三级区划收货地址与双路径防跳价结算
+- **配置项**：纯本地静态 34 省级行政区划数据源 `lib/features/mall/data/pca_regions.dart`（零联网依赖）；单次消费选址临时会话 `selectedCheckoutAddressProvider`。
+- **核心调用**：`CartNotifier` 以服务端为唯一真源，在引导就绪、登录成功、切入购物车 Tab（经 `CartLifecycleHooks.refreshIfAuthenticated`）与购物车结算成单后自动刷新；`MallTradeApi` 删除购物车严格经 JSON Body 传 `skuIds`；`MallCheckoutPage` 独立支撑购物车结算（`CART`）与直购结算（`DIRECT_BUY`）两条路径。
+- **边界防御**：游客态进入 `/cart` 留驻温和引导卡而非弹飞离开 Tab；`128015`/`128016`/`128017`/`128019`/`128020` 给出明确中文/英文提示；提交订单携带 `expectedPayAmount` 与 `clientOrderToken`——命中 `128023` 弹窗后重签令牌并重拉预览，命中 `128024` 引导前往订单列表。
+
+### 3.8 动态收银台、原生双渠道实物支付与 `6 × 1.5s` 轮询
+- **配置项**：支付宝与微信原生查询白名单及 iOS `UIScene` 回调透传（严守不开启全局 `NSAllowsArbitraryLoads = true`）；微信支付与登录共享同一 `Fluwx` 单例及隐私后懒注册态。
+- **核心调用**：`MallOrderApi.initiatePay` 全渠道显式传 `tradeScene = "APP"`；`PayUnifiedOrderResult` 扁平映射服务端 15 字段（微信反序列化 `appParamsJson` 并转换秒级整型 `timestamp`，支付宝原样透传纯字符串 `orderString`）；`resolveOrderPayChannels` 按服务端 `availablePayChannels` 顺序解析并双门控 `MOCK`（`mockPayEnabled == true` 且含 `MOCK` 或为空）；`pollOrderUntilSettled` 最多执行 `6 × 1.5s` 订单详情轮询。
+- **边界防御**：严禁仅凭前端 SDK 返码判成功——微信取消（`-2`）与支付宝取消（`6001`）留驻收银台重试，成功/处理中/结果未知态均进入服务端轮询；支付外跳包裹 `runSuspended`；命中 `128025` 自动收敛为已关闭视图，无可用通道时展示友好降级卡；模拟沙箱严格先调 `/pay(MOCK, APP)` 再调 `/mock-pay`。
+
+### 3.9 订单履约、等宽倒计时与整单售后私有凭证
+- **配置项**：`OrderCountdownText` 强制采用等宽数字（`tabularFigures`）；售后凭证上限 6 张、单张不超过 `5MB`，支持 JPG/JPEG/PNG/WEBP。
+- **核心调用**：订单列表 5 Tab 与详情覆盖取消未付单、复制物流单号、确认收货与售后摘要跳转；售后列表 7 Tab、申请页与详情页封装 6 项 `/app/mall/after-sales/**`，`after_sale_rules.dart` 根据订单主状态自动锁定整单售后类型（待发货锁仅退款、已发货/窗口内已完成锁退货退款），`sanitizeEvidenceKeys` 清洗确保提交仅携带相对对象键 `evidenceKeys`。
+- **边界防御**：零宽泛存储权限选图（拍照前弹窗说明用途、永久拒绝跳设置、全程包裹 `runSuspended`）；详情页 2 小时预签名凭证图接入全屏双指画廊；在途售后存在时禁确认收货（`128026`），命中 `128031~128034` 给出结构化提示。
+
 ---
 
 ## 4. `EXT:MALL` 扩展槽位与非功能安全边界
 
-- **无环扩展接缝**：`lib/core/hooks/session_hooks.dart`（`SessionHooksRegistry` 管理购物车清理/角标、认证桥接与应用锁桥接）与 `lib/app/router/app_router.dart`（`MallShellExtension` 与 `// === EXT:MALL:START/END ===` 围栏）。
-- **零残留校验**：`bash scripts/check-mall-prune.sh` 在纯会员态校验零 `features/mall/`、`tobias` 与 `share_plus` 残留；在接入商城后自动拷贝至临时目录剥离围栏并执行 `flutter analyze --fatal-infos`。
-- **原生门面全收口**：`lib/core/platform/` 收口全部三方原生插件（`wechat_auth_facade`、`apple_auth_facade`、`biometric_auth_facade`、`image_picker_facade`、`permission_service`、`external_url_facade`、`cache_storage_facade`、`package_info_facade`、`app_exit_facade`、`push_bridge`），业务页面严禁直调插件 SDK。
-- **零 mock 代码生成测试架构**：统一由 `test/support/stub_http_client_adapter.dart`（纯 Dart `Dio` `HttpClientAdapter`）与 `test/support/fake_platform_facades.dart`（手写 Fake 与 `TestAppHarness`）在最外层 I/O 边界桩化，驱动真实状态机与路由栈。
+- **无环扩展接缝与单点装配**：`lib/core/hooks/session_hooks.dart`（`SessionHooksRegistry`）、`lib/core/hooks/mall_slots.dart`（`MallUiSlots` / `MallNavigationDelegate` / `mallSessionBootstrapProvider`）与 `lib/app/router/app_router.dart`（`MallShellExtension`）；所有商城 Provider 与页面引用唯一收口在 `lib/app/mall_wiring.dart` 的 `// === EXT:MALL:START/END ===` 围栏与 `pubspec.yaml` 的 `# === EXT:MALL:START/END ===` 围栏内。
+- **双态物理裁剪与零残留校验**：`bash scripts/check-mall-prune.sh` 在纯会员态检查零商城源码、插件与 `test/live/live_mall_smoke_test.dart` 残留；在商城态拷贝至临时目录，移除 `lib/features/mall`、`test/features/mall` 与 `test/live/live_mall_smoke_test.dart`，剥离 Dart 与 `pubspec.yaml` 围栏，执行零残留扫描并运行 `flutter pub get && flutter analyze --fatal-infos && flutter test --exclude-tags live-backend`（支持 `SKIP_PRUNE_TESTS=1` 快速模式跳过单测）。
+- **真连冒烟标签隔离**：`dart_test.yaml` 将 `live-backend` 标签设为默认跳过并提供 `presets.live`；CI 与裁剪脚本显式传 `--exclude-tags live-backend`；`test/live/live_member_smoke_test.dart`（零引用商城）与 `test/live/live_mall_smoke_test.dart`（幂等闭环）按需通过 `SOLID_LIVE_API_BASE_URL` 显式运行。
+- **原生门面全收口**：核心层 `lib/core/platform/` 收口会员原生插件，商城域 `lib/features/mall/platform/` 收口 `wechat_pay_facade`、`alipay_facade` 与 `share_facade`，业务页面严禁直调插件 SDK。
+- **零 mock 代码生成测试架构**：统一由 `test/support/stub_http_client_adapter.dart`、`test/support/fake_platform_facades.dart` 与 `test/features/mall/support/fake_mall_facades.dart` 在最外层 I/O 边界桩化，配合 `test/features/mall/mall_cross_slice_integration_test.dart`（直接复用 `buildMallProviderOverrides()`）与 `test/integration/spec12b_cross_slice_integration_test.dart` 验证跨切片不变量。
 
 ---
 
@@ -191,7 +256,19 @@ flowchart TD
 | `127026` | 在途订单或售后阻断注销 | 注销向导醒目展示服务端原因 |
 | `127027` | 纯三方注销超近期认证窗口 | 弹窗直跳 `/login?reauth=1&redirect=%2Fmember%2Faccount-delete` |
 | `127018` / `127019` / `127032` / `127033` | 短信码或 Apple / 微信登录失败 | 透传服务端脱敏提示并保留表单 |
+| `126001` / `126003` | 支付商户未配置 / 已停用 | 展示不可用降级卡或提示切换方式 |
+| `126008` / `126010` | 订单已支付 / 支付状态不允许 | 刷新订单详情收敛真实状态 |
+| `126011` / `126014` / `126018` | 并发锁繁忙 / 网关失败 / 生产禁模拟支付 | 提示重试、切换渠道或隐藏沙箱入口 |
 | `128001` | 当前门店未开通 `mall` 套餐 | 调用购物车清理钩子并重拉引导配置降级 2 Tab |
+| `128002~128014` | 轮播/分类/商品/规格配置或状态异常 | 友好空态/下架提示并支持返回或刷新 |
+| `128015~128020` | 库存不足 / 购物车 50 种上限 / 无有效项 / 地址 20 条上限 / 数量越界 | 精准文案提示并留驻当前表单或刷新购物车 |
+| `128021~128022` | 订单不存在 / 状态不支持操作 | 提示并刷新订单详情 |
+| `128023` | 商品价格已变动 | 弹窗确认后重签 `clientOrderToken` 并重拉结算预览 |
+| `128024` | 订单重复提交 | 弹窗拦截并引导前往订单列表 |
+| `128025` | 订单已超时关闭 | 立即重拉详情并收敛为已关闭视图 |
+| `128026` | 存在进行中售后申请 | 阻断确认收货并引导查看售后进度 |
+| `128027~128029` | 支付未启用 / 缺 openId / 模拟支付禁用 | 展示不可用提示并收敛可用通道 |
+| `128030~128034` | 售后不存在 / 重复 / 超期 / 状态不允许 / 凭证非法超限 | 明确提示并刷新售后视图 |
 
 ---
 

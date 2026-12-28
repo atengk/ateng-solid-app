@@ -1,21 +1,18 @@
-/// 订单/收银台/售后过渡承接页（归属 `lib/features/mall/`，随商城物理裁剪移除）。
-///
-/// TODO(Ateng): 在工单 #380/#381 中替换为真实收银台、订单列表/详情与整单售后 3 页。
+/// 商城测试专用轻量路由承接页（仅用于切片测试隔离下游目标页，随 `test/features/mall/` 裁剪）。
 ///
 /// 作者：Ateng
 /// 日期：2026-12-28
 library;
 
+import 'package:ateng_solid_app/core/theme/solid_theme.dart';
+import 'package:ateng_solid_app/core/theme/solid_theme_tokens.dart';
+import 'package:ateng_solid_app/features/mall/l10n/mall_l10n.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/solid_theme.dart';
-import '../../../core/theme/solid_theme_tokens.dart';
-import '../l10n/mall_l10n.dart';
-
-/// 订单/收银台/售后路由过渡承接页。
-class MallOrderHandoffPage extends StatelessWidget {
-  /// 构造过渡承接页。
-  const MallOrderHandoffPage({
+/// 仅供商城切片离线测试使用的轻量路由承接页。
+class TestMallHandoffPage extends StatelessWidget {
+  /// 构造测试承接页。
+  const TestMallHandoffPage({
     super.key,
     required this.titleBuilder,
     this.referenceNo,
@@ -24,7 +21,7 @@ class MallOrderHandoffPage extends StatelessWidget {
   /// 页面标题构造器。
   final String Function(MallL10n l10n) titleBuilder;
 
-  /// 可选订单号或业务参考编号。
+  /// 可选订单号、售后单号或状态筛选参考值。
   final String? referenceNo;
 
   @override
@@ -65,16 +62,6 @@ class MallOrderHandoffPage extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 10),
-                    Text(
-                      l10n.handoffPendingMessage,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.5,
-                        color: tokens.textSecondary,
-                      ),
-                    ),
                   ],
                 ),
               ),

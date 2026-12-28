@@ -19,7 +19,9 @@ import 'package:ateng_solid_app/features/mall/data/mall_pay_models.dart';
 import 'package:ateng_solid_app/features/mall/data/mall_trade_models.dart';
 import 'package:ateng_solid_app/features/mall/pages/mall_cashier_page.dart';
 import 'package:ateng_solid_app/features/mall/pages/mall_order_detail_page.dart';
-import 'package:ateng_solid_app/features/mall/pages/mall_order_handoff_page.dart';
+
+import 'support/test_mall_handoff_page.dart';
+
 import 'package:ateng_solid_app/features/mall/pages/mall_order_list_page.dart';
 import 'package:ateng_solid_app/features/mall/platform/alipay_facade.dart';
 import 'package:ateng_solid_app/features/mall/platform/mall_platform_providers.dart';
@@ -120,21 +122,20 @@ MallShellExtension _orderRoutesExtension() => MallShellExtension(
     ),
     GoRoute(
       path: AppRoutes.mallAfterSales,
-      builder: (context, state) => MallOrderHandoffPage(
-        titleBuilder: (l10n) => l10n.afterSalesHandoffTitle,
-      ),
+      builder: (context, state) =>
+          TestMallHandoffPage(titleBuilder: (l10n) => l10n.afterSaleListTitle),
     ),
     GoRoute(
       path: AppRoutes.mallAfterSaleApply,
-      builder: (context, state) => MallOrderHandoffPage(
-        titleBuilder: (l10n) => l10n.afterSaleApplyHandoffTitle,
+      builder: (context, state) => TestMallHandoffPage(
+        titleBuilder: (l10n) => l10n.afterSaleApplyTitle,
         referenceNo: state.uri.queryParameters['orderNo'],
       ),
     ),
     GoRoute(
       path: AppRoutes.mallAfterSaleDetail,
-      builder: (context, state) => MallOrderHandoffPage(
-        titleBuilder: (l10n) => l10n.afterSaleDetailHandoffTitle,
+      builder: (context, state) => TestMallHandoffPage(
+        titleBuilder: (l10n) => l10n.afterSaleDetailTitle,
         referenceNo: state.pathParameters['afterSaleNo'],
       ),
     ),

@@ -164,7 +164,10 @@ final class TenantBootNotifier extends Notifier<TenantBootState> {
   }
 
   /// 执行启动引导配置拉取（仅在隐私门禁同意后允许调用）。
-  Future<void> bootstrap({String? tenantIdOverride}) async {
+  Future<void> bootstrap({
+    String? tenantIdOverride,
+    bool clearCartIfMallDisabled = true,
+  }) async {
     _wireApiHandlers();
     final apiClient = ref.read(apiClientProvider);
     if (apiClient.baseUrl.isEmpty) {
@@ -199,7 +202,7 @@ final class TenantBootNotifier extends Notifier<TenantBootState> {
       await prefs.setTenantName(config.tenantName);
 
       // 若服务端当前未开通 mall 套餐，主动清理残留购物车缓存与角标。
-      if (!config.mallEnabled) {
+      if (clearCartIfMallDisabled && !config.mallEnabled) {
         await ref.read(sessionHooksProvider).cart.clearLocalCart();
       }
 
@@ -276,7 +279,7 @@ final class TenantBootNotifier extends Notifier<TenantBootState> {
     _handlingMallDowngrade = true;
     try {
       await ref.read(sessionHooksProvider).cart.clearLocalCart();
-      await bootstrap();
+      await bootstrap(clearCartIfMallDisabled: false);
     } finally {
       _handlingMallDowngrade = false;
     }

@@ -401,7 +401,10 @@ void main() {
         final container = ProviderScope.containerOf(
           tester.element(find.byType(SolidApp)),
         );
-        await container.read(authSessionProvider.notifier).loginByMock();
+        await settleAsyncAction(
+          tester,
+          container.read(authSessionProvider.notifier).loginByMock(),
+        );
         await container
             .read(appLockProvider.notifier)
             .enable(localizedReason: '开启应用锁');
@@ -421,12 +424,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('退货退款'), findsOneWidget);
 
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_pick_gallery')),
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_pick_camera')),
         );
         await tester.pumpAndSettle();
@@ -448,19 +453,22 @@ void main() {
         expect(container.read(biometricLockedProvider), isFalse);
 
         // 3. 选择快捷原因并验证 128031 错码保留表单，随后正常提交仅传 evidenceKeys。
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_reason_chip_0')),
         );
         await tester.pump();
         applyErrorCode = AppErrorCodes.mallAfterSaleDuplicate;
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_submit_button')),
         );
         await tester.pumpAndSettle();
         expect(find.text('请勿重复提交售后申请'), findsOneWidget);
 
         applyErrorCode = 0;
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_submit_button')),
         );
         await tester.pumpAndSettle();
@@ -468,15 +476,17 @@ void main() {
           'mall/as/10001/ev1.jpg',
         ]);
         expect(
-          router.routerDelegate.currentConfiguration.uri.path,
+          router.state.uri.path,
           AppRoutes.mallAfterSaleDetailPath('AS202612280001'),
         );
 
         // 4. 售后详情点击 2h 预签名凭证缩略图打开双指缩放画廊。
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_evidence_thumb_0')),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.byType(SolidImageGalleryPage), findsOneWidget);
         await tester.tap(
           find.byKey(const ValueKey<String>('solid_gallery_close_button')),
@@ -491,7 +501,8 @@ void main() {
           find.byKey(const ValueKey<String>('after_sale_return_no_input')),
           'SF99887766',
         );
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(
             const ValueKey<String>('after_sale_submit_logistics_button'),
           ),
@@ -499,7 +510,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('退货物流已更新'), findsOneWidget);
 
-        await tester.tap(
+        await tapAfterScroll(
+          tester,
           find.byKey(const ValueKey<String>('after_sale_cancel_button')),
         );
         await tester.pumpAndSettle();

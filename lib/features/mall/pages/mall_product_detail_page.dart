@@ -559,6 +559,7 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
       children: <Widget>[
         GestureDetector(
           key: ValueKey<String>('mall_detail_image_block_$blockIndex'),
+          behavior: HitTestBehavior.opaque,
           onTap: galleryIndex < 0
               ? null
               : () => unawaited(
@@ -569,12 +570,15 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
                     initialIndex: galleryIndex,
                   ),
                 ),
-          child: SolidNetworkImage(
-            url: block.imageUrl,
-            baseUrl: baseUrl,
-            fit: BoxFit.fitWidth,
-            memCacheWidth: 1080,
-            borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 120),
+            child: SolidNetworkImage(
+              url: block.imageUrl,
+              baseUrl: baseUrl,
+              fit: BoxFit.fitWidth,
+              memCacheWidth: 1080,
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         ),
         if (block.caption.isNotEmpty) ...<Widget>[

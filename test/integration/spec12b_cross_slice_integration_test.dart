@@ -12,6 +12,7 @@
 library;
 
 import 'package:ateng_solid_app/app/app.dart';
+import 'package:ateng_solid_app/app/overlays/boot_fallback_overlay.dart';
 import 'package:ateng_solid_app/app/overlays/overlay_slots.dart';
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/app/router/app_routes.dart';
@@ -150,7 +151,16 @@ void main() {
           find.byKey(const ValueKey<String>('privacy_gate_agree')),
         );
         await tester.pumpAndSettle();
-        // 注意：privacy_provider 同意后启动 bootstrap 成功可能清掉 P4，重新置回 P4 验证并发竞争。
+        // 注意：privacy_provider 同意后启动 bootstrap 与冷启版本检查会清掉 P3/P4，重新置回 P2/P3/P4 验证并发竞争。
+        container
+            .read(forceUpdateOverlayStateProvider.notifier)
+            .show(
+              const ForceUpdateOverlayState(
+                latestVersion: '2.0.0',
+                message: '紧急安全升级',
+                storeUrl: 'https://example.com/force',
+              ),
+            );
         await container
             .read(tenantBootProvider.notifier)
             .handleTenantUnavailable(
@@ -160,6 +170,7 @@ void main() {
                 traceId: 'trace-matrix-2',
               ),
             );
+        container.read(biometricLockedProvider.notifier).lock();
         await tester.pumpAndSettle();
 
         expect(find.text('应用已锁定'), findsOneWidget);
@@ -183,23 +194,29 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('当前门店暂不可用'), findsOneWidget);
 
-        await tester.tap(find.text('切换门店'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BootFallbackOverlay),
+            matching: find.text('切换门店'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
-          container
-              .read(appRouterProvider)
-              .routerDelegate
-              .currentConfiguration
-              .uri
-              .path,
+          container.read(appRouterProvider).state.uri.path,
           AppRoutes.stores,
         );
         expect(find.text('当前门店暂不可用'), findsNothing);
 
         // 恢复正常后触发 OPTIONAL 更新展示弱提示卡片。
-        await container.read(tenantBootProvider.notifier).bootstrap();
+        await settleAsyncAction(
+          tester,
+          container.read(tenantBootProvider.notifier).bootstrap(),
+        );
         versionMode = 'OPTIONAL';
-        await container.read(appVersionProvider.notifier).check();
+        await settleAsyncAction(
+          tester,
+          container.read(appVersionProvider.notifier).check(),
+        );
         container.read(appRouterProvider).go(AppRoutes.home);
         await tester.pumpAndSettle();
         expect(
@@ -266,7 +283,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '启用');
@@ -320,7 +340,8 @@ void main() {
 
       await tester.pumpWidget(harness.wrap(const SolidApp()));
       await tester.pumpAndSettle();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('privacy_gate_agree')),
       );
       await tester.pumpAndSettle();
@@ -328,7 +349,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '启用');
@@ -342,7 +366,8 @@ void main() {
       // 1. 设置页清理缓存零破坏会话、应用锁与外观/语言偏好。
       container.read(appRouterProvider).go(AppRoutes.settings);
       await tester.pumpAndSettle();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('settings_clear_cache_button')),
       );
       await tester.pumpAndSettle();
@@ -360,13 +385,18 @@ void main() {
       );
 
       // 2. 完成即时自助注销后清除令牌与关锁，但完整保留隐私同意、深色与英文偏好。
+      // 等待清缓存 SnackBar 自动收起，避免遮挡下一页底部提交按钮。
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       container.read(appRouterProvider).go(AppRoutes.memberAccountDelete);
       await tester.pumpAndSettle();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('delete_account_confirm_checkbox')),
       );
       await tester.pump();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('delete_account_submit_button')),
       );
       await tester.pumpAndSettle();

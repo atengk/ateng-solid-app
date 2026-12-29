@@ -496,9 +496,9 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [shareFacadeProvider.overrideWithValue(shareFacade)],
-          child: harness.wrap(const SolidApp(locale: Locale('zh'))),
+        harness.wrap(
+          const SolidApp(locale: Locale('zh')),
+          extraOverrides: [shareFacadeProvider.overrideWithValue(shareFacade)],
         ),
       );
       await tester.pumpAndSettle();
@@ -536,10 +536,12 @@ void main() {
       expect(container.read(appLockProvider).suspensionCount, 0);
 
       // 3. 点击结构化 IMAGE 块进入全屏双指缩放画廊并可关闭。
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('mall_detail_image_block_1')),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SolidImageGalleryPage), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey<String>('solid_gallery_close_button')),
@@ -565,16 +567,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       final router = container.read(appRouterProvider);
+      expect(router.state.uri.path, AppRoutes.login);
       expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.login,
-      );
-      expect(
-        router
-            .routerDelegate
-            .currentConfiguration
-            .uri
-            .queryParameters['redirect'],
+        router.state.uri.queryParameters['redirect'],
         AppRoutes.mallProductDetailPath('1888000000000000001'),
       );
 
@@ -592,10 +587,7 @@ void main() {
         find.byKey(const ValueKey<String>('mall_home_banner_0')),
       );
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.home,
-      );
+      expect(router.state.uri.path, AppRoutes.home);
 
       // 进入分类页并验证两级联动。
       await tester.tap(
@@ -641,7 +633,10 @@ void main() {
 
       // 6. 关闭商城后回退纯会员首页，且不再挂载 MallHomeSection。
       mallEnabled = false;
-      await container.read(tenantBootProvider.notifier).bootstrap();
+      await settleAsyncAction(
+        tester,
+        container.read(tenantBootProvider.notifier).bootstrap(),
+      );
       router.go(AppRoutes.home);
       await tester.pumpAndSettle();
       expect(find.byType(MallHomeSection), findsNothing);
@@ -731,8 +726,14 @@ void main() {
 
       // AGGREGATED 已登录弹二次确认并清态直达分类列表。
       clientMode = 'AGGREGATED';
-      await container.read(tenantBootProvider.notifier).bootstrap();
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(tenantBootProvider.notifier).bootstrap(),
+      );
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       final future = container
           .read(entryLinkCoordinatorProvider.notifier)
           .handleTarget(
@@ -750,10 +751,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(await future, EntryDispatchOutcome.navigatedMall);
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.mallProducts,
-      );
+      expect(router.state.uri.path, AppRoutes.mallProducts);
     });
   });
 }

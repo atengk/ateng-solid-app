@@ -409,13 +409,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
+        harness.wrap(
+          const SolidApp(locale: Locale('zh')),
+          extraOverrides: [
             wechatPayFacadeProvider.overrideWithValue(wechatPay),
             alipayFacadeProvider.overrideWithValue(alipay),
             payPollDelayProvider.overrideWithValue((_) async {}),
           ],
-          child: harness.wrap(const SolidApp(locale: Locale('zh'))),
         ),
       );
       await tester.pumpAndSettle();
@@ -427,7 +427,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '开启应用锁');
@@ -615,7 +618,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       final router = container.read(appRouterProvider);
       router.go(AppRoutes.mallOrders);
       await tester.pumpAndSettle();

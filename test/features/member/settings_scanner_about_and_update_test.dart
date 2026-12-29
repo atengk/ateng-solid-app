@@ -88,7 +88,8 @@ void main() {
 
       await tester.pumpWidget(harness.wrap(const SolidApp()));
       await tester.pumpAndSettle();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('privacy_gate_agree')),
       );
       await tester.pumpAndSettle();
@@ -204,7 +205,10 @@ void main() {
         tester.element(find.byType(SolidApp)),
       );
       versionMode = 'UP_TO_DATE';
-      await container.read(appVersionProvider.notifier).check();
+      await settleAsyncAction(
+        tester,
+        container.read(appVersionProvider.notifier).check(),
+      );
       container.read(appRouterProvider).go(AppRoutes.about);
       await tester.pumpAndSettle();
 
@@ -339,7 +343,10 @@ void main() {
       expect(externalUrl.openedUrls, isEmpty);
 
       // 4. 已登录聚合态扫跨店码弹出二次确认。
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       emitScan!('${BrandConfig.current.urlScheme}://open?t=20002');
       await tester.pumpAndSettle();
       expect(
@@ -350,10 +357,7 @@ void main() {
         find.byKey(const ValueKey<String>('scanner_switch_store_confirm')),
       );
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.home,
-      );
+      expect(router.state.uri.path, AppRoutes.home);
       expect(container.read(appLockProvider).enabled, isFalse);
 
       // 5. 纯会员态扫商品码友好提示未开通商城并返回首页。
@@ -363,10 +367,7 @@ void main() {
       emitScan!('t=20002&p=8888');
       await tester.pumpAndSettle();
       expect(find.text('当前门店未开通商城服务'), findsOneWidget);
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.home,
-      );
+      expect(router.state.uri.path, AppRoutes.home);
     });
   });
 }

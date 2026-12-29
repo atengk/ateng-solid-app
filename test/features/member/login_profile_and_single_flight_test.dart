@@ -121,7 +121,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 未勾选协议时点击模拟登录被拦截且不发出登录请求。
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_mock_submit_button')),
       );
       await tester.pump();
@@ -134,22 +135,29 @@ void main() {
       );
 
       // 勾选协议后发送短信验证码触发 60s 倒计时。
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_agreement_checkbox')),
       );
       await tester.pump();
+      await scrollToVisible(
+        tester,
+        find.byKey(const ValueKey<String>('login_phone_input')),
+      );
       await tester.enterText(
         find.byKey(const ValueKey<String>('login_phone_input')),
         '13800138000',
       );
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_sms_send_button')),
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('60s'), findsOneWidget);
 
       // 微信用户取消降级提示不崩溃。
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_wechat_button')),
       );
       await tester.pumpAndSettle();
@@ -210,11 +218,13 @@ void main() {
         find.byKey(const ValueKey<String>('login_apple_button')),
         findsOneWidget,
       );
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_agreement_checkbox')),
       );
       await tester.pump();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_apple_button')),
       );
       await tester.pumpAndSettle();
@@ -362,23 +372,19 @@ void main() {
       // 游客直接访问受保护资料页会被重定向到 /login?redirect=%2Fmember%2Fprofile。
       router.go(AppRoutes.memberProfile);
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.login,
-      );
+      expect(router.state.uri.path, AppRoutes.login);
 
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_agreement_checkbox')),
       );
       await tester.pump();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_mock_submit_button')),
       );
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.memberProfile,
-      );
+      expect(router.state.uri.path, AppRoutes.memberProfile);
 
       // 昵称清空时触发本地校验且不发起 PUT 请求。
       await tester.enterText(
@@ -503,35 +509,44 @@ void main() {
       final apiClient = container.read(apiClientProvider);
 
       // 先完成一次登录并重置计数器。
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await tester.pumpAndSettle();
       cartHooks.clearCallCount = 0;
       appLock.resetCallCount = 0;
       harness.secureStore.deleteCount = 0;
 
       // 并发发起 2 个命中 127002 的请求，验证单飞仅清态 1 次且跳至 /login。
-      await Future.wait(<Future<void>>[
-        apiClient
-            .get<Object?>('/app/test/a', parser: (d) => d)
-            .catchError((_) => null),
-        apiClient
-            .get<Object?>('/app/test/b', parser: (d) => d)
-            .catchError((_) => null),
-      ]);
+      await settleAsyncAction(
+        tester,
+        Future.wait(<Future<void>>[
+          apiClient
+              .get<Object?>('/app/test/a', parser: (d) => d)
+              .catchError((_) => null),
+          apiClient
+              .get<Object?>('/app/test/b', parser: (d) => d)
+              .catchError((_) => null),
+        ]),
+      );
       await tester.pumpAndSettle();
 
       expect(harness.secureStore.deleteCount, 1);
       expect(cartHooks.clearCallCount, 1);
       expect(appLock.resetCallCount, 1);
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.login,
-      );
+      expect(router.state.uri.path, AppRoutes.login);
       expect(find.text('当前会员账号已停用，请联系客服处理。'), findsOneWidget);
 
       // 主动登出即使远端返回 HTTP 500，仍清空安全存储与会话态。
-      await container.read(authSessionProvider.notifier).loginByMock();
-      await container.read(authSessionProvider.notifier).logout();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).logout(),
+      );
       expect(container.read(authSessionProvider).isLoggedIn, isFalse);
       expect(
         await container.read(secureTokenStorageProvider).readToken(),

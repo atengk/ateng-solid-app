@@ -7,6 +7,8 @@
 /// 日期：2026-12-28
 library;
 
+import 'dart:async';
+
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/core/config/app_env.dart';
 import 'package:ateng_solid_app/core/config/brand_config.dart';
@@ -28,6 +30,8 @@ import 'package:ateng_solid_app/core/storage/secure_token_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:fluwx/fluwx.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -687,13 +691,17 @@ final class TestAppHarness {
   final MallNavigationDelegate mallNavigationDelegate;
 
   /// 用完整 Fake 覆写包裹根 [ProviderScope]。
-  Widget wrap(Widget child) {
+  Widget wrap(
+    Widget child, {
+    List<Override> extraOverrides = const <Override>[],
+  }) {
     final hooks = SessionHooksRegistry(
       cartHooks: useRealCartHooks ? null : cartHooks,
       authBridge: useRealAuthBridge ? null : authBridge,
       appLockBridge: useRealAppLockBridge ? null : appLockBridge,
     );
     return ProviderScope(
+      key: ObjectKey(this),
       retry: (count, error) => null,
       overrides: [
         appEnvProvider.overrideWithValue(env),
@@ -721,8 +729,82 @@ final class TestAppHarness {
         mallNavigationDelegateProvider.overrideWithValue(
           mallNavigationDelegate,
         ),
+        ...extraOverrides,
       ],
       child: child,
     );
   }
+}
+
+/// 在 Flutter `FakeAsync` 测试区安全推进时钟等待依赖 `Dio`（`Timer.run`）的异步动作完成。
+Future<T> settleAsyncAction<T>(
+  WidgetTester tester,
+  Future<T> future, {
+  int maxPumps = 200,
+}) async {
+  var done = false;
+  T? value;
+  Object? caughtError;
+  StackTrace? caughtStack;
+  unawaited(
+    future.then(
+      (result) {
+        value = result;
+        done = true;
+      },
+      onError: (Object error, StackTrace stack) {
+        caughtError = error;
+        caughtStack = stack;
+        done = true;
+      },
+    ),
+  );
+  for (var i = 0; i < maxPumps && !done; i++) {
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  if (!done) {
+    throw StateError('settleAsyncAction timed out waiting for async action');
+  }
+  if (caughtError != null) {
+    Error.throwWithStackTrace(caughtError!, caughtStack!);
+  }
+  return value as T;
+}
+
+/// 确保可滚动容器内的目标组件可见并垂直居中（兼容向下与向上回滚，避免被顶/底栏遮挡）。
+Future<void> scrollToVisible(
+  WidgetTester tester,
+  Finder finder, {
+  double delta = 200,
+}) async {
+  if (finder.evaluate().isEmpty) {
+    final scrollables = find.byType(Scrollable);
+    if (scrollables.evaluate().isNotEmpty) {
+      try {
+        await tester.scrollUntilVisible(
+          finder,
+          delta,
+          scrollable: scrollables.first,
+        );
+      } on StateError {
+        await tester.scrollUntilVisible(
+          finder,
+          -delta,
+          scrollable: scrollables.first,
+        );
+      }
+    }
+  }
+  await Scrollable.ensureVisible(finder.evaluate().single, alignment: 0.5);
+  await tester.pump();
+}
+
+/// 滚动至视口居中可见后点击目标组件。
+Future<void> tapAfterScroll(
+  WidgetTester tester,
+  Finder finder, {
+  double delta = 200,
+}) async {
+  await scrollToVisible(tester, finder, delta: delta);
+  await tester.tap(finder);
 }

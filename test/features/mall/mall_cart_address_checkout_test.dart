@@ -414,13 +414,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
+        harness.wrap(
+          const SolidApp(locale: Locale('zh')),
+          extraOverrides: [
             mallSessionBootstrapProvider.overrideWith((ref) {
               ref.read(cartProvider.notifier);
             }),
           ],
-          child: harness.wrap(const SolidApp(locale: Locale('zh'))),
         ),
       );
       await tester.pumpAndSettle();
@@ -441,20 +441,14 @@ void main() {
         find.byKey(const ValueKey<String>('mall_mine_orders_card')),
         findsOneWidget,
       );
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('mall_mine_addresses_tile')),
       );
       await tester.pumpAndSettle();
+      expect(router.state.uri.path, AppRoutes.login);
       expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.login,
-      );
-      expect(
-        router
-            .routerDelegate
-            .currentConfiguration
-            .uri
-            .queryParameters['redirect'],
+        router.state.uri.queryParameters['redirect'],
         AppRoutes.mallAddresses,
       );
 
@@ -465,13 +459,13 @@ void main() {
         find.byKey(const ValueKey<String>('mall_cart_guest_card')),
         findsOneWidget,
       );
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.cart,
-      );
+      expect(router.state.uri.path, AppRoutes.cart);
 
       // 3. 登录成功后自动拉取购物车并更新底栏角标。
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await tester.pumpAndSettle();
       expect(cartFetchCount, greaterThanOrEqualTo(1));
       expect(container.read(sessionHooksProvider).cartBadgeListenable.value, 2);
@@ -498,23 +492,32 @@ void main() {
       );
 
       // 5. 切店触发立即清零购物车缓存与角标。
-      await container
-          .read(tenantBootProvider.notifier)
-          .switchStore(
-            const TenantSummary(
-              tenantId: '20002',
-              tenantCode: '',
-              tenantName: '二店',
+      await settleAsyncAction(
+        tester,
+        container
+            .read(tenantBootProvider.notifier)
+            .switchStore(
+              const TenantSummary(
+                tenantId: '20002',
+                tenantCode: '',
+                tenantName: '二店',
+              ),
             ),
-          );
+      );
       await tester.pumpAndSettle();
       expect(container.read(sessionHooksProvider).cartBadgeListenable.value, 0);
 
       // 6. 命中 128001 后自动降级纯会员态并隐藏「我的」页商城入口。
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await tester.pumpAndSettle();
       throw128001OnCart = true;
-      await container.read(cartProvider.notifier).fetchCart(silentError: true);
+      await settleAsyncAction(
+        tester,
+        container.read(cartProvider.notifier).fetchCart(silentError: true),
+      );
       await tester.pumpAndSettle();
       expect(container.read(sessionHooksProvider).cartBadgeListenable.value, 0);
       router.go(AppRoutes.mine);
@@ -603,7 +606,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       final router = container.read(appRouterProvider);
       router.go(AppRoutes.mallAddressEdit);
       await tester.pumpAndSettle();
@@ -756,7 +762,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       final router = container.read(appRouterProvider);
       router.go('${AppRoutes.mallCheckout}?source=DIRECT_BUY&skuId=3001&qty=2');
       await tester.pumpAndSettle();
@@ -791,10 +800,7 @@ void main() {
         find.byKey(const ValueKey<String>('checkout_go_orders_button')),
       );
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.mallOrders,
-      );
+      expect(router.state.uri.path, AppRoutes.mallOrders);
 
       // 3. 重新进入 CART 模式正常成单并直跳收银台过渡页。
       router.go('${AppRoutes.mallCheckout}?source=CART');
@@ -804,7 +810,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        router.routerDelegate.currentConfiguration.uri.path,
+        router.state.uri.path,
         AppRoutes.mallCashierPath('ORD202612289999'),
       );
       expect(

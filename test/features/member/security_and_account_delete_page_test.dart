@@ -7,6 +7,7 @@ library;
 import 'package:ateng_solid_app/app/app.dart';
 import 'package:ateng_solid_app/app/router/app_router.dart';
 import 'package:ateng_solid_app/app/router/app_routes.dart';
+import 'package:ateng_solid_app/core/config/app_env.dart';
 import 'package:ateng_solid_app/core/platform/platform_providers.dart';
 import 'package:ateng_solid_app/features/member/providers/app_lock_provider.dart';
 import 'package:ateng_solid_app/features/member/providers/auth_session_provider.dart';
@@ -59,6 +60,14 @@ void main() {
     testWidgets('底部弹窗绑手机 127003、身份补绑 127024、最后凭证禁解绑及无硬件降级提示', (tester) async {
       final biometric = FakeBiometricAuthFacade(supported: false);
       final harness = TestAppHarness(
+        env: const AppEnv(
+          apiBaseUrl: 'https://api.example.com',
+          clientAppId: 'app_solid_test',
+          clientChannel: 'MOBILE_APP',
+          wechatAppId: 'wx_test_app_id',
+          wechatUniversalLink: 'https://example.com/wechat/',
+          deepLinkHost: 'example.com',
+        ),
         useRealAuthBridge: true,
         useRealAppLockBridge: true,
         platform: TargetPlatform.iOS,
@@ -109,7 +118,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       container.read(appRouterProvider).go(AppRoutes.memberSecurity);
       await tester.pumpAndSettle();
 
@@ -165,6 +177,14 @@ void main() {
     testWidgets('纯三方轨 127027 复验直返、127026 阻断与注销成功保留隐私偏好', (tester) async {
       var deleteCode = 127026;
       final harness = TestAppHarness(
+        env: const AppEnv(
+          apiBaseUrl: 'https://api.example.com',
+          clientAppId: 'app_solid_test',
+          clientChannel: 'MOBILE_APP',
+          wechatAppId: 'wx_test_app_id',
+          wechatUniversalLink: 'https://example.com/wechat/',
+          deepLinkHost: 'example.com',
+        ),
         useRealAuthBridge: true,
         useRealAppLockBridge: true,
         httpAdapter: StubHttpClientAdapter((request) {
@@ -204,7 +224,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '启用');
@@ -243,21 +266,18 @@ void main() {
 
       // 复验重登直返注销向导并成功注销。
       deleteCode = 200;
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_agreement_checkbox')),
       );
       await tester.pump();
-      await tester.tap(
+      await tapAfterScroll(
+        tester,
         find.byKey(const ValueKey<String>('login_mock_submit_button')),
       );
       await tester.pumpAndSettle();
       expect(
-        container
-            .read(appRouterProvider)
-            .routerDelegate
-            .currentConfiguration
-            .uri
-            .path,
+        container.read(appRouterProvider).state.uri.path,
         AppRoutes.memberAccountDelete,
       );
 
@@ -290,6 +310,14 @@ void main() {
 
     testWidgets('BiometricLockOverlay 支持底部逃生口退出登录并关闭应用锁', (tester) async {
       final harness = TestAppHarness(
+        env: const AppEnv(
+          apiBaseUrl: 'https://api.example.com',
+          clientAppId: 'app_solid_test',
+          clientChannel: 'MOBILE_APP',
+          wechatAppId: 'wx_test_app_id',
+          wechatUniversalLink: 'https://example.com/wechat/',
+          deepLinkHost: 'example.com',
+        ),
         useRealAuthBridge: true,
         useRealAppLockBridge: true,
         httpAdapter: StubHttpClientAdapter((request) {
@@ -320,7 +348,10 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SolidApp)),
       );
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '启用');

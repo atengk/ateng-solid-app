@@ -94,7 +94,7 @@ void main() {
         final detail = await publicApi.getProductDetail(card.id);
         final skus = await publicApi.listProductSkus(detail.id);
         final available = skus
-            .where((item) => item.status == 1 && item.stock >= 2)
+            .where((item) => item.status == 0 && item.stock >= 2)
             .toList(growable: false);
         if (available.isNotEmpty) {
           targetSku = available.first;

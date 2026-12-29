@@ -75,6 +75,7 @@ class SolidImageGalleryPage extends StatefulWidget {
 class _SolidImageGalleryPageState extends State<SolidImageGalleryPage> {
   late final PageController _pageController;
   late int _currentIndex;
+  bool _isZoomed = false;
   final Map<int, TransformationController> _transformControllers =
       <int, TransformationController>{};
   TapDownDetails? _lastDoubleTapDown;
@@ -105,16 +106,25 @@ class _SolidImageGalleryPageState extends State<SolidImageGalleryPage> {
     );
   }
 
+  void _syncZoomState(int index) {
+    final zoomed = _controllerFor(index).value.getMaxScaleOnAxis() > 1.05;
+    if (zoomed != _isZoomed && mounted) {
+      setState(() => _isZoomed = zoomed);
+    }
+  }
+
   void _toggleZoom(int index) {
     final controller = _controllerFor(index);
     final currentScale = controller.value.getMaxScaleOnAxis();
     if (currentScale > 1.05) {
       controller.value = Matrix4.identity();
+      _syncZoomState(index);
       return;
     }
     final position = _lastDoubleTapDown?.localPosition;
     if (position == null) {
       controller.value = Matrix4.diagonal3Values(2.5, 2.5, 1);
+      _syncZoomState(index);
       return;
     }
     const targetScale = 2.5;
@@ -127,6 +137,7 @@ class _SolidImageGalleryPageState extends State<SolidImageGalleryPage> {
       )
       ..scaleByDouble(targetScale, targetScale, 1, 1);
     controller.value = matrix;
+    _syncZoomState(index);
   }
 
   @override
@@ -146,8 +157,15 @@ class _SolidImageGalleryPageState extends State<SolidImageGalleryPage> {
               PageView.builder(
                 key: const ValueKey<String>('solid_gallery_page_view'),
                 controller: _pageController,
+                physics: _isZoomed
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
                 itemCount: total,
-                onPageChanged: (index) => setState(() => _currentIndex = index),
+                onPageChanged: (index) => setState(() {
+                  _currentIndex = index;
+                  _isZoomed =
+                      _controllerFor(index).value.getMaxScaleOnAxis() > 1.05;
+                }),
                 itemBuilder: (context, index) {
                   final item = widget.items[index];
                   final controller = _controllerFor(index);
@@ -158,8 +176,10 @@ class _SolidImageGalleryPageState extends State<SolidImageGalleryPage> {
                     child: Center(
                       child: InteractiveViewer(
                         transformationController: controller,
+                        panEnabled: _isZoomed,
                         minScale: 1.0,
                         maxScale: 4.0,
+                        onInteractionEnd: (_) => _syncZoomState(index),
                         child: SolidNetworkImage(
                           url: item.url,
                           baseUrl: widget.baseUrl,

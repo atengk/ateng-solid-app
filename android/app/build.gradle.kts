@@ -19,7 +19,12 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "io.github.atengk.solid.app"
-    compileSdk = 36
+    // AGP 9.1 下 Android 17 (API 37) 以 minor 版本打包为 android-37.0，需显式声明 minorApiLevel 以匹配插件依赖。
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -207,7 +207,15 @@ final class AuthSessionNotifier extends Notifier<AuthSessionState> {
         ? AuthSessionNotice.accountDisabled
         : AuthSessionNotice.sessionExpired;
     final future = () async {
-      await _clearLocalSessionOnly(notice: notice);
+      // 并发请求在首笔清态刚完成后陆续返回 401/127002 时，仅当本地仍持有有效会话或残留令牌才执行清态，避免重复删键与清钩子。
+      final hasActiveSession =
+          state.isLoggedIn ||
+          (await ref.read(secureTokenStorageProvider).readToken()) != null;
+      if (hasActiveSession) {
+        await _clearLocalSessionOnly(notice: notice);
+      } else if (state.notice == AuthSessionNotice.none) {
+        state = state.copyWith(notice: notice);
+      }
       _onRequireLoginRedirect?.call();
     }();
     _clearingInFlight = future;

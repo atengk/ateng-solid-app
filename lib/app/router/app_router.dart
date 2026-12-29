@@ -108,10 +108,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ],
     ),
-    // === EXT:MALL:START ===
-    // 商城模块启用后在此静态挂载分类与购物车双分支；纯会员态默认空集合。
+    // 扩展槽位挂载分类与购物车双分支（纯会员态默认 MallShellExtension.empty，仅挂载 2 分支）。
     if (mallExtension.hasMallTabs) mallExtension.categoryBranch!,
     if (mallExtension.hasMallTabs) mallExtension.cartBranch!,
+    // === EXT:MALL:START ===
+    // 商城模块启用后由 lib/app/mall_wiring.dart 经 mallShellExtensionProvider 注入上述分支。
     // === EXT:MALL:END ===
     StatefulShellBranch(
       navigatorKey: mineNavigatorKey,
@@ -294,8 +295,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AppShell(navigationShell: navigationShell),
         branches: branches,
       ),
-      // === EXT:MALL:START ===
       ...mallExtension.extraTopRoutes,
+      // === EXT:MALL:START ===
+      // 商城模块启用后由 lib/app/mall_wiring.dart 经 mallShellExtensionProvider 注入顶层路由。
       // === EXT:MALL:END ===
     ],
   );
@@ -304,7 +306,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.read(appLockProvider.notifier);
   ref.read(mallSessionBootstrapProvider);
   ref.read(authSessionProvider.notifier).attachLoginNavigator(() {
-    final currentUri = router.routerDelegate.currentConfiguration.uri;
+    final config = router.routerDelegate.currentConfiguration;
+    final currentUri = config.isEmpty ? config.uri : router.state.uri;
     if (currentUri.path == AppRoutes.login) {
       return;
     }

@@ -220,7 +220,10 @@ void main() {
       expect(find.text('Test Category Branch'), findsOneWidget);
 
       mallEnabled = false;
-      await container.read(tenantBootProvider.notifier).handleMallNotGranted();
+      await settleAsyncAction(
+        tester,
+        container.read(tenantBootProvider.notifier).handleMallNotGranted(),
+      );
       await tester.pumpAndSettle();
 
       expect(cartHooks.clearCallCount, 1);
@@ -368,10 +371,7 @@ void main() {
       final router = container.read(appRouterProvider);
       router.go(AppRoutes.stores);
       await tester.pumpAndSettle();
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.home,
-      );
+      expect(router.state.uri.path, AppRoutes.home);
     });
   });
 }

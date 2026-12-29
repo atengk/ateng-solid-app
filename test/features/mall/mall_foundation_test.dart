@@ -413,7 +413,7 @@ void main() {
 
       await tester.drag(
         find.byKey(const ValueKey<String>('solid_gallery_page_view')),
-        const Offset(-400, 0),
+        const Offset(-500, 0),
       );
       await tester.pumpAndSettle();
       expect(find.text('2 / 2'), findsOneWidget);
@@ -426,7 +426,7 @@ void main() {
       await tester.tap(
         find.byKey(const ValueKey<String>('solid_gallery_item_1')),
       );
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(
         find.byKey(const ValueKey<String>('solid_gallery_close_button')),

@@ -341,7 +341,10 @@ Future<ProviderContainer> _acceptPrivacyAndGetContainer(
   WidgetTester tester,
 ) async {
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey<String>('privacy_gate_agree')));
+  await tapAfterScroll(
+    tester,
+    find.byKey(const ValueKey<String>('privacy_gate_agree')),
+  );
   await tester.pumpAndSettle();
   return ProviderScope.containerOf(tester.element(find.byType(SolidApp)));
 }
@@ -393,7 +396,10 @@ void main() {
       );
 
       // 2. 登录自动同步服务端购物车并点亮底栏角标 2。
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await tester.pumpAndSettle();
       expect(container.read(cartProvider).totalQty, 2);
       expect(find.text('2'), findsWidgets);
@@ -402,7 +408,10 @@ void main() {
       mallEnabled = false;
       forceMallDenied = true;
       final beforeBoot = bootCount;
-      await container.read(cartProvider.notifier).fetchCart(silentError: true);
+      await settleAsyncAction(
+        tester,
+        container.read(cartProvider.notifier).fetchCart(silentError: true),
+      );
       await tester.pumpAndSettle();
 
       expect(bootCount, greaterThan(beforeBoot));
@@ -456,7 +465,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final loginUri = router.routerDelegate.currentConfiguration.uri;
+      final loginUri = router.state.uri;
       expect(loginUri.path, AppRoutes.login);
       expect(loginUri.queryParameters['redirect'], AppRoutes.mallOrders);
 
@@ -464,20 +473,15 @@ void main() {
       final checkbox = find.byKey(
         const ValueKey<String>('login_agreement_checkbox'),
       );
-      await tester.ensureVisible(checkbox);
-      await tester.tap(checkbox);
+      await tapAfterScroll(tester, checkbox);
       await tester.pump();
       final mockSubmit = find.byKey(
         const ValueKey<String>('login_mock_submit_button'),
       );
-      await tester.ensureVisible(mockSubmit);
-      await tester.tap(mockSubmit);
+      await tapAfterScroll(tester, mockSubmit);
       await tester.pumpAndSettle();
 
-      expect(
-        router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.mallOrders,
-      );
+      expect(router.state.uri.path, AppRoutes.mallOrders);
       expect(
         find.byKey(const ValueKey<String>('order_list_card_$_sampleOrderNo')),
         findsOneWidget,
@@ -526,7 +530,10 @@ void main() {
       final container = await _acceptPrivacyAndGetContainer(tester);
       final router = container.read(appRouterProvider);
 
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '开启应用锁');
@@ -557,7 +564,7 @@ void main() {
         '20002',
       );
       expect(
-        router.routerDelegate.currentConfiguration.uri.path,
+        router.state.uri.path,
         AppRoutes.mallProductDetailPath(_sampleSpuId),
       );
     });
@@ -635,7 +642,10 @@ void main() {
       container = await _acceptPrivacyAndGetContainer(tester);
       final router = container.read(appRouterProvider);
 
-      await container.read(authSessionProvider.notifier).loginByMock();
+      await settleAsyncAction(
+        tester,
+        container.read(authSessionProvider.notifier).loginByMock(),
+      );
       await container
           .read(appLockProvider.notifier)
           .enable(localizedReason: '启用应用锁');
@@ -673,6 +683,14 @@ void main() {
     });
 
     testWidgets('深浅色主题与 mall_l10n 中英文双语实时热切', (tester) async {
+      tester.platformDispatcher.localeTestValue = const Locale('zh', 'CN');
+      tester.platformDispatcher.localesTestValue = const <Locale>[
+        Locale('zh', 'CN'),
+      ];
+      addTearDown(() {
+        tester.platformDispatcher.clearLocaleTestValue();
+        tester.platformDispatcher.clearLocalesTestValue();
+      });
       final adapter = StubHttpClientAdapter((request) {
         if (request.path == '/app/auth/boot-config') {
           return StubHttpResponse.jsonEnvelope(data: _bootJson());

@@ -138,7 +138,28 @@ flutter build appbundle --release --dart-define-from-file=config/dart_defines.lo
 
 ---
 
-## 7. 真机、双端打包与双应用商店上架人工签收清单（非阻塞人工验收）
+## 7. GitHub Actions 双平台自动化发版流水线
+
+仓内 [`.github/workflows/release.yml`](../.github/workflows/release.yml) 提供与全生态一致的双平台自动发版流水线：
+
+- **触发方式**：在 `main` 主干分支执行 `bash scripts/release.sh` 推送 `v*` 标签，或在 GitHub Actions 手动运行 `workflow_dispatch`（需指定 SemVer 版本号，可选覆盖正整数 `build_number`）。
+- **前置门禁**：发版前强制通过凭据零入库检查、黑名单依赖/本地路径检查、`dart format`、`flutter analyze --fatal-infos`、`flutter test --exclude-tags live-backend` 与 `bash scripts/check-mall-prune.sh` 双态裁剪校验。
+- **双端并行构建与归档产物**：
+  - **Android（`ubuntu-latest`）**：输出 `arm64-v8a` Release APK（`ateng-solid-app-android-arm64-<tag>.apk`）与 Release AAB（`ateng-solid-app-android-<tag>.aab`）；未配置完整签名 Secrets 时自动回退 debug 签名并在文件名标注 `-debug-signed`。
+  - **iOS（`macos-latest`）**：已配置完整 Apple 签名 Secrets 时输出正式签名 IPA（`ateng-solid-app-ios-<tag>.ipa`）；未配置时执行 `--release --no-codesign` 并封装标准 `Payload/Runner.app` 结构的无签名 IPA（`ateng-solid-app-ios-unsigned-<tag>.ipa`）供后续重签。
+  - **统一校验与发布说明**：自动生成 `checksums.txt`（全量 SHA-256 校验和）与 `git-cliff` 变更日志并发布至 GitHub Release。
+
+### 7.1 可选仓库 Secrets 与 Variables 配置清单
+
+| 类别 | 键名 | 作用与缺失行为 |
+| :--- | :--- | :--- |
+| **Android 签名 Secrets** | `ANDROID_KEYSTORE_BASE64`、`ANDROID_STORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD` | 四项齐全时正式签名 Release APK/AAB；缺任一项自动回退工程 debug 签名并标注 `-debug-signed` |
+| **iOS 签名 Secrets** | `IOS_CERTIFICATE_BASE64`、`IOS_CERTIFICATE_PASSWORD`、`IOS_PROVISIONING_PROFILE_BASE64`、`IOS_EXPORT_OPTIONS_PLIST_BASE64` | 四项齐全时经临时 Keychain 导出正式签名 `.ipa`（结束自动清理）；缺任一项自动产出无签名 `-unsigned.ipa` |
+| **编译期环境 Variables / Secret** | `APP_API_BASE_URL`、`APP_CLIENT_APP_ID`、`APP_CLIENT_CHANNEL`、`APP_WECHAT_UNIVERSAL_LINK`、`APP_DEEP_LINK_HOST`（Variables）与 `APP_WECHAT_APP_ID`（Secret） | 仅将非空项组装为临时 `dart_defines.json` 传入 `--dart-define-from-file`，构建结束自动删除 |
+
+---
+
+## 8. 真机、双端打包与双应用商店上架人工签收清单（非阻塞人工验收）
 
 自动化离线门禁与黑盒协议回归完成后，依赖真机硬件、正式签名证书与商业商户资质的项目按以下清单人工签收（不阻塞工程代码合并与工单关闭）：
 
@@ -149,7 +170,7 @@ flutter build appbundle --release --dart-define-from-file=config/dart_defines.lo
 
 ---
 
-## 8. 相关入口
+## 9. 相关入口
 
 - 工程全景与四步离线门禁：[`../README.md`](../README.md)
 - 开发规范与红线：[`../AGENTS.md`](../AGENTS.md)

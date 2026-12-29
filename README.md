@@ -2,6 +2,36 @@
 
 > 一句话定位：`ateng-solid` 官方 C 端跨平台原生移动应用（Flutter / Dart 3，Android + iOS 双原生一等公民），零代码生成、纯手写不可变契约与双应用商店合规骨架，完整交付 **25 条标准路由（纯会员 12 + `EXT:MALL` 13）、4 级全局覆层与 46 项 `/app/**` 契约（会员 18 + 商城 28）**，并内置可无残留物理裁剪的 `EXT:MALL` 双态验证闭环。
 
+[![Flutter Native CI](https://github.com/atengk/ateng-solid-app/actions/workflows/ci.yml/badge.svg)](https://github.com/atengk/ateng-solid-app/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/atengk/ateng-solid-app?style=flat-square&color=blue)](https://github.com/atengk/ateng-solid-app/releases)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B.svg?style=flat-square)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3-0175C2.svg?style=flat-square)](https://dart.dev/)
+[![AI-Ready](https://img.shields.io/badge/AI--Ready-llms.txt-00b4d8.svg?style=flat-square)](./llms.txt)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](./LICENSE)
+
+---
+
+## 界面预览
+
+> 以下界面均基于 Android 真机（`1080×2400`，已裁去系统状态栏）联调本地后端实拍，采用 **Precision Slate & Cobalt** 浅/深色双态设计系统。
+
+| 商城首页（浅色 · 轮播/分类/推荐） | 深色模式首页（Slate & Cobalt Dark） | 商品详情（结构化图文 · 分享） | SKU 规格矩阵（实时库存与缺货置灰） |
+| :---: | :---: | :---: | :---: |
+| ![商城首页](./docs/assets/screenshots/app-home.webp) | ![深色模式首页](./docs/assets/screenshots/app-home-dark.webp) | ![商品详情](./docs/assets/screenshots/app-product-detail.webp) | ![SKU 规格矩阵](./docs/assets/screenshots/app-product-sku.webp) |
+
+<details>
+<summary>展开查看其余 12 张分类、交易、支付、订单、售后、合规与个人中心实拍截图</summary>
+
+| 商品分类（两级联动树） | 商品列表（搜索与四态排序） | 购物车（勾选汇总与底栏角标） | 确认订单（地址快照与应付总额） |
+| :---: | :---: | :---: | :---: |
+| ![商品分类](./docs/assets/screenshots/app-category.webp) | ![商品列表](./docs/assets/screenshots/app-product-list.webp) | ![购物车](./docs/assets/screenshots/app-cart.webp) | ![确认订单](./docs/assets/screenshots/app-checkout.webp) |
+| **订单收银台（等宽倒计时与沙箱支付）** | **订单详情（履约状态与单号快照）** | **我的订单（5 状态 Tab 分页）** | **整单售后详情（审核进度与撤销）** |
+| ![订单收银台](./docs/assets/screenshots/app-cashier.webp) | ![订单详情](./docs/assets/screenshots/app-order-detail.webp) | ![我的订单](./docs/assets/screenshots/app-order-list.webp) | ![整单售后详情](./docs/assets/screenshots/app-after-sale-detail.webp) |
+| **隐私冷启动门禁（零抢跑合规引导）** | **会员登录（短信与受控演示登录）** | **我的中心（会员档案与服务入口）** | **设置中心（主题/双语/清缓存/权限说明）** |
+| ![隐私冷启动门禁](./docs/assets/screenshots/app-privacy-gate.webp) | ![会员登录](./docs/assets/screenshots/app-login.webp) | ![我的中心](./docs/assets/screenshots/app-mine.webp) | ![设置中心](./docs/assets/screenshots/app-settings.webp) |
+
+</details>
+
 ---
 
 ## 0. 对外契约与能力全景速查矩阵
@@ -282,6 +312,7 @@ flowchart TD
 ## 6. 协作与文档导航
 
 - [`AGENTS.md`](./AGENTS.md) · [`CONTEXT.md`](./CONTEXT.md) · [`llms.txt`](./llms.txt)
-- [`docs/deployment.md`](./docs/deployment.md)（Android/iOS 构建、签名、备案回填、原生图标/闪屏刷新与真机上架签收清单）
+- [`docs/deployment.md`](./docs/deployment.md)（Android/iOS 构建、签名、GitHub Actions 双平台自动发版、备案回填、原生图标/闪屏刷新与真机上架签收清单）
+- [`.github/workflows/release.yml`](./.github/workflows/release.yml)（双端 Release APK / AAB / IPA 自动构建与 GitHub Release 发布流水线）
 - [`docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md`](./docs/adr/0001-privacy-gate-runtime-and-static-shell-architecture.md)
 - [`docs/agents/contracts.md`](./docs/agents/contracts.md) · [`docs/agents/issue-tracker.md`](./docs/agents/issue-tracker.md)

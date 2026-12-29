@@ -32,7 +32,7 @@
   flutter test --exclude-tags live-backend
   bash scripts/check-mall-prune.sh
   ```
-- **真连后端冒烟隔离**：`dart_test.yaml` 默认跳过 `live-backend` 标签并提供 `presets.live`；连接本地非生产后端时显式执行 `SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test -P live`。
+- **真连后端冒烟隔离**：`dart_test.yaml` 默认跳过 `live-backend` 标签；连接本地非生产后端时显式执行 `SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test --tags live-backend --run-skipped`。
 - **双速 CI**：`ubuntu-latest` 每次改动必跑格式、严格分析、`flutter test --exclude-tags live-backend --coverage`、Android Debug APK 构建与裁剪校验；`macos-latest` 按需（主干、发版标签、手动触发或命中 `ios/**` / `pubspec.*`）执行 `flutter build ios --no-codesign --debug`。
 
 ---

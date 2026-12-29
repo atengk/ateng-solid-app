@@ -139,7 +139,7 @@ bash scripts/solid.sh build app --apk
 bash scripts/customize.sh --help
 
 # 7. 按需本地真连后端幂等冒烟（默认由 dart_test.yaml 跳过）
-SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test -P live
+SOLID_LIVE_API_BASE_URL=http://127.0.0.1:28100 flutter test --tags live-backend --run-skipped
 ```
 
 > **双端签名、上架与真机签收指南**：`config/dart_defines.local.json`、`android/key.properties`、`ios/Runner/Runner.entitlements`（Associated Domains 与 Sign in with Apple）、备案回填、原生多分辨率图标/闪屏刷新与真机人工签收清单，详见 [`docs/deployment.md`](./docs/deployment.md)。

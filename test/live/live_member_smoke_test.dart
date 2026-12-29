@@ -1,7 +1,7 @@
 /// 纯会员主链路真连后端冒烟测试（默认跳过，严禁反向依赖商城模块）。
 ///
 /// 使用方式：
-/// `flutter test -P live --dart-define=...` 或通过环境变量
+/// `flutter test --tags live-backend --run-skipped --dart-define=...` 或通过环境变量
 /// `SOLID_LIVE_API_BASE_URL`（默认 `http://127.0.0.1:28100`）指定目标后端。
 ///
 /// 作者：Ateng

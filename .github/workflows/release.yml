@@ -1,0 +1,580 @@
+# ==============================================================================
+# 工作流：ateng-solid-app 双平台自动化发版流水线 (GitHub Release)
+# 说明：前置全量离线门禁与 EXT:MALL 裁剪双态校验，并行构建 Android (APK/AAB)
+#       与 iOS (签名/未签名 IPA) 双端安装包，汇总 SHA-256 校验和与变更日志发布。
+# ==============================================================================
+
+name: Flutter Native Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发布版本号 (必须以 v 开头，符合 SemVer 规范，如 v1.0.0)'
+        required: true
+        type: string
+      build_number:
+        description: '可选：正整数构建号 (versionCode / CFBundleVersion，留空默认沿用 pubspec.yaml 中的 +N)'
+        required: false
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  gate-test:
+    name: 发版前置全量离线门禁 (Flutter 3.47.5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 拦截敏感配置、签名私钥与禁用依赖
+        run: |
+          HITS=$(find . -path './.git' -prune -o -type f \( -name 'dart_defines.local.json' -o -name 'key.properties' -o -name 'local.properties' -o -name '*.jks' -o -name '*.keystore' -o -name '*.p8' -o -name '*.p12' -o -name '*.mobileprovision' \) -print)
+          if [ -n "$HITS" ]; then
+            echo "::error::发版前禁止仓库残留本地私有配置或签名私钥文件：$HITS"
+            exit 1
+          fi
+
+          BANNED='@atengk/|(^|[^a-zA-Z0-9_])(build_runner|freezed|json_serializable|riverpod_generator|alipay_kit|getuiflut|http_mock_adapter|golden_toolkit|flutter_image_compress)([^a-zA-Z0-9_]|$)'
+          for manifest in pubspec.yaml pubspec.lock; do
+            if [ -f "$manifest" ] && grep -Ev '^[[:space:]]*#' "$manifest" | grep -Eq "$BANNED"; then
+              echo "::error file=$manifest::命中禁用依赖或代码生成工具黑名单！"
+              exit 1
+            fi
+            if [ -f "$manifest" ] && grep -Eq 'path:[[:space:]]*\.\./' "$manifest"; then
+              echo "::error file=$manifest::发版前禁止残留本地相对路径依赖 (path: ../)！"
+              exit 1
+            fi
+          done
+
+      - name: 校验脚本与 Git Hooks 语法
+        run: |
+          bash -n scripts/*.sh
+          HOOK_FILES=$(grep -l '^#!' .githooks/* 2>/dev/null || true)
+          if [ -n "$HOOK_FILES" ]; then
+            echo "$HOOK_FILES" | xargs -r bash -n
+          fi
+
+      - name: 设置 Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 设置 Flutter 3.47.5 (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: 'stable'
+          cache: true
+
+      - name: 执行格式、严格静态分析、离线单测与 EXT:MALL 双态裁剪校验
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze --fatal-infos
+          flutter test --exclude-tags live-backend
+          bash scripts/check-mall-prune.sh
+
+  prepare-release:
+    name: 解析版本元数据与主干归属校验
+    runs-on: ubuntu-latest
+    needs: [gate-test]
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag_name: ${{ steps.meta.outputs.tag_name }}
+      raw_version: ${{ steps.meta.outputs.raw_version }}
+      build_name: ${{ steps.meta.outputs.build_name }}
+      build_number: ${{ steps.meta.outputs.build_number }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+    steps:
+      - name: 检出源码 (全量历史)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 解析与校验发版版本号及构建号
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CURRENT_REF="${{ github.ref_name }}"
+            if [ "$CURRENT_REF" != "$DEFAULT_BRANCH" ]; then
+              echo "::error::禁止在非默认主干分支 [$CURRENT_REF] 触发发版！请切换至 [$DEFAULT_BRANCH] 分支。"
+              exit 1
+            fi
+            TAG_NAME="${INPUT_VERSION}"
+            if [[ "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+              TAG_NAME="v$TAG_NAME"
+            fi
+            if ! echo "$TAG_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+              echo "::error::版本号 [$TAG_NAME] 不符合 SemVer 规范！"
+              exit 1
+            fi
+            if git ls-remote --tags origin "refs/tags/$TAG_NAME" | grep -q "$TAG_NAME"; then
+              echo "::error::远程仓库已存在相同标签 [$TAG_NAME]！"
+              exit 1
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+            git push origin "$TAG_NAME"
+          else
+            TAG_NAME="${{ github.ref_name }}"
+            if ! echo "$TAG_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'; then
+              echo "::error::标签 [$TAG_NAME] 不符合 SemVer 规范！"
+              exit 1
+            fi
+            git fetch origin "$DEFAULT_BRANCH"
+            TAG_COMMIT=$(git rev-parse HEAD)
+            if ! git merge-base --is-ancestor "$TAG_COMMIT" "origin/$DEFAULT_BRANCH"; then
+              echo "::error::标签 [$TAG_NAME] 未合入主干分支 [$DEFAULT_BRANCH]，已拦截发版！"
+              exit 1
+            fi
+          fi
+
+          RAW_VERSION="${TAG_NAME#v}"
+          # iOS CFBundleShortVersionString 要求严格三段数字，提取纯净 x.y.z 作为双端统一 build_name
+          BUILD_NAME="$(printf '%s' "$RAW_VERSION" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*$/\1/')"
+
+          # 构建号优先取手动输入，否则从 pubspec.yaml 的 version: x.y.z+<N> 解析，兜底 1
+          BUILD_NUMBER="${INPUT_BUILD_NUMBER:-}"
+          if [ -z "$BUILD_NUMBER" ]; then
+            PUBSPEC_VER="$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}' | tr -d '\r')"
+            if [[ "$PUBSPEC_VER" == *"+"* ]]; then
+              BUILD_NUMBER="${PUBSPEC_VER##*+}"
+            else
+              BUILD_NUMBER="1"
+            fi
+          fi
+          if ! echo "$BUILD_NUMBER" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error::构建号 [$BUILD_NUMBER] 必须为正整数！"
+            exit 1
+          fi
+
+          if [[ "$TAG_NAME" =~ - ]]; then
+            IS_PRERELEASE="true"
+          else
+            IS_PRERELEASE="false"
+          fi
+
+          {
+            echo "tag_name=${TAG_NAME}"
+            echo "raw_version=${RAW_VERSION}"
+            echo "build_name=${BUILD_NAME}"
+            echo "build_number=${BUILD_NUMBER}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+          } >> "$GITHUB_OUTPUT"
+
+  build-android:
+    name: 构建 Android Release 安装包 (APK + AAB)
+    runs-on: ubuntu-latest
+    needs: [prepare-release]
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Shanghai
+    outputs:
+      signed: ${{ steps.build.outputs.signed }}
+      apk_file: ${{ steps.build.outputs.apk_file }}
+      aab_file: ${{ steps.build.outputs.aab_file }}
+    steps:
+      - name: 检出目标版本源码
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-release.outputs.tag_name }}
+
+      - name: 设置 Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 设置 Flutter 3.47.5 (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: 'stable'
+          cache: true
+
+      - name: 构建 Android arm64-v8a Release APK 与 AAB
+        id: build
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+          BUILD_NAME: ${{ needs.prepare-release.outputs.build_name }}
+          BUILD_NUMBER: ${{ needs.prepare-release.outputs.build_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_API_BASE_URL: ${{ vars.APP_API_BASE_URL }}
+          APP_CLIENT_APP_ID: ${{ vars.APP_CLIENT_APP_ID }}
+          APP_CLIENT_CHANNEL: ${{ vars.APP_CLIENT_CHANNEL }}
+          APP_WECHAT_APP_ID: ${{ secrets.APP_WECHAT_APP_ID }}
+          APP_WECHAT_UNIVERSAL_LINK: ${{ vars.APP_WECHAT_UNIVERSAL_LINK }}
+          APP_DEEP_LINK_HOST: ${{ vars.APP_DEEP_LINK_HOST }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_FILE="${RUNNER_TEMP}/android-release-keystore.jks"
+          DEFINES_FILE="${RUNNER_TEMP}/dart-defines.json"
+          cleanup() {
+            rm -f "${KEYSTORE_FILE}" "${DEFINES_FILE}" android/key.properties
+          }
+          trap cleanup EXIT
+
+          # 1. 按需组装编译期 dart-define JSON（零明文硬编码，仅注入已配置的非空项）
+          DEFINE_ARGS=()
+          python3 - <<'PYEOF'
+          import json, os
+
+          mapping = {
+              "API_BASE_URL": os.environ.get("APP_API_BASE_URL", "").strip(),
+              "CLIENT_APP_ID": os.environ.get("APP_CLIENT_APP_ID", "").strip(),
+              "CLIENT_CHANNEL": os.environ.get("APP_CLIENT_CHANNEL", "").strip(),
+              "WECHAT_APP_ID": os.environ.get("APP_WECHAT_APP_ID", "").strip(),
+              "WECHAT_UNIVERSAL_LINK": os.environ.get("APP_WECHAT_UNIVERSAL_LINK", "").strip(),
+              "DEEP_LINK_HOST": os.environ.get("APP_DEEP_LINK_HOST", "").strip(),
+          }
+          payload = {k: v for k, v in mapping.items() if v}
+          if payload:
+              out = os.path.join(os.environ["RUNNER_TEMP"], "dart-defines.json")
+              with open(out, "w", encoding="utf-8") as fh:
+                  json.dump(payload, fh, ensure_ascii=False)
+          PYEOF
+          if [ -f "${DEFINES_FILE}" ]; then
+            DEFINE_ARGS+=(--dart-define-from-file="${DEFINES_FILE}")
+          fi
+
+          # 2. 检测是否配置完整 Android 正式签名 Secrets
+          ANDROID_SIGNED="false"
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ] && [ -n "${ANDROID_STORE_PASSWORD}" ] && [ -n "${ANDROID_KEY_ALIAS}" ] && [ -n "${ANDROID_KEY_PASSWORD}" ]; then
+            python3 - "${KEYSTORE_FILE}" <<'PYEOF'
+          import base64, os, sys
+
+          with open(sys.argv[1], "wb") as fh:
+              fh.write(base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"]))
+          PYEOF
+            cat > android/key.properties <<EOF
+          storePassword=${ANDROID_STORE_PASSWORD}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          storeFile=${KEYSTORE_FILE}
+          EOF
+            ANDROID_SIGNED="true"
+            echo "已加载 Android Release 正式签名密钥配置。"
+          else
+            echo "::notice::未配置完整 ANDROID_KEYSTORE_BASE64 等签名 Secrets，本次 Android Release 产物将使用工程默认 debug 签名兜底，并在文件名中显式标注 debug-signed。"
+          fi
+
+          # 3. 执行 Android arm64-v8a APK 与 AAB 构建
+          flutter pub get
+          flutter build apk --release \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}" \
+            ${DEFINE_ARGS[@]+"${DEFINE_ARGS[@]}"}
+          flutter build appbundle --release \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}" \
+            ${DEFINE_ARGS[@]+"${DEFINE_ARGS[@]}"}
+
+          mkdir -p release-android
+          SUFFIX=""
+          if [ "${ANDROID_SIGNED}" != "true" ]; then
+            SUFFIX="-debug-signed"
+          fi
+          APK_NAME="ateng-solid-app-android-arm64-${TAG_NAME}${SUFFIX}.apk"
+          AAB_NAME="ateng-solid-app-android-${TAG_NAME}${SUFFIX}.aab"
+          cp build/app/outputs/flutter-apk/app-release.apk "release-android/${APK_NAME}"
+          cp build/app/outputs/bundle/release/app-release.aab "release-android/${AAB_NAME}"
+
+          {
+            echo "signed=${ANDROID_SIGNED}"
+            echo "apk_file=${APK_NAME}"
+            echo "aab_file=${AAB_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 上传 Android 构建制品
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release-android/*
+          if-no-files-found: error
+          retention-days: 1
+
+  build-ios:
+    name: 构建 iOS Release 安装包 (IPA)
+    runs-on: macos-latest
+    needs: [prepare-release]
+    timeout-minutes: 35
+    env:
+      TZ: Asia/Shanghai
+    outputs:
+      signed: ${{ steps.build.outputs.signed }}
+      ipa_file: ${{ steps.build.outputs.ipa_file }}
+    steps:
+      - name: 检出目标版本源码
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-release.outputs.tag_name }}
+
+      - name: 设置 Flutter 3.47.5 (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: 'stable'
+          cache: true
+
+      - name: 构建 iOS Release IPA (已配证书正式签名 / 未配证书无签名归档)
+        id: build
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+          BUILD_NAME: ${{ needs.prepare-release.outputs.build_name }}
+          BUILD_NUMBER: ${{ needs.prepare-release.outputs.build_number }}
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_EXPORT_OPTIONS_PLIST_BASE64: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST_BASE64 }}
+          APP_API_BASE_URL: ${{ vars.APP_API_BASE_URL }}
+          APP_CLIENT_APP_ID: ${{ vars.APP_CLIENT_APP_ID }}
+          APP_CLIENT_CHANNEL: ${{ vars.APP_CLIENT_CHANNEL }}
+          APP_WECHAT_APP_ID: ${{ secrets.APP_WECHAT_APP_ID }}
+          APP_WECHAT_UNIVERSAL_LINK: ${{ vars.APP_WECHAT_UNIVERSAL_LINK }}
+          APP_DEEP_LINK_HOST: ${{ vars.APP_DEEP_LINK_HOST }}
+        run: |
+          set -euo pipefail
+          DEFINES_FILE="${RUNNER_TEMP}/dart-defines.json"
+          KEYCHAIN_PATH="${RUNNER_TEMP}/app-signing.keychain-db"
+          CERT_PATH="${RUNNER_TEMP}/ios-cert.p12"
+          PROFILE_PATH="${RUNNER_TEMP}/ios-profile.mobileprovision"
+          EXPORT_PLIST="${RUNNER_TEMP}/ExportOptions.plist"
+          INSTALLED_PROFILE=""
+
+          cleanup() {
+            rm -f "${DEFINES_FILE}" "${CERT_PATH}" "${PROFILE_PATH}" "${EXPORT_PLIST}"
+            if [ -n "${INSTALLED_PROFILE}" ] && [ -f "${INSTALLED_PROFILE}" ]; then
+              rm -f "${INSTALLED_PROFILE}"
+            fi
+            if [ -f "${KEYCHAIN_PATH}" ]; then
+              security delete-keychain "${KEYCHAIN_PATH}" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
+
+          # 1. 按需组装编译期 dart-define JSON
+          DEFINE_ARGS=()
+          python3 - <<'PYEOF'
+          import json, os
+
+          mapping = {
+              "API_BASE_URL": os.environ.get("APP_API_BASE_URL", "").strip(),
+              "CLIENT_APP_ID": os.environ.get("APP_CLIENT_APP_ID", "").strip(),
+              "CLIENT_CHANNEL": os.environ.get("APP_CLIENT_CHANNEL", "").strip(),
+              "WECHAT_APP_ID": os.environ.get("APP_WECHAT_APP_ID", "").strip(),
+              "WECHAT_UNIVERSAL_LINK": os.environ.get("APP_WECHAT_UNIVERSAL_LINK", "").strip(),
+              "DEEP_LINK_HOST": os.environ.get("APP_DEEP_LINK_HOST", "").strip(),
+          }
+          payload = {k: v for k, v in mapping.items() if v}
+          if payload:
+              out = os.path.join(os.environ["RUNNER_TEMP"], "dart-defines.json")
+              with open(out, "w", encoding="utf-8") as fh:
+                  json.dump(payload, fh, ensure_ascii=False)
+          PYEOF
+          if [ -f "${DEFINES_FILE}" ]; then
+            DEFINE_ARGS+=(--dart-define-from-file="${DEFINES_FILE}")
+          fi
+
+          flutter pub get
+          mkdir -p release-ios
+
+          # 2. 检测是否配置完整 Apple 正式签名 Secrets
+          if [ -n "${IOS_CERTIFICATE_BASE64}" ] && [ -n "${IOS_CERTIFICATE_PASSWORD}" ] && [ -n "${IOS_PROVISIONING_PROFILE_BASE64}" ] && [ -n "${IOS_EXPORT_OPTIONS_PLIST_BASE64}" ]; then
+            python3 - "${CERT_PATH}" "${PROFILE_PATH}" "${EXPORT_PLIST}" <<'PYEOF'
+          import base64, os, sys
+
+          pairs = [
+              ("IOS_CERTIFICATE_BASE64", sys.argv[1]),
+              ("IOS_PROVISIONING_PROFILE_BASE64", sys.argv[2]),
+              ("IOS_EXPORT_OPTIONS_PLIST_BASE64", sys.argv[3]),
+          ]
+          for env_key, out_path in pairs:
+              with open(out_path, "wb") as fh:
+                  fh.write(base64.b64decode(os.environ[env_key]))
+          PYEOF
+
+            KEYCHAIN_PASS="$(openssl rand -hex 24)"
+            security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+            security unlock-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security import "${CERT_PATH}" -P "${IOS_CERTIFICATE_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+            security list-keychain -d user -s "${KEYCHAIN_PATH}" login.keychain-db
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+
+            PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "${PROFILE_PATH}")")"
+            mkdir -p "${HOME}/Library/MobileDevice/Provisioning Profiles"
+            INSTALLED_PROFILE="${HOME}/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+            cp "${PROFILE_PATH}" "${INSTALLED_PROFILE}"
+
+            flutter build ipa --release \
+              --build-name="${BUILD_NAME}" \
+              --build-number="${BUILD_NUMBER}" \
+              --export-options-plist="${EXPORT_PLIST}" \
+              ${DEFINE_ARGS[@]+"${DEFINE_ARGS[@]}"}
+
+            BUILT_IPA="$(find build/ios/ipa -maxdepth 1 -name '*.ipa' | head -n 1)"
+            if [ -z "${BUILT_IPA}" ] || [ ! -f "${BUILT_IPA}" ]; then
+              echo "::error::未在 build/ios/ipa 目录找到生成的正式签名 IPA 文件！"
+              exit 1
+            fi
+            IPA_NAME="ateng-solid-app-ios-${TAG_NAME}.ipa"
+            cp "${BUILT_IPA}" "release-ios/${IPA_NAME}"
+            IOS_SIGNED="true"
+          else
+            echo "::notice::未配置完整 iOS Apple 正式签名 Secrets，本次将构建无签名 Release Runner.app 并封装标准 Payload/*.ipa 归档（供重签或自签分发）。"
+            flutter build ios --release --no-codesign \
+              --build-name="${BUILD_NAME}" \
+              --build-number="${BUILD_NUMBER}" \
+              ${DEFINE_ARGS[@]+"${DEFINE_ARGS[@]}"}
+
+            if [ ! -d "build/ios/iphoneos/Runner.app" ]; then
+              echo "::error::未在 build/ios/iphoneos 目录找到 Runner.app！"
+              exit 1
+            fi
+            IPA_NAME="ateng-solid-app-ios-unsigned-${TAG_NAME}.ipa"
+            STAGE_DIR="${RUNNER_TEMP}/ios-ipa-stage"
+            rm -rf "${STAGE_DIR}"
+            mkdir -p "${STAGE_DIR}/Payload"
+            cp -R build/ios/iphoneos/Runner.app "${STAGE_DIR}/Payload/"
+            (cd "${STAGE_DIR}" && zip -qry "${GITHUB_WORKSPACE}/release-ios/${IPA_NAME}" Payload)
+            rm -rf "${STAGE_DIR}"
+            IOS_SIGNED="false"
+          fi
+
+          {
+            echo "signed=${IOS_SIGNED}"
+            echo "ipa_file=${IPA_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 上传 iOS 构建制品
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ios
+          path: release-ios/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-release:
+    name: 汇总校验和并发布 GitHub Release
+    runs-on: ubuntu-latest
+    needs: [prepare-release, build-android, build-ios]
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: 检出源码 (全量历史)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 下载 Android 与 iOS 双端制品
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: 生成全量产物 SHA-256 校验和
+        run: |
+          set -euo pipefail
+          cd release-assets
+          for file in *; do
+            if [ -f "$file" ] && [ "$file" != "checksums.txt" ]; then
+              sha256sum "$file"
+            fi
+          done | sort -k2 > checksums.txt
+          cat checksums.txt
+
+      - name: 生成发布日志 (git-cliff)
+        uses: orhun/git-cliff-action@v4
+        id: git-cliff
+        with:
+          config: ${{ hashFiles('.cliff.toml') != '' && '.cliff.toml' || '' }}
+          args: --tag ${{ needs.prepare-release.outputs.tag_name }} --latest --strip header --github-repo ${{ github.repository }}
+        env:
+          OUTPUT: CHANGELOG_RELEASE.md
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 拼装双端安装包说明与变更日志
+        env:
+          TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
+          BUILD_NAME: ${{ needs.prepare-release.outputs.build_name }}
+          BUILD_NUMBER: ${{ needs.prepare-release.outputs.build_number }}
+          ANDROID_SIGNED: ${{ needs.build-android.outputs.signed }}
+          ANDROID_APK: ${{ needs.build-android.outputs.apk_file }}
+          ANDROID_AAB: ${{ needs.build-android.outputs.aab_file }}
+          IOS_SIGNED: ${{ needs.build-ios.outputs.signed }}
+          IOS_IPA: ${{ needs.build-ios.outputs.ipa_file }}
+        run: |
+          set -euo pipefail
+          if [ "${ANDROID_SIGNED}" = "true" ]; then
+            ANDROID_SIGN_NOTE="已使用 Release Keystore 正式签名"
+          else
+            ANDROID_SIGN_NOTE="调试签名兜底（未配置 ANDROID_KEYSTORE_BASE64 Secrets，可直接安装体验，正式上架前请补齐签名配置）"
+          fi
+
+          if [ "${IOS_SIGNED}" = "true" ]; then
+            IOS_SIGN_NOTE="已使用 Apple 正式证书与描述文件签名"
+          else
+            IOS_SIGN_NOTE="无签名 Release 归档（未配置 Apple 签名 Secrets，需重签或经 Xcode Archive 后分发）"
+          fi
+
+          cat > RELEASE_BODY.md <<EOF
+          ## 双平台安装包产物（${TAG_NAME} · 构建号 \`${BUILD_NAME}+${BUILD_NUMBER}\`）
+
+          | 平台 | 制品文件 | 签名状态与说明 |
+          | :--- | :--- | :--- |
+          | **Android (APK · arm64-v8a)** | \`${ANDROID_APK}\` | ${ANDROID_SIGN_NOTE} |
+          | **Android (AAB)** | \`${ANDROID_AAB}\` | ${ANDROID_SIGN_NOTE} |
+          | **iOS (IPA)** | \`${IOS_IPA}\` | ${IOS_SIGN_NOTE} |
+          | **完整性校验** | \`checksums.txt\` | 全量制品 SHA-256 校验和 |
+
+          > 校验示例：\`sha256sum -c checksums.txt\`
+
+          ---
+
+          EOF
+          if [ -s CHANGELOG_RELEASE.md ]; then
+            cat CHANGELOG_RELEASE.md >> RELEASE_BODY.md
+          fi
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag_name }}
+          name: ${{ needs.prepare-release.outputs.tag_name }}
+          body_path: RELEASE_BODY.md
+          draft: false
+          prerelease: ${{ needs.prepare-release.outputs.is_prerelease == 'true' }}
+          files: |
+            release-assets/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/solid_theme.dart';
 import '../../../core/theme/solid_theme_tokens.dart';
+import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/solid_network_image.dart';
 import '../data/mall_public_models.dart';
 import '../l10n/mall_l10n.dart';
@@ -35,7 +36,17 @@ class MallProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.solidTokens;
     final l10n = MallL10n.of(context);
-    final priceText = formatPriceRange(product.minPrice, product.maxPrice);
+    final minFormatted = MoneyFormat.formatYuanString(
+      product.minPrice,
+      withSymbol: true,
+    );
+    final minCents =
+        MoneyFormat.parseYuanToCents(product.minPrice) ?? BigInt.zero;
+    final maxCents =
+        MoneyFormat.parseYuanToCents(product.maxPrice) ?? BigInt.zero;
+    final priceText = maxCents > minCents
+        ? l10n.priceStartingFrom(minFormatted)
+        : minFormatted;
 
     return Card(
       clipBehavior: Clip.antiAlias,

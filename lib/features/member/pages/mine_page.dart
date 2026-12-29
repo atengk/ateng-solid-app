@@ -166,64 +166,54 @@ class MinePage extends ConsumerWidget {
               const SizedBox(height: 16),
               mallUiSlots.mineSectionBuilder!(context),
             ],
-            if (profile != null || bootState.canSwitchStore) ...<Widget>[
-              const SizedBox(height: 16),
-              _SectionTitle(text: l10n.mineSectionServices),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: <Widget>[
-                    if (profile != null) ...<Widget>[
-                      ListTile(
-                        key: const ValueKey<String>('mine_profile_tile'),
-                        leading: Icon(
-                          Icons.badge_outlined,
-                          color: tokens.primary,
-                        ),
-                        title: Text(l10n.mineItemProfile),
-                        subtitle: Text(l10n.mineItemProfileDesc),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () =>
-                            unawaited(context.push(AppRoutes.memberProfile)),
-                      ),
-                      Divider(height: 1, color: tokens.border),
-                      ListTile(
-                        key: const ValueKey<String>('mine_security_tile'),
-                        leading: Icon(
-                          Icons.security_rounded,
-                          color: tokens.primary,
-                        ),
-                        title: Text(l10n.mineItemSecurity),
-                        subtitle: Text(l10n.mineItemSecurityDesc),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () =>
-                            unawaited(context.push(AppRoutes.memberSecurity)),
-                      ),
-                    ],
-                    if (profile != null && bootState.canSwitchStore)
-                      Divider(height: 1, color: tokens.border),
-                    if (bootState.canSwitchStore)
-                      ListTile(
-                        key: const ValueKey<String>('mine_switch_store_tile'),
-                        leading: Icon(
-                          Icons.storefront_outlined,
-                          color: tokens.primary,
-                        ),
-                        title: Text(l10n.mineItemStoreSwitch),
-                        subtitle: Text(l10n.mineItemStoreSwitchDesc),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => unawaited(context.push(AppRoutes.stores)),
-                      ),
-                  ],
-                ),
-              ),
-            ],
             const SizedBox(height: 16),
-            _SectionTitle(text: l10n.mineSectionCompliance),
+            _SectionTitle(text: l10n.mineSectionServices),
             const SizedBox(height: 8),
             Card(
               child: Column(
                 children: <Widget>[
+                  if (profile != null) ...<Widget>[
+                    ListTile(
+                      key: const ValueKey<String>('mine_profile_tile'),
+                      leading: Icon(
+                        Icons.badge_outlined,
+                        color: tokens.primary,
+                      ),
+                      title: Text(l10n.mineItemProfile),
+                      subtitle: Text(l10n.mineItemProfileDesc),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () =>
+                          unawaited(context.push(AppRoutes.memberProfile)),
+                    ),
+                    Divider(height: 1, color: tokens.border),
+                    ListTile(
+                      key: const ValueKey<String>('mine_security_tile'),
+                      leading: Icon(
+                        Icons.security_rounded,
+                        color: tokens.primary,
+                      ),
+                      title: Text(l10n.mineItemSecurity),
+                      subtitle: Text(l10n.mineItemSecurityDesc),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () =>
+                          unawaited(context.push(AppRoutes.memberSecurity)),
+                    ),
+                    Divider(height: 1, color: tokens.border),
+                  ],
+                  if (bootState.canSwitchStore) ...<Widget>[
+                    ListTile(
+                      key: const ValueKey<String>('mine_switch_store_tile'),
+                      leading: Icon(
+                        Icons.storefront_outlined,
+                        color: tokens.primary,
+                      ),
+                      title: Text(l10n.mineItemStoreSwitch),
+                      subtitle: Text(l10n.mineItemStoreSwitchDesc),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => unawaited(context.push(AppRoutes.stores)),
+                    ),
+                    Divider(height: 1, color: tokens.border),
+                  ],
                   ListTile(
                     key: const ValueKey<String>('mine_scanner_tile'),
                     leading: Icon(
@@ -275,7 +265,15 @@ class MinePage extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => unawaited(context.push(AppRoutes.settings)),
                   ),
-                  Divider(height: 1, color: tokens.border),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _SectionTitle(text: l10n.mineSectionCompliance),
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: <Widget>[
                   ListTile(
                     key: const ValueKey<String>('mine_about_tile'),
                     leading: Icon(Icons.info_outline, color: tokens.primary),

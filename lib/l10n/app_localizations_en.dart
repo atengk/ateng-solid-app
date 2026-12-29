@@ -523,6 +523,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRegisterChannelLabel => 'Channel';
 
   @override
+  String get profileChannelSms => 'SMS';
+
+  @override
+  String get profileChannelWechatMp => 'WeChat Mini Program';
+
+  @override
+  String get profileChannelWechatApp => 'WeChat App';
+
+  @override
+  String get profileChannelApple => 'Sign in with Apple';
+
+  @override
+  String get profileChannelMock => 'Demo Mock';
+
+  @override
   String get profileCreateTimeLabel => 'Joined At';
 
   @override
@@ -618,6 +633,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityIdentityLoadFailed =>
       'Failed to load linked identities. Please retry.';
+
+  @override
+  String get securityIdentityEmptyHint =>
+      'No third-party sign-in methods enabled for this store';
 
   @override
   String get securitySectionAppLock => 'App Lock';

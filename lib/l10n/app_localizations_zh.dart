@@ -498,6 +498,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileRegisterChannelLabel => '注册渠道';
 
   @override
+  String get profileChannelSms => '短信验证码';
+
+  @override
+  String get profileChannelWechatMp => '微信小程序';
+
+  @override
+  String get profileChannelWechatApp => '微信 App';
+
+  @override
+  String get profileChannelApple => 'Sign in with Apple';
+
+  @override
+  String get profileChannelMock => '演示模拟';
+
+  @override
   String get profileCreateTimeLabel => '注册时间';
 
   @override
@@ -590,6 +605,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get securityIdentityLoadFailed => '加载第三方绑定列表失败，请重试';
 
   @override
+  String get securityIdentityEmptyHint => '当前门店暂未开启第三方登录绑定';
+
+  @override
   String get securitySectionAppLock => '安全锁';
 
   @override
@@ -668,7 +686,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '当前账号未绑定手机号。勾选下方确认后提交，若超出近期登录复验窗口将引导您重新验证身份。';
 
   @override
-  String get deleteAccountConfirmCheckbox => '我已了解上述不可逆后果，确认立即注销当前账号';
+  String get deleteAccountConfirmCheckbox => '我已了解上述不可逆后果，确认立即注销账号';
 
   @override
   String get deleteAccountSubmitButton => '确认注销账号';

@@ -241,6 +241,14 @@ class _MallOrderDetailPageState extends ConsumerState<MallOrderDetailPage> {
         MallOrderStatus.closed => l10n.orderStatusClosed,
       };
 
+  String _formatPayChannel(String raw, MallL10n l10n) =>
+      switch (raw.trim().toUpperCase()) {
+        'WECHAT_PAY' => l10n.payWechat,
+        'ALIPAY' => l10n.payAlipay,
+        'MOCK' => l10n.payMock,
+        _ => raw,
+      };
+
   @override
   Widget build(BuildContext context) {
     ref.listen<TenantBootState>(tenantBootProvider, (previous, next) {
@@ -461,7 +469,8 @@ class _MallOrderDetailPageState extends ConsumerState<MallOrderDetailPage> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${order.receiverRegion} ${order.receiverAddress}'.trim(),
+              '${formatOrderRegionText(order.receiverRegion)} ${order.receiverAddress}'
+                  .trim(),
               style: TextStyle(
                 fontSize: 13.5,
                 height: 1.45,
@@ -669,7 +678,10 @@ class _MallOrderDetailPageState extends ConsumerState<MallOrderDetailPage> {
             ],
             if (order.payChannel.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
-              _InfoRow(label: l10n.payChannelLabel, value: order.payChannel),
+              _InfoRow(
+                label: l10n.payChannelLabel,
+                value: _formatPayChannel(order.payChannel, l10n),
+              ),
             ],
             if (order.payTime.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),

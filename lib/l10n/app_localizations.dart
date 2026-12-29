@@ -1022,6 +1022,36 @@ abstract class AppLocalizations {
   /// **'注册渠道'**
   String get profileRegisterChannelLabel;
 
+  /// No description provided for @profileChannelSms.
+  ///
+  /// In zh, this message translates to:
+  /// **'短信验证码'**
+  String get profileChannelSms;
+
+  /// No description provided for @profileChannelWechatMp.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信小程序'**
+  String get profileChannelWechatMp;
+
+  /// No description provided for @profileChannelWechatApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'微信 App'**
+  String get profileChannelWechatApp;
+
+  /// No description provided for @profileChannelApple.
+  ///
+  /// In zh, this message translates to:
+  /// **'Sign in with Apple'**
+  String get profileChannelApple;
+
+  /// No description provided for @profileChannelMock.
+  ///
+  /// In zh, this message translates to:
+  /// **'演示模拟'**
+  String get profileChannelMock;
+
   /// No description provided for @profileCreateTimeLabel.
   ///
   /// In zh, this message translates to:
@@ -1202,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'加载第三方绑定列表失败，请重试'**
   String get securityIdentityLoadFailed;
 
+  /// No description provided for @securityIdentityEmptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前门店暂未开启第三方登录绑定'**
+  String get securityIdentityEmptyHint;
+
   /// No description provided for @securitySectionAppLock.
   ///
   /// In zh, this message translates to:
@@ -1355,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountConfirmCheckbox.
   ///
   /// In zh, this message translates to:
-  /// **'我已了解上述不可逆后果，确认立即注销当前账号'**
+  /// **'我已了解上述不可逆后果，确认立即注销账号'**
   String get deleteAccountConfirmCheckbox;
 
   /// No description provided for @deleteAccountSubmitButton.

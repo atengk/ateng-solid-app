@@ -211,8 +211,8 @@ class _MallOrderListPageState extends ConsumerState<MallOrderListPage>
         title: Text(l10n.orderListTitle),
         bottom: TabBar(
           controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
+          isScrollable: false,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
           tabs: <Widget>[
             Tab(
               key: const ValueKey<String>('order_tab_ALL'),

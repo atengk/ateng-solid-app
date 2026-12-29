@@ -13,6 +13,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,7 +39,7 @@ import '../utils/mall_sku_matrix.dart';
 import '../widgets/solid_image_gallery.dart';
 
 /// 规格弹层提交动作模式。
-enum _SkuSheetMode { addToCart, buyNow }
+enum _SkuSheetMode { selectSpec, addToCart, buyNow }
 
 /// 商品详情页。
 class MallProductDetailPage extends ConsumerStatefulWidget {
@@ -208,6 +209,11 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
       _qty = result.qty;
     });
 
+    // 从“已选规格”行进入仅同步已选规格与数量，不强跳登录或直接结算。
+    if (mode == _SkuSheetMode.selectSpec) {
+      return;
+    }
+
     // 游客态确认加购或直购时统一引导登录并回跳当前商品详情页。
     final isLoggedIn = ref.read(authSessionProvider).isLoggedIn;
     if (!isLoggedIn) {
@@ -331,10 +337,17 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
     );
     final selectedLabel = currentMatrix.matchedSku?.specLabel ?? '';
 
+    final viewport = MediaQuery.sizeOf(context);
+    // 竖屏手机严格 1:1 完整展示正方形商品主图；横屏或大屏按视口高度自适应限高并配合 contain 防裁切。
+    final heroHeight = math.min(
+      viewport.width,
+      math.min(420.0, viewport.height * 0.48),
+    );
+
     return ListView(
       children: <Widget>[
         SizedBox(
-          height: 300,
+          height: heroHeight,
           child: gallery.isEmpty
               ? Container(
                   color: tokens.bgCanvas,
@@ -345,57 +358,62 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
                     color: tokens.textSecondary,
                   ),
                 )
-              : Stack(
-                  children: <Widget>[
-                    PageView.builder(
-                      key: const ValueKey<String>('mall_detail_slider'),
-                      controller: _sliderController,
-                      itemCount: gallery.length,
-                      onPageChanged: (index) =>
-                          setState(() => _sliderIndex = index),
-                      itemBuilder: (context, index) => GestureDetector(
-                        key: ValueKey<String>('mall_detail_slider_item_$index'),
-                        onTap: () => unawaited(
-                          showSolidImageGallery(
-                            context,
-                            items: sliderItems,
+              : Container(
+                  color: tokens.bgCanvas,
+                  child: Stack(
+                    children: <Widget>[
+                      PageView.builder(
+                        key: const ValueKey<String>('mall_detail_slider'),
+                        controller: _sliderController,
+                        itemCount: gallery.length,
+                        onPageChanged: (index) =>
+                            setState(() => _sliderIndex = index),
+                        itemBuilder: (context, index) => GestureDetector(
+                          key: ValueKey<String>(
+                            'mall_detail_slider_item_$index',
+                          ),
+                          onTap: () => unawaited(
+                            showSolidImageGallery(
+                              context,
+                              items: sliderItems,
+                              baseUrl: baseUrl,
+                              initialIndex: index,
+                            ),
+                          ),
+                          child: SolidNetworkImage(
+                            url: gallery[index],
                             baseUrl: baseUrl,
-                            initialIndex: index,
+                            fit: BoxFit.contain,
+                            memCacheWidth: 1080,
                           ),
                         ),
-                        child: SolidNetworkImage(
-                          url: gallery[index],
-                          baseUrl: baseUrl,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 1080,
-                        ),
                       ),
-                    ),
-                    Positioned(
-                      right: 12,
-                      bottom: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0x99000000),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '${_sliderIndex.clamp(0, gallery.length - 1) + 1} / ${gallery.length}',
-                          style: SolidTheme.tabularFigures(
-                            const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                      Positioned(
+                        right: 12,
+                        bottom: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0x99000000),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${_sliderIndex.clamp(0, gallery.length - 1) + 1} / ${gallery.length}',
+                            style: SolidTheme.tabularFigures(
+                              const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
         ),
         Padding(
@@ -478,7 +496,8 @@ class _MallProductDetailPageState extends ConsumerState<MallProductDetailPage> {
                     style: TextStyle(color: tokens.textSecondary),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => unawaited(_openSpecSheet(_SkuSheetMode.buyNow)),
+                  onTap: () =>
+                      unawaited(_openSpecSheet(_SkuSheetMode.selectSpec)),
                 ),
               ),
               const SizedBox(height: 14),
@@ -843,11 +862,17 @@ class _SkuSpecSheetState extends State<_SkuSpecSheet> {
               SizedBox(
                 width: 36,
                 child: Text(
-                  '${matrix.canBuy ? _qty : 0}',
+                  '$_qty',
                   key: const ValueKey<String>('mall_spec_qty_value'),
                   textAlign: TextAlign.center,
                   style: SolidTheme.tabularFigures(
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: matrix.canBuy
+                          ? tokens.textPrimary
+                          : tokens.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -883,11 +908,11 @@ class _SkuSpecSheetState extends State<_SkuSpecSheet> {
                     ),
                   )
                 : null,
-            child: Text(
-              widget.mode == _SkuSheetMode.addToCart
-                  ? l10n.specConfirmAddToCart
-                  : l10n.specConfirmBuyNow,
-            ),
+            child: Text(switch (widget.mode) {
+              _SkuSheetMode.selectSpec => l10n.specConfirmSelect,
+              _SkuSheetMode.addToCart => l10n.specConfirmAddToCart,
+              _SkuSheetMode.buyNow => l10n.specConfirmBuyNow,
+            }),
           ),
         ],
       ),

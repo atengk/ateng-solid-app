@@ -227,6 +227,70 @@ class _MemberSecurityPageState extends ConsumerState<MemberSecurityPage> {
     final showWechatAppRow =
         wechatApp != null || (bootConfig?.wechatAppEnabled ?? true);
     final showAppleRow = apple != null || appleAvailable;
+    final hasAnyIdentityItem =
+        securityState.errorMessage != null ||
+        showWechatAppRow ||
+        showAppleRow ||
+        wechatMp != null;
+
+    final identityRows = <Widget>[
+      if (securityState.errorMessage != null)
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  l10n.securityIdentityLoadFailed,
+                  style: TextStyle(color: tokens.warning),
+                ),
+              ),
+              TextButton(
+                onPressed: () => unawaited(
+                  ref.read(memberSecurityProvider.notifier).loadIdentities(),
+                ),
+                child: Text(l10n.commonRetry),
+              ),
+            ],
+          ),
+        ),
+      if (showWechatAppRow)
+        _IdentityTile(
+          channelType: MemberIdentityChannel.wechatApp,
+          label: l10n.securityIdentityWechatApp,
+          icon: Icons.chat_bubble_outline_rounded,
+          identity: wechatApp,
+          busy: securityState.busy,
+          onBind: () =>
+              unawaited(_handleBindChannel(MemberIdentityChannel.wechatApp)),
+          onUnbind: wechatApp == null
+              ? null
+              : () => unawaited(_handleUnbindChannel(wechatApp)),
+        ),
+      if (showAppleRow)
+        _IdentityTile(
+          channelType: MemberIdentityChannel.apple,
+          label: l10n.securityIdentityApple,
+          icon: Icons.apple_rounded,
+          identity: apple,
+          busy: securityState.busy,
+          onBind: () =>
+              unawaited(_handleBindChannel(MemberIdentityChannel.apple)),
+          onUnbind: apple == null
+              ? null
+              : () => unawaited(_handleUnbindChannel(apple)),
+        ),
+      if (wechatMp != null)
+        _IdentityTile(
+          channelType: MemberIdentityChannel.wechatMp,
+          label: l10n.securityIdentityWechatMp,
+          icon: Icons.qr_code_rounded,
+          identity: wechatMp,
+          busy: securityState.busy,
+          onBind: null,
+          onUnbind: () => unawaited(_handleUnbindChannel(wechatMp)),
+        ),
+    ];
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.securityTitle)),
@@ -266,75 +330,35 @@ class _MemberSecurityPageState extends ConsumerState<MemberSecurityPage> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: <Widget>[
-                    if (securityState.errorMessage != null)
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                l10n.securityIdentityLoadFailed,
-                                style: TextStyle(color: tokens.warning),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => unawaited(
-                                ref
-                                    .read(memberSecurityProvider.notifier)
-                                    .loadIdentities(),
-                              ),
-                              child: Text(l10n.commonRetry),
-                            ),
+                child: hasAnyIdentityItem
+                    ? Column(
+                        children: <Widget>[
+                          for (
+                            var i = 0;
+                            i < identityRows.length;
+                            i++
+                          ) ...<Widget>[
+                            if (i > 0) Divider(height: 1, color: tokens.border),
+                            identityRows[i],
                           ],
+                        ],
+                      )
+                    : ListTile(
+                        key: const ValueKey<String>(
+                          'security_identity_empty_hint',
+                        ),
+                        leading: Icon(
+                          Icons.link_off_rounded,
+                          color: tokens.textSecondary,
+                        ),
+                        title: Text(
+                          l10n.securityIdentityEmptyHint,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: tokens.textSecondary,
+                          ),
                         ),
                       ),
-                    if (showWechatAppRow)
-                      _IdentityTile(
-                        channelType: MemberIdentityChannel.wechatApp,
-                        label: l10n.securityIdentityWechatApp,
-                        icon: Icons.chat_bubble_outline_rounded,
-                        identity: wechatApp,
-                        busy: securityState.busy,
-                        onBind: () => unawaited(
-                          _handleBindChannel(MemberIdentityChannel.wechatApp),
-                        ),
-                        onUnbind: wechatApp == null
-                            ? null
-                            : () => unawaited(_handleUnbindChannel(wechatApp)),
-                      ),
-                    if (showWechatAppRow && showAppleRow)
-                      Divider(height: 1, color: tokens.border),
-                    if (showAppleRow)
-                      _IdentityTile(
-                        channelType: MemberIdentityChannel.apple,
-                        label: l10n.securityIdentityApple,
-                        icon: Icons.apple_rounded,
-                        identity: apple,
-                        busy: securityState.busy,
-                        onBind: () => unawaited(
-                          _handleBindChannel(MemberIdentityChannel.apple),
-                        ),
-                        onUnbind: apple == null
-                            ? null
-                            : () => unawaited(_handleUnbindChannel(apple)),
-                      ),
-                    if (wechatMp != null) ...<Widget>[
-                      Divider(height: 1, color: tokens.border),
-                      _IdentityTile(
-                        channelType: MemberIdentityChannel.wechatMp,
-                        label: l10n.securityIdentityWechatMp,
-                        icon: Icons.qr_code_rounded,
-                        identity: wechatMp,
-                        busy: securityState.busy,
-                        onBind: null,
-                        onUnbind: () =>
-                            unawaited(_handleUnbindChannel(wechatMp)),
-                      ),
-                    ],
-                  ],
-                ),
               ),
             ),
             const SizedBox(height: 16),

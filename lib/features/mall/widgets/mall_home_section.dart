@@ -96,7 +96,7 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: <Widget>[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             sliver: SliverToBoxAdapter(
               child: _SearchCapsule(
                 key: const ValueKey<String>('mall_home_search_bar'),
@@ -200,12 +200,12 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
     return <Widget>[
       if (home.banners.isNotEmpty)
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           sliver: SliverToBoxAdapter(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: SizedBox(
-                height: 164,
+                height: 152,
                 child: Stack(
                   children: <Widget>[
                     PageView.builder(
@@ -216,55 +216,20 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
                           setState(() => _activeBannerIndex = index),
                       itemBuilder: (context, index) {
                         final banner = home.banners[index];
-                        return GestureDetector(
-                          key: ValueKey<String>('mall_home_banner_$index'),
-                          onTap: banner.isNavigable
-                              ? () => _openBanner(banner)
-                              : null,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: <Widget>[
-                              SolidNetworkImage(
-                                url: banner.imageUrl,
-                                baseUrl: baseUrl,
-                                fit: BoxFit.cover,
-                                memCacheWidth: 960,
-                              ),
-                              if (banner.title.isNotEmpty)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      12,
-                                      16,
-                                      12,
-                                      10,
-                                    ),
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: <Color>[
-                                          Colors.transparent,
-                                          Color(0x99000000),
-                                        ],
-                                      ),
-                                    ),
-                                    child: Text(
-                                      banner.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
+                        return Semantics(
+                          label: banner.title,
+                          button: banner.isNavigable,
+                          child: GestureDetector(
+                            key: ValueKey<String>('mall_home_banner_$index'),
+                            onTap: banner.isNavigable
+                                ? () => _openBanner(banner)
+                                : null,
+                            child: SolidNetworkImage(
+                              url: banner.imageUrl,
+                              baseUrl: baseUrl,
+                              fit: BoxFit.cover,
+                              memCacheWidth: 960,
+                            ),
                           ),
                         );
                       },
@@ -299,7 +264,7 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
         ),
       if (home.featuredCategories.isNotEmpty) ...<Widget>[
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 10, 6),
+          padding: const EdgeInsets.fromLTRB(16, 2, 10, 2),
           sliver: SliverToBoxAdapter(
             child: Row(
               children: <Widget>[
@@ -315,6 +280,10 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
                 ),
                 TextButton.icon(
                   key: const ValueKey<String>('mall_home_all_categories'),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: () => context.go(AppRoutes.category),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.chevron_right_rounded, size: 18),
@@ -331,63 +300,12 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
-                  vertical: 12,
+                  vertical: 10,
                 ),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 12,
-                  children: <Widget>[
-                    for (final category in home.featuredCategories.take(8))
-                      SizedBox(
-                        width: 72,
-                        child: InkWell(
-                          key: ValueKey<String>('mall_home_cat_${category.id}'),
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => _openCategoryProducts(category),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: category.iconUrl.isNotEmpty
-                                      ? SolidNetworkImage(
-                                          url: category.iconUrl,
-                                          baseUrl: baseUrl,
-                                          width: 44,
-                                          height: 44,
-                                          memCacheWidth: 160,
-                                        )
-                                      : Container(
-                                          width: 44,
-                                          height: 44,
-                                          color: tokens.primarySoft,
-                                          alignment: Alignment.center,
-                                          child: Icon(
-                                            Icons.category_outlined,
-                                            size: 20,
-                                            color: tokens.primary,
-                                          ),
-                                        ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  category.categoryName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: tokens.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                child: _buildCategoryGrid(
+                  categories: home.featuredCategories.take(8).toList(),
+                  baseUrl: baseUrl,
+                  tokens: tokens,
                 ),
               ),
             ),
@@ -396,7 +314,7 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
       ],
       if (home.recommendedProducts.isNotEmpty) ...<Widget>[
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           sliver: SliverToBoxAdapter(
             child: Text(
               l10n.homeRecommendedTitle,
@@ -415,7 +333,7 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              mainAxisExtent: 256,
+              mainAxisExtent: 244,
             ),
             delegate: SliverChildBuilderDelegate((context, index) {
               final product = home.recommendedProducts[index];
@@ -432,6 +350,84 @@ class _MallHomeSectionState extends ConsumerState<MallHomeSection> {
         ),
       ],
     ];
+  }
+
+  /// 构建四列等宽均分的精选分类网格，消除窄项居左造成的右侧大面积留白。
+  Widget _buildCategoryGrid({
+    required List<MallPublicCategory> categories,
+    required String baseUrl,
+    required SolidThemeTokens tokens,
+  }) {
+    const columns = 4;
+    final rows = <Widget>[];
+    for (var start = 0; start < categories.length; start += columns) {
+      final slice = categories.skip(start).take(columns).toList();
+      if (rows.isNotEmpty) {
+        rows.add(const SizedBox(height: 10));
+      }
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (final category in slice)
+              Expanded(
+                child: InkWell(
+                  key: ValueKey<String>('mall_home_cat_${category.id}'),
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => _openCategoryProducts(category),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: category.iconUrl.isNotEmpty
+                              ? SolidNetworkImage(
+                                  url: category.iconUrl,
+                                  baseUrl: baseUrl,
+                                  width: 44,
+                                  height: 44,
+                                  memCacheWidth: 160,
+                                )
+                              : Container(
+                                  width: 44,
+                                  height: 44,
+                                  color: tokens.primarySoft,
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.category_outlined,
+                                    size: 20,
+                                    color: tokens.primary,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          category.categoryName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: tokens.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            for (var pad = slice.length; pad < columns; pad++)
+              const Expanded(child: SizedBox.shrink()),
+          ],
+        ),
+      );
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 }
 

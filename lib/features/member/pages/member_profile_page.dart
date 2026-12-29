@@ -156,6 +156,17 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     }
   }
 
+  String _formatRegisterChannel(AppLocalizations l10n, String raw) {
+    return switch (raw.trim().toUpperCase()) {
+      'SMS' || 'PHONE' => l10n.profileChannelSms,
+      'WECHAT_MP' => l10n.profileChannelWechatMp,
+      'WECHAT_APP' => l10n.profileChannelWechatApp,
+      'APPLE' => l10n.profileChannelApple,
+      'MOCK' => l10n.profileChannelMock,
+      _ => raw,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -314,7 +325,10 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
                     Divider(height: 18, color: tokens.border),
                     _InfoRow(
                       label: l10n.profileRegisterChannelLabel,
-                      value: profile.registerChannel,
+                      value: _formatRegisterChannel(
+                        l10n,
+                        profile.registerChannel,
+                      ),
                     ),
                     if (profile.createTime.isNotEmpty) ...<Widget>[
                       Divider(height: 18, color: tokens.border),

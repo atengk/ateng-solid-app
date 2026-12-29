@@ -295,7 +295,14 @@ void main() {
 
       final addr = MallAddress.fromJson(_addressJson());
       expect(addr.isDefault, isTrue);
-      expect(addr.fullRegionText, '上海市 上海市 浦东新区');
+      expect(addr.fullRegionText, '上海市 浦东新区');
+      expect(
+        formatDeduplicatedRegion(province: '浙江省', city: '杭州市', district: '西湖区'),
+        '浙江省 杭州市 西湖区',
+      );
+      expect(formatOrderRegionText('北京市北京市朝阳区'), '北京市朝阳区');
+      expect(formatOrderRegionText('北京市 北京市 朝阳区'), '北京市 朝阳区');
+      expect(formatOrderRegionText('浙江省杭州市西湖区'), '浙江省杭州市西湖区');
     });
 
     test('34 省级行政区完整覆盖、名称模糊反查与结算辅助工具校验', () {

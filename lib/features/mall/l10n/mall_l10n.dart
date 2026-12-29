@@ -178,6 +178,10 @@ final class MallL10n {
   /// 商品销量前缀文案。
   String salesText(int count) => isEnglish ? '$count sold' : '已售 $count';
 
+  /// 商品双列卡片多规格起步价文案（防窄卡片区间价横向截断）。
+  String priceStartingFrom(String minFormatted) =>
+      isEnglish ? 'From $minFormatted' : '$minFormatted 起';
+
   // --- 商品详情与规格弹层 ---
 
   /// 商品详情页标题。
@@ -210,6 +214,9 @@ final class MallL10n {
 
   /// 规格弹层确认直购文案。
   String get specConfirmBuyNow => isEnglish ? 'Buy Now' : '确认立即购买';
+
+  /// 规格弹层纯选规格确认文案。
+  String get specConfirmSelect => isEnglish ? 'Confirm Options' : '确认规格';
 
   /// 数量标签。
   String get quantityLabel => isEnglish ? 'Quantity' : '购买数量';
@@ -281,7 +288,7 @@ final class MallL10n {
   /// 游客态引导说明。
   String get cartGuestSubtitle => isEnglish
       ? 'Your cart stays synced across devices once signed in.'
-      : '登录后即可跨端同步购物车、勾选结算与查看最新库存';
+      : '登录后即可跨端同步购物车、勾选结算与查看库存';
 
   /// 游客态去登录按钮。
   String get cartGuestLoginAction => isEnglish ? 'Sign In Now' : '去登录';
@@ -488,7 +495,7 @@ final class MallL10n {
   /// 模拟沙箱支付提示。
   String get checkoutMockPayHint => isEnglish
       ? 'Sandbox mock payment is enabled in this environment.'
-      : '当前环境已开启受控模拟沙箱支付，可在收银台完成联调付款';
+      : '当前环境已开启模拟沙箱支付，可在收银台完成联调付款';
 
   /// 提交订单按钮。
   String get checkoutSubmitAction => isEnglish ? 'Place Order' : '提交订单';

@@ -299,18 +299,58 @@ final class MallAddress {
   /// 是否为默认地址（后端 `0|1`）。
   final bool isDefault;
 
-  /// 拼接省市区展示文本。
-  String get fullRegionText => <String>[
-    provinceName,
-    cityName,
-    districtName,
-  ].where((part) => part.trim().isNotEmpty).join(' ');
+  /// 拼接省市区展示文本（直辖市省市同名时自动去重）。
+  String get fullRegionText => formatDeduplicatedRegion(
+    province: provinceName,
+    city: cityName,
+    district: districtName,
+  );
 
   /// 拼接完整省市区 + 详细地址展示文本。
   String get fullAddressText => <String>[
     fullRegionText,
     detailAddress,
   ].where((part) => part.trim().isNotEmpty).join(' ');
+}
+
+/// 拼接省市区展示文本并对直辖市省市重复前缀自动去重（如 `北京市 + 北京市 + 朝阳区 -> 北京市 朝阳区`）。
+String formatDeduplicatedRegion({
+  required String province,
+  required String city,
+  required String district,
+}) {
+  final parts = <String>[];
+  for (final raw in <String>[province, city, district]) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      continue;
+    }
+    if (parts.isNotEmpty && parts.last == trimmed) {
+      continue;
+    }
+    parts.add(trimmed);
+  }
+  return parts.join(' ');
+}
+
+/// 规整订单快照中的收货省市区文本，消除直辖市重复前缀（如 `北京市北京市朝阳区 -> 北京市朝阳区`）。
+String formatOrderRegionText(String rawRegion) {
+  var result = rawRegion.trim();
+  if (result.isEmpty) {
+    return '';
+  }
+  const municipalities = <String>['北京市', '上海市', '天津市', '重庆市'];
+  for (final name in municipalities) {
+    if (result.startsWith('$name$name')) {
+      result = result.substring(name.length);
+      break;
+    }
+    if (result.startsWith('$name $name')) {
+      result = result.substring(name.length + 1);
+      break;
+    }
+  }
+  return result;
 }
 
 /// 收货地址新增/编辑请求载荷。

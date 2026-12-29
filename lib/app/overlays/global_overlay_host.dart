@@ -23,7 +23,7 @@ import 'force_update_overlay.dart';
 import 'overlay_slots.dart';
 
 /// 全局覆层仲裁宿主组件。
-class GlobalOverlayHost extends ConsumerStatefulWidget {
+class GlobalOverlayHost extends StatelessWidget {
   /// 构造覆层宿主。
   const GlobalOverlayHost({
     super.key,
@@ -38,11 +38,35 @@ class GlobalOverlayHost extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<GlobalOverlayHost> createState() => _GlobalOverlayHostState();
+  Widget build(BuildContext context) {
+    // 固定 Stack 双子节点并将覆层仲裁节点置于 child（Router）之后：
+    // 1. 冷启动 bootstrap（RootWidget.attach，处于 SchedulerPhase.idle）时，
+    //    Router 先完成 mount 与首帧路由解析再挂载覆层节点，从根源消除父级在自身
+    //    updateChild 期间反向标脏触发 Element.rebuild assert(!_dirty) 的红屏风险；
+    // 2. 覆层状态与路由路径变化仅局部重绘覆层节点，不引发 Router 子树重挂载。
+    return Stack(
+      children: <Widget>[
+        child,
+        _GlobalOverlayLayer(router: router),
+      ],
+    );
+  }
 }
 
-class _GlobalOverlayHostState extends ConsumerState<GlobalOverlayHost> {
+/// 独立后置覆层仲裁子节点（作为 Router 同级兄弟挂载）。
+class _GlobalOverlayLayer extends ConsumerStatefulWidget {
+  const _GlobalOverlayLayer({required this.router});
+
+  final GoRouter router;
+
+  @override
+  ConsumerState<_GlobalOverlayLayer> createState() =>
+      _GlobalOverlayLayerState();
+}
+
+class _GlobalOverlayLayerState extends ConsumerState<_GlobalOverlayLayer> {
   late String _currentPath;
+  bool _postFrameRebuildScheduled = false;
 
   String _resolveCurrentPath(GoRouter router) {
     final config = router.routerDelegate.currentConfiguration;
@@ -57,7 +81,7 @@ class _GlobalOverlayHostState extends ConsumerState<GlobalOverlayHost> {
   }
 
   @override
-  void didUpdateWidget(covariant GlobalOverlayHost oldWidget) {
+  void didUpdateWidget(covariant _GlobalOverlayLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.router != widget.router) {
       oldWidget.router.routerDelegate.removeListener(_handleRouteChanged);
@@ -72,17 +96,33 @@ class _GlobalOverlayHostState extends ConsumerState<GlobalOverlayHost> {
     super.dispose();
   }
 
+  /// 判断当前是否处于任意帧回调或 BuildOwner 构建期间，防止在构建周期内同步 setState。
+  bool _shouldDeferSetState() {
+    if (SchedulerBinding.instance.schedulerPhase != SchedulerPhase.idle) {
+      return true;
+    }
+    return WidgetsBinding.instance.buildOwner?.debugBuilding ?? false;
+  }
+
   void _handleRouteChanged() {
     final nextPath = _resolveCurrentPath(widget.router);
     if (nextPath == _currentPath) {
       return;
     }
+    final wasOnStores = _currentPath == AppRoutes.stores;
+    final isOnStores = nextPath == AppRoutes.stores;
     _currentPath = nextPath;
-    final phase = SchedulerBinding.instance.schedulerPhase;
-    // 路由初始化与构建期间收到通知时延后至帧后刷新，避免首帧标脏触发 assert(!_dirty)。
-    if (phase == SchedulerPhase.persistentCallbacks ||
-        phase == SchedulerPhase.midFrameMicrotasks) {
+    // 覆层仲裁仅在进出 /stores 逃生路由时变化，其余站内跳转无需触发重绘。
+    if (wasOnStores == isOnStores) {
+      return;
+    }
+    if (_shouldDeferSetState()) {
+      if (_postFrameRebuildScheduled) {
+        return;
+      }
+      _postFrameRebuildScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        _postFrameRebuildScheduled = false;
         if (mounted) {
           setState(() {});
         }
@@ -135,7 +175,6 @@ class _GlobalOverlayHostState extends ConsumerState<GlobalOverlayHost> {
       }
     }
 
-    // 始终保持固定 Stack 树形，避免覆层显隐切换导致 Router 子树重挂载。
-    return Stack(children: <Widget>[widget.child, ?overlay]);
+    return overlay ?? const SizedBox.shrink();
   }
 }

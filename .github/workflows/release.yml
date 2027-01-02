@@ -533,6 +533,7 @@ jobs:
           ANDROID_AAB: ${{ needs.build-android.outputs.aab_file }}
           IOS_SIGNED: ${{ needs.build-ios.outputs.signed }}
           IOS_IPA: ${{ needs.build-ios.outputs.ipa_file }}
+          APP_API_BASE_URL: ${{ vars.APP_API_BASE_URL }}
         run: |
           set -euo pipefail
           if [ "${ANDROID_SIGNED}" = "true" ]; then
@@ -547,6 +548,11 @@ jobs:
             IOS_SIGN_NOTE="无签名 Release 归档（未配置 Apple 签名 Secrets，需重签或经 Xcode Archive 后分发）"
           fi
 
+          HTTP_API_NOTICE=""
+          if [[ "${APP_API_BASE_URL:-}" == http://* ]]; then
+            HTTP_API_NOTICE="> ⚠️ **明文 HTTP 后端提示**：本次构建通过仓库 Variable \`APP_API_BASE_URL\` 预置了 HTTP 体验后端地址。出于 Android \`targetSdk 36\` 与 iOS ATS 应用商店安全基线约束，Release 包默认禁止访问公网明文 HTTP；如需在真机连接 HTTP 体验环境请使用 Debug 构建，或待后端切换至正式 HTTPS 域名后重新构建 Release 包。"
+          fi
+
           cat > RELEASE_BODY.md <<EOF
           ## 双平台安装包产物（${TAG_NAME} · 构建号 \`${BUILD_NAME}+${BUILD_NUMBER}\`）
 
@@ -558,6 +564,8 @@ jobs:
           | **完整性校验** | \`checksums.txt\` | 全量制品 SHA-256 校验和 |
 
           > 校验示例：\`sha256sum -c checksums.txt\`
+          ${HTTP_API_NOTICE:+
+          ${HTTP_API_NOTICE}}
 
           ---
 

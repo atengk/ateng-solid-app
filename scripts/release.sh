@@ -22,19 +22,45 @@ custom_bump_version() {
   local FULL_VERSION="v$1" # 带 v 前缀的完整标签，如 "v1.2.0"
   : "${RAW_VERSION}" "${FULL_VERSION}"
 
-  # --- [选项 1] Java (Maven) ---
-  # mvn versions:set -DnewVersion="$RAW_VERSION" -DgenerateBackupPoms=false
+  # 更新 pubspec.yaml 中的 version 字段（格式 x.y.z+<build>，默认在现有构建号基础上递增 1，支持 RELEASE_BUILD_NUMBER 显式覆写）
+  if [ ! -f "pubspec.yaml" ]; then
+    log_error "未找到 pubspec.yaml，无法更新 Flutter 应用版本号。"
+    exit 1
+  fi
 
-  # --- [选项 2] Node.js (npm / pnpm) ---
-  # 按需更新 pubspec.yaml version 字段（格式 x.y.z+<build>）
+  local CURRENT_LINE CURRENT_BUILD NEXT_BUILD TMP_FILE
+  CURRENT_LINE=$(grep -E '^version:[[:space:]]*' pubspec.yaml | head -n 1 || true)
+  if [ -z "$CURRENT_LINE" ]; then
+    log_error "未在 pubspec.yaml 中检测到 version 字段。"
+    exit 1
+  fi
 
-  # --- [选项 3] Rust (Cargo) ---
-  # cargo set-version "$RAW_VERSION"
+  if [ -n "${RELEASE_BUILD_NUMBER:-}" ]; then
+    if ! [[ "${RELEASE_BUILD_NUMBER}" =~ ^[1-9][0-9]*$ ]]; then
+      log_error "环境变量 RELEASE_BUILD_NUMBER 必须为正整数，当前值: ${RELEASE_BUILD_NUMBER}"
+      exit 1
+    fi
+    NEXT_BUILD="${RELEASE_BUILD_NUMBER}"
+  else
+    CURRENT_BUILD=$(printf '%s' "$CURRENT_LINE" | sed -E 's/^version:[[:space:]]*[^+]*(\+([0-9]+))?.*/\2/')
+    if [[ "$CURRENT_BUILD" =~ ^[0-9]+$ ]]; then
+      NEXT_BUILD=$((CURRENT_BUILD + 1))
+    else
+      NEXT_BUILD=1
+    fi
+  fi
 
-  # --- [选项 4] Python (Poetry) ---
-  # poetry version "$RAW_VERSION"
-
-  # 若本项目无需更新任何文件（如 Go 项目或纯通用底座），保持此处为空即可。
+  TMP_FILE=$(mktemp)
+  awk -v next_ver="${RAW_VERSION}+${NEXT_BUILD}" '
+    !done && /^version:[[:space:]]*/ {
+      print "version: " next_ver
+      done = 1
+      next
+    }
+    { print }
+  ' pubspec.yaml > "$TMP_FILE"
+  mv "$TMP_FILE" pubspec.yaml
+  log_info "已更新 pubspec.yaml 版本号为: ${RAW_VERSION}+${NEXT_BUILD}"
   return 0
 }
 

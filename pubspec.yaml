@@ -33,7 +33,7 @@ dependencies:
   mobile_scanner: ^7.5.1
   local_auth: ^3.0.4
   sign_in_with_apple: ^8.2.0
-  fluwx: ^6.0.7
+  fluwx: ^6.0.8
 
   # === EXT:MALL:START ===
   # 商城独占原生插件（支付宝 App 支付与系统原生分享，单裁 EXT:MALL 时随围栏物理移除）

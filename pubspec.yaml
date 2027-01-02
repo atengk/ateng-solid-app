@@ -1,7 +1,7 @@
 name: ateng_solid_app
 description: ateng-solid 官方 C 端跨平台原生 App 消费端（Flutter Android + iOS 双原生合规骨架）
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.2.0+2
 
 environment:
   sdk: ^3.13.0
